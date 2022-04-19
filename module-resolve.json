@@ -1,0 +1,16 @@
+{
+  "resolves": [
+    {
+      "organization": "cangjie",
+      "name": "mqtt",
+      "path": "./",
+      "version": "1.0.0",
+      "hash": "-2010748227571034923",
+      "output_type": "executable",
+      "command_option": "",
+      "requires": [],
+      "package_requires": {},
+      "foreign_requires": {}
+    }
+  ]
+}

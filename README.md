@@ -3,8 +3,19 @@
 #### 介绍
 MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议），是一种基于发布/订阅（publish/subscribe）模式的"轻量级"通讯协议，该协议构建于TCP/IP协议上。
 
-#### 软件架构
-软件架构说明
+#### 完成进度
+##### 已完成
+##### 一. MQTT 3.1
+1. connect
+2. disconnect
+3. subscribe
+4. on_unsubscribe
+5. on_publish
+
+##### 正在进行
+###### 消息重发，自动重连机制
+###### MQTT5.0
+
 
 
 #### 安装教程

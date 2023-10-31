@@ -1,12 +1,19 @@
 {
-  "cjc_version": "0.27.1",
+  "cjc_version": "0.39.8",
   "organization": "cangjie",
-  "name": "mqtt",
-  "description": "nothing here",
-  "version": "1.0.0",
+  "name": "mqtt4cj",
+  "description": "mqtt4cj",
+  "version": "0.0.1",
   "requires": {},
-  "package_requires": {},
+  "dev_requires": {},
+  "package_requires": {
+    "path_option": [],
+    "package_option": {}
+  },
   "foreign_requires": {},
-  "output_type": "executable",
-  "command_option": ""
+  "output_type": "dynamic",
+  "command_option": "-O2",
+  "condition_option": {},
+  "link_option": "",
+  "package_configuration": {}
 }

@@ -1,118 +1,77 @@
-# mqtt4cj
+<div align="center">
+<h1>jwt4cj</h1>
+</div>
 
 <p align="center">
-<img alt="" src="https://badg.now.sh/badge/release/v0.0.1?color=green" style="display: inline-block;" />
-<img alt="" src="https://badg.now.sh/badge/build/pass?color=green" style="display: inline-block;" />
-<img alt="" src="https://badg.now.sh/badge/cjc/v0.29.3?color=green" style="display: inline-block;" />
-<img alt="" src="https://badg.now.sh/badge/cjcov/90%25?color=green" style="display: inline-block;" />
-<img alt="" src="https://badg.now.sh/badge/project/open?color=green" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.39.8-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-0%25-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
-### 介绍
+## <img alt="" src="./doc/assets/readme-icon-introduction.png" style="display: inline-block;" width=3%/>介绍
+
 MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议），是一种基于发布/订阅（publish/subscribe）模式的"轻量级"通讯协议，该协议构建于TCP/IP协议上。
 
-### 完成进度
-#### 已完成
-##### 一. MQTT 3.1
-1. connect
-2. disconnect
-3. subscribe
-4. on_unsubscribe
-5. on_publish
+### 特性
 
-#### 正在进行
-###### 消息重发，自动重连机制
-###### MQTT5.0
+- 🚀 支持 tcp/tls/ws/wss 方式连接消息服务端
+- 🚀 支持 mqttv3 协议连接消息服务端
+- 🚀 支持 mqtt 主题订阅发布
 
-###### 报文封装与解析
-###### 数据解包优化
+### 路线
 
+<p align="center">
+<img src="./doc/assets/milestone.png" width="100%" >
+</p>
 
+## <img alt="" src="./doc/assets/readme-icon-framework.png" style="display: inline-block;" width=3%/> 架构
 
-### 安装教程
+### 源码目录
 
-下载源码
-```
-git clone https://gitee.com/HW-PLLab/mqtt4cj.git
-```
-
-源码编译
-```
-cd mqtt4cj
-cpm build
+```shell
+.
+├── README.md
+├── doc
+├── src
+│   └── mqttv3
+└── test   
+    ├── HLT
+    ├── LLT
+    └── DOC
 ```
 
-运行程序
-```
-cd mqtt4cj
-./bin/main 
-```
+- `doc`存放库的设计文档、提案、库的使用文档
+- `src`存放库源码目录
+- `test/HLT`存放HLT用例
+- `test/LLT`存放LLT用例
+- `test/DOC`存放示例代码
 
-单元测试
-```
-cpm test test/packet
-```
+### 接口说明
 
-### 使用说明
+主要是核心类和成员函数说明,详情见 [API](./doc/feature_api.md)
 
-导入mqtt包
-```
-import mqtt.*
-import mqtt.packet.*
-```
+## <img alt="" src="./doc/assets/readme-icon-compile.png" style="display: inline-block;" width=3%/> 使用说明
 
-创建mqtt客户端
+### 编译（win/linux）
 
-- `host` 主机名
-- `port` 端口号
-- `clientId` 客户端标识符
-- `version` mqtt协议版本
-```
-    let client = MqttClient("test.mosquitto.org", 1883, "test_client_id", version: MqttVersion.V5)
+```shell
+cjpm build
 ```
 
-创建连接
-
-- `keepAlive` 保持活跃时间（默认值为60）
-```
-    client.connect(keepAlive: 100)
-```
-
-订阅主题
-
-- `topic` 主题名称
-- `qos` 服务质量等级（默认值为1）
-```
-    client.subscribe("test/cj_sub", qos: 0) 
-```
-
-取消订阅
-
-- `topic` 主题名称
-- `qos` 服务质量等级（默认值为1）
-```
-    client.unsubscribe("test/cj_sub", qos: 0) 
-```
-
-发布消息
-
-- `topic` 主题名称
-- `msg` 消息内容
-- `qos` 服务质量等级（默认值为1）
-```
-    client.publish("test/cj_pub", "hello mqtt4cj pub", qos: 0)
-```
+### 功能示例
 
 
-断开连接
+#### mqtt连接
 
-```
-    client.disconnect()
-```
 
-### 参与贡献
+#### mqtt订阅
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+
+#### mqtt发布
+
+
+## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 参与贡献
+
+欢迎给我们提交PR，欢迎给我们提交Issue，欢迎参与任何形式的贡献。

@@ -1,4 +1,11 @@
-bin/
-build/
-.vscode/
-unittest/
+.cjpm-history
+.vscode
+bin
+build
+ci_test
+ci_lib
+module-lock.json
+unittest
+report
+tmp
+log

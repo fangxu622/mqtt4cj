@@ -1,9 +1,9 @@
 [
     {
         "Name": "mqtt",
-        "License": "Eclipse Public License",
+        "License": "Eclipse Distribution License",
         "License File": "LICENSE",
-        "Version Number": "v2.0",
+        "Version Number": "v1.0",
         "Owner": "pllab"
         "Upstream URL": "https://github.com/eclipse/paho.mqtt.java",
         "Description": "A cangjie implemetation of mqttv3 client"

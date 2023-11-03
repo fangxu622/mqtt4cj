@@ -1,0 +1,263 @@
+/*
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ */
+
+package mqttv3
+
+public class MqttLogger <: Logger {
+    private var julLogger: SimpleLogger = SimpleLogger()
+    private var logMessageCatalog: HashMap<String, String> = HashMap<String, String>()
+    private var traceMessageCatalog: HashMap<String, String> = HashMap<String, String>()
+    private var catalogID = ""
+    private var resourceName = ""
+    private var loggerName = ""
+    public mut prop level: LogLevel {
+        get() {
+            return julLogger.level
+        }
+        set(level) {
+            julLogger.level = level
+        }
+    }
+
+    public func setOutput(output: OutputStream): Unit {
+        julLogger.setOutput(output)
+    }
+
+    public func initialise(logMsgCatalog: HashMap<String, String>, loggerID: String, resourceContext: String): Unit {
+        this.traceMessageCatalog = logMessageCatalog
+        this.resourceName = resourceContext
+        loggerName = loggerID
+        this.logMessageCatalog = logMsgCatalog
+        this.traceMessageCatalog = logMsgCatalog
+        this.catalogID = logMessageCatalog.get("0").getOrThrow()
+    }
+
+    public func setResourceName(logContext: String): Unit {
+        this.resourceName = logContext
+    }
+
+    public func isLoggable(level: Int64): Bool {
+        return julLogger.level >= mapJULLevel(level)
+    }
+
+    private func mapJULLevel(level: Int64): LogLevel {
+        var julLevel: LogLevel
+        match (level) {
+            case 1 => julLevel = LogLevel.OFF
+            case 2 => julLevel = LogLevel.ERROR
+            case 3 => julLevel = LogLevel.WARN
+            case 4 => julLevel = LogLevel.INFO
+            case 5 => julLevel = LogLevel.DEBUG
+            case 6 => julLevel = LogLevel.TRACE
+            case 7 => julLevel = LogLevel.ALL
+            case _ => throw MqttException("Invalid level")
+        }
+        return julLevel
+    }
+
+    public func off(sourceClass: String, sourceMethod: String, msg: String): Unit {
+        log(OFF, sourceClass, sourceMethod, msg, None, None)
+    }
+
+    public func off(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
+        log(OFF, sourceClass, sourceMethod, msg, inserts, None)
+    }
+
+    public func off(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>, thrown: Exception): Unit {
+        log(OFF, sourceClass, sourceMethod, msg, inserts, thrown)
+    }
+
+    public func error(sourceClass: String, sourceMethod: String, msg: String): Unit {
+        log(ERROR, sourceClass, sourceMethod, msg, None, None)
+    }
+
+    public func error(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
+        log(ERROR, sourceClass, sourceMethod, msg, inserts, None)
+    }
+
+    public func error(
+        sourceClass: String,
+        sourceMethod: String,
+        msg: String,
+        inserts: ?Array<ToString>,
+        thrown: Exception
+    ): Unit {
+        log(ERROR, sourceClass, sourceMethod, msg, inserts, thrown)
+    }
+
+    public func warn(sourceClass: String, sourceMethod: String, msg: String): Unit {
+        log(WARN, sourceClass, sourceMethod, msg, None, None)
+    }
+
+    public func warn(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
+        log(WARN, sourceClass, sourceMethod, msg, inserts, None)
+    }
+
+    public func warn(
+        sourceClass: String,
+        sourceMethod: String,
+        msg: String,
+        inserts: ?Array<ToString>,
+        thrown: Exception
+    ): Unit {
+        log(WARN, sourceClass, sourceMethod, msg, inserts, thrown)
+    }
+
+    public func info(sourceClass: String, sourceMethod: String, msg: String): Unit {
+        log(INFO, sourceClass, sourceMethod, msg, None, None)
+    }
+
+    public func info(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
+        log(INFO, sourceClass, sourceMethod, msg, inserts, None)
+    }
+
+    public func info(
+        sourceClass: String,
+        sourceMethod: String,
+        msg: String,
+        inserts: ?Array<ToString>,
+        thrown: Exception
+    ): Unit {
+        log(INFO, sourceClass, sourceMethod, msg, inserts, thrown)
+    }
+
+    public func log(
+        level: Int64,
+        sourceClass: String,
+        sourceMethod: String,
+        msg: String,
+        inserts: ?Array<ToString>,
+        thrown: ?Exception
+    ): Unit {
+        var julLevel: LogLevel = mapJULLevel(level)
+        if (isLoggable(level)) {
+            logToMqtt(
+                julLevel,
+                sourceClass,
+                sourceMethod,
+                this.catalogID,
+                this.traceMessageCatalog,
+                msg,
+                inserts,
+                thrown
+            )
+        }
+    }
+
+    public func debug(sourceClass: String, sourceMethod: String, msg: String) {
+        log(DEBUG, sourceClass, sourceMethod, msg, None, None)
+    }
+
+    public func debug(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
+        log(DEBUG, sourceClass, sourceMethod, msg, inserts, None)
+    }
+
+    public func debug(
+        sourceClass: String,
+        sourceMethod: String,
+        msg: String,
+        inserts: ?Array<ToString>,
+        thrown: Exception
+    ): Unit {
+        log(DEBUG, sourceClass, sourceMethod, msg, inserts, thrown)
+    }
+
+    public func trace(sourceClass: String, sourceMethod: String, msg: String) {
+        log(TRACE, sourceClass, sourceMethod, msg, None, None)
+    }
+
+    public func trace(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
+        log(TRACE, sourceClass, sourceMethod, msg, inserts, None)
+    }
+
+    public func trace(
+        sourceClass: String,
+        sourceMethod: String,
+        msg: String,
+        inserts: ?Array<ToString>,
+        thrown: Exception
+    ): Unit {
+        log(TRACE, sourceClass, sourceMethod, msg, inserts, thrown)
+    }
+
+    public func all(sourceClass: String, sourceMethod: String, msg: String) {
+        log(ALL, sourceClass, sourceMethod, msg, None, None)
+    }
+
+    public func all(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
+        log(ALL, sourceClass, sourceMethod, msg, inserts, None)
+    }
+
+    public func all(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>, thrown: Exception): Unit {
+        log(ALL, sourceClass, sourceMethod, msg, inserts, thrown)
+    }
+
+    private func logToMqtt(
+        julLevel: LogLevel,
+        sourceClass: String,
+        sourceMethod: String,
+        catalogName: String,
+        messageCatalog: HashMap<String, String>,
+        msg: String,
+        inserts: ?Array<ToString>,
+        thrown: ?Exception
+    ): Unit {
+        var formattedWithArgs: String = msg
+        if (!msg.contains("=====")) {
+            formattedWithArgs = messageFormate(getResourceMessage(messageCatalog, msg), inserts)
+        }
+        var logRecord: String = ""
+        var exception: String = getStackTrace(thrown)
+        logRecord = resourceName + ": " + catalogName + ": " + sourceClass + " " + sourceMethod + ": " +
+            formattedWithArgs + exception
+        julLogger.log(julLevel, logRecord)
+    }
+
+    private func getStackTrace(thrown: ?Exception): String {
+        var res: String = ""
+        match (thrown) {
+            case None => return res
+            case Some(v) =>
+                res = "\n${v.toString()}\n"
+                var arr = v.getStackTrace()
+                for (line in arr) {
+                    res = res + "      at " + line.declaringClass + "." + line.methodName + "(" + line.fileName +
+                        ":${line.lineNumber}" + ")\n"
+                }
+                return res
+        }
+    }
+
+    private func messageFormate(src: String, inserts: ?Array<ToString>): String {
+        var i: Int64 = 0
+        var res: String = src
+        match (inserts) {
+            case None => return src
+            case Some(v) =>
+                while (v.size > i) {
+                    if (src.contains("{${i}}")) {
+                        res = res.replace("{${i}}", v[i].toString())
+                        i++
+                    } else {
+                        return res
+                    }
+                }
+                return res
+        }
+    }
+
+    private func getResourceMessage(messageCatalog: HashMap<String, String>, msg: String): String {
+        return messageCatalog.get(msg) ?? msg
+    }
+
+    public func formatMessage(msg: String, _: ?Array<ToString>): String {
+        var formatString: String
+        try {
+            formatString = logMessageCatalog.get(msg).getOrThrow()
+        } catch (e: NoneValueException) {
+            formatString = msg
+        }
+        return formatString
+    }
+}

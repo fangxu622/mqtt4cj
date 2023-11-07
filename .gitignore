@@ -9,3 +9,5 @@ unittest
 report
 tmp
 log
+temp_ci_lib
+*.macrocall

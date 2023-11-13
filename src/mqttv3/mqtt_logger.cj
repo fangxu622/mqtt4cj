@@ -41,7 +41,7 @@ public class MqttLogger <: Logger {
         return julLogger.level >= mapJULLevel(level)
     }
 
-    private func mapJULLevel(level: Int64): LogLevel {
+    public static func mapJULLevel(level: Int64): LogLevel {
         var julLevel: LogLevel
         match (level) {
             case 1 => julLevel = LogLevel.OFF

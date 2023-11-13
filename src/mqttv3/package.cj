@@ -1,24 +1,29 @@
 package mqttv3
 
+from crypto import crypto.{SecureRandom}
+from crypto import digest.*
 from encoding import base64.{fromBase64String, toBase64String}
-from encoding import url.{URL, UrlSyntaxException}
 from encoding import hex.{toHexString}
-from crypto import crypto.SecureRandom
-from net import tls.TlsSocket
-from net import http.{WebSocket, WebSocketFrameType}
-from std import collection.{ArrayList, collectArray, filter, forEach, map, skip, HashMap, HashSet}
-from std import fs.{Directory, File, FileInfo, Path, OpenOption}
-from std import io.{InputStream, IOException, IOStream, OutputStream, StringReader, StringWriter}
-from std import os.getEnv
-from std import sync.ReentrantMutex
-from std import socket.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException}
-from std import time.{Duration}
-from std import unicode.UnicodeExtension
-from std import fs.{Directory, File, FileInfo, Path, OpenOption}
-from std import io.{InputStream, ByteArrayStream}
+from encoding import url.{URL, UrlSyntaxException}
+from net import http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrameType}
+from net import tls.{CertificateVerifyMode, TlsClientConfig, TlsSocket}
+from std import collection.{ArrayList, HashMap, HashSet, Map, EquatableCollection, HashMapIterator}
+from std import collection.{concat, collectArray, filter, forEach, map, skip}
+from std import collection.concurrent.{ConcurrentHashMap}
 from std import convert.{Parsable}
-from std import math.{MathExtension}
+from std import crypto.digest.*
+from std import fs.{Directory, File, FileInfo, Path, OpenOption}
+from std import format.{Formatter}
+from std import io.{ByteArrayStream, InputStream, IOException, IOStream, OutputStream, StringReader, StringWriter, 
+    BufferedOutputStream}
 from std import log.*
+from std import math.{MathExtension, max, min}
+from std import objectpool.{ObjectPool}
+from std import os.{getEnv}
+from std import socket.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException}
+from std import sync.{ReentrantMutex, Monitor, IllegalSynchronizationStateException}
+from std import time.{Duration}
+from std import unicode.{UnicodeExtension}
 
 extend Option<T> {
     operator func ()(): T {
@@ -27,31 +32,35 @@ extend Option<T> {
 }
 
 func readOneByte(input: InputStream, arr: Array<Byte>): Byte {
-    input.read(arr[..1])
-    arr[0]
-}
-
-func readFirstByte(input: InputStream, arr: Array<Byte>): Byte {
     let num: Int64 = input.read(arr[..1])
-    if (num == 0) {
-        throw IllegalStateException("the stream is null")
+    if (num != 1) { // 读取到的字节数
+        throw IllegalStateException("the stream don't have 1 byte to read")
     }
     arr[0]
 }
+func readUInt16(input: InputStream): Int64 {
+    let shortArray: Array<UInt8> = [0u8, 0u8]
+    let num: Int64 = input.read(shortArray[..2])
+    if (num != 2) { // 读取到的字节数
+        throw IllegalStateException("the stream don't have 2 bytes to read")
+    }
+    return Int64.parse("0x" + toHexString(shortArray))
+}
 
 func sha1(str: String): Array<Byte> {
-    str
-    throw Exception("TODO")
+    if (str.isEmpty()) {
+        throw NoneValueException("empty algorithm name")
+    }
+    let sha1Instance = SHA1()
+    return digest(sha1Instance, str)
 }
 
 func randomUUID(): Array<Byte> {
     throw Exception("TODO")
 }
 
-func writeShort(value: Int64): Array<UInt8> {
-    let byte1 = UInt8(value.unsignedRightShift(8)) & 0xFF
-    let byte2 = UInt8(value.unsignedRightShift(0)) & 0xFF
-    return [byte1, byte2]
+func toU16Bytes(value: Int64): Array<UInt8> {
+    return [UInt8(value >> 8 & 0xff), UInt8(value & 0xff)]
 }
 
 @OverflowWrapping
@@ -73,3 +82,34 @@ extend Int64 {
         }
     }
 }
+
+let LOGGER = {
+     =>
+    let log = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "Global")
+    try {
+        log.level = MqttLogger.mapJULLevel(Int64.parse(getEnv("LOGLEVEL")()))
+    } catch (_) {}
+    log
+}()
+
+class ByteArray {
+    let arr: Array<Byte>
+    init(arr: Array<Byte>) {
+        this.arr = arr
+    }
+    static let ByteArrayPool: ObjectPool<ByteArray> = ObjectPool { => ByteArray(Array<Byte>(1024, item: 0))}
+    static func acquireByteArray(exceptSize: Int64): ByteArray {
+        if (exceptSize > 1024) {
+            let arr = Array<Byte>(exceptSize, item: 0)
+            let byteArray = ByteArray(arr)
+            byteArray
+        } else {
+            ByteArrayPool.get()
+        }
+    }
+    static func releaseByteArray(byteArray: ByteArray): Unit {
+        ByteArrayPool.put(byteArray)
+    }
+}
+
+let EMPTY_BYTE_ARRAY: Array<Byte> = []

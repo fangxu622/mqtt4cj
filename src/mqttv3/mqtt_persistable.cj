@@ -66,7 +66,7 @@ public interface MqttPersistable {
     func getPayloadOffset(): Int64
 }
 
-let EMPTY_BYTE_ARRAY: Array<Byte> = []
+// let EMPTY_BYTE_ARRAY: Array<Byte> = []
 public class MqttPersistentData <: MqttPersistable {
     // Message key
     private let key: String

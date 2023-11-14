@@ -5,10 +5,10 @@ from crypto import digest.*
 from encoding import base64.{fromBase64String, toBase64String}
 from encoding import hex.{toHexString}
 from encoding import url.{URL, UrlSyntaxException}
-from net import http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrameType}
+from net import http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrame, WebSocketFrameType}
 from net import tls.{CertificateVerifyMode, TlsClientConfig, TlsSocket}
 from std import collection.{ArrayList, HashMap, HashSet, Map, EquatableCollection, HashMapIterator}
-from std import collection.{concat, collectArray, filter, forEach, map, skip}
+from std import collection.{concat, collectArray, collectHashMap, filter, forEach, map, skip}
 from std import collection.concurrent.{ConcurrentHashMap}
 from std import convert.{Parsable}
 from std import crypto.digest.*
@@ -21,7 +21,7 @@ from std import math.{MathExtension, max, min}
 from std import objectpool.{ObjectPool}
 from std import os.{getEnv}
 from std import socket.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException}
-from std import sync.{ReentrantMutex, Monitor, IllegalSynchronizationStateException}
+from std import sync.{ReentrantMutex, Monitor, IllegalSynchronizationStateException, AtomicInt64, sleep}
 from std import time.{Duration}
 from std import unicode.{UnicodeExtension}
 
@@ -83,14 +83,7 @@ extend Int64 {
     }
 }
 
-let LOGGER = {
-     =>
-    let log = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "Global")
-    try {
-        log.level = MqttLogger.mapJULLevel(Int64.parse(getEnv("LOGLEVEL")()))
-    } catch (_) {}
-    log
-}()
+let LOGGER = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "Global")
 
 class ByteArray {
     let arr: Array<Byte>
@@ -113,3 +106,12 @@ class ByteArray {
 }
 
 let EMPTY_BYTE_ARRAY: Array<Byte> = []
+
+extend Option<T> where T <: Duration {
+    operator func *(n: Int64): ?Duration {
+        match (this) {
+            case Some(v: Duration) => v * n
+            case _ => None
+        }
+    }
+}

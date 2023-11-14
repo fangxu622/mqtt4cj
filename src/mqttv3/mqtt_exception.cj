@@ -204,8 +204,7 @@ public open class MqttException <: Exception {
      * @return the detail message, which may be <code>null</code>.
      */
     public func getMessage(): String {
-        // return MessageCatalog.getMessage(reasonCode)
-        throw Exception("TODO")
+        return MessageCatalog.getMessage(reasonCode)
     }
 
     /**
@@ -306,14 +305,5 @@ public class MqttSecurityException <: MqttException {
 public class HandshakeFailedException <: Exception {
     public func toString(): String {
         "HandshakeFailedException"
-    }
-}
-
-public class IllegalStateException <: Exception {
-    public init(msg: String) {
-        super(msg)
-    }
-    public func toString(): String {
-        "IllegalStateException: ${this.message}"
     }
 }

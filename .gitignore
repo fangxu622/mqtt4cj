@@ -11,3 +11,6 @@ tmp
 log
 temp_ci_lib
 *.macrocall
+*.gcda
+*.gcno
+.cache

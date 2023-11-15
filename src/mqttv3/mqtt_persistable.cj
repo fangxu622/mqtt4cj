@@ -66,7 +66,6 @@ public interface MqttPersistable {
     func getPayloadOffset(): Int64
 }
 
-// let EMPTY_BYTE_ARRAY: Array<Byte> = []
 public class MqttPersistentData <: MqttPersistable {
     // Message key
     private let key: String
@@ -232,6 +231,7 @@ public class MemoryPersistence <: MqttClientPersistence {
      */
     public func close(): Unit {
         data?.clear()
+        data = None
     }
     public func isClosed(): Bool {
         data.isNone()
@@ -318,7 +318,9 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
     private static let MESSAGE_BACKUP_FILE_EXTENSION: String = ".bup"
     private static let LOCK_FILENAME: String = ".lck"
     private let dataDir: Path
-    private var clientDir: ?Directory = None
+
+    private var clientDir: ?Path = None
+    private var fileLock: ?FileLock = None
     private let lock = ReentrantMutex()
     private static let FILENAME_FILTER: (FileInfo) -> Bool = {
         info: FileInfo => info.path.fileName().endsWith(MESSAGE_FILE_EXTENSION)
@@ -327,7 +329,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
         info: FileInfo => info.path.fileName().endsWith(MESSAGE_BACKUP_FILE_EXTENSION)
     }
     public init() {
-        this(getEnv("user.dir").getOrThrow())
+        this(".")
     }
 
     /**
@@ -339,7 +341,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
     }
 
     public func open(clientId: String, theConnection: String): Unit {
-        if (!File.exists(dataDir)) {
+        if (File.exists(dataDir)) {
             throw MqttPersistenceException()
         }
         if (!Directory.exists(dataDir)) {
@@ -361,12 +363,19 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
             keyBuffer.append(c)
         }
         synchronized(lock) {
-            if (clientDir.isNone()) {
-                let key: String = keyBuffer.toString()
-                let clientDirPath = dataDir.join(key)
-                if (!Directory.exists(clientDirPath)) {
-                    this.clientDir = Directory.create(clientDirPath)
-                }
+            let key: String = keyBuffer.toString()
+            let clientDirPath = dataDir.join(key)
+            if (!Directory.exists(clientDirPath)) {
+                Directory.create(clientDirPath)
+            }
+            this.clientDir = clientDirPath
+
+            try {
+                fileLock?.release()
+                fileLock = FileLock(clientDir(), LOCK_FILENAME)
+            } catch (e: Exception) {
+                LOGGER.trace("MqttDefaultFilePersistence", "open", "Exception", None, e)
+                throw MqttPersistenceException(MqttPersistenceException.REASON_CODE_PERSISTENCE_IN_USE)
             }
 
             // Scan the directory for .backup files. These will
@@ -385,8 +394,9 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
     }
     public func close(): Unit {
         synchronized(lock) {
+            this.fileLock?.release()
             if (getFiles().size == 0) {
-                Directory.delete(clientDir().info.path)
+                Directory.delete(clientDir())
             }
             clientDir = None
         }
@@ -403,13 +413,15 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
      */
     public func put(key: String, message: MqttPersistable): Unit {
         checkIsOpen()
-        let path: Path = clientDir().info.path.join(key + MESSAGE_FILE_EXTENSION)
-        let backupPath: Path = clientDir().info.path.join(key + MESSAGE_FILE_EXTENSION + MESSAGE_BACKUP_FILE_EXTENSION)
+        let path: Path = clientDir().join(key + MESSAGE_FILE_EXTENSION)
+        let backupPath: Path = clientDir().join(key + MESSAGE_FILE_EXTENSION + MESSAGE_BACKUP_FILE_EXTENSION)
+
         if (File.exists(path)) {
-            // Backup the existing file so the overwrite can be rolled-back 
+            // Backup the existing file so the overwrite can be rolled-back
             File.move(path, backupPath, true)
         }
-        try (fos = File(path, Open(false, true))) {
+
+        try (fos = File(path, CreateOrTruncate(false))) {
             fos.write(message.getHeaderBytes()[message.getHeaderOffset()..message.getHeaderLength()])
             if (message.getPayloadBytes().size > 0) {
                 fos.write(message.getPayloadBytes()[message.getPayloadOffset()..message.getPayloadLength()])
@@ -431,7 +443,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
     public func get(key: String): MqttPersistable {
         checkIsOpen()
         try {
-            let path: Path = clientDir().info.path.join(key + MESSAGE_FILE_EXTENSION)
+            let path: Path = clientDir().join(key + MESSAGE_FILE_EXTENSION)
             let fis: File = File(path, Open(true, false))
             let data: Array<Byte> = fis.readToEnd()
             fis.close()
@@ -446,7 +458,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
      */
     public func remove(key: String): Unit {
         checkIsOpen()
-        let path: Path = clientDir().info.path.join(key + MESSAGE_FILE_EXTENSION)
+        let path: Path = clientDir().join(key + MESSAGE_FILE_EXTENSION)
         if (File.exists(path)) {
             File.delete(path)
         }
@@ -470,7 +482,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
     }
     private func getFiles(): Array<FileInfo> {
         checkIsOpen()
-        let files: Array<FileInfo> = clientDir().files() |> filter<FileInfo>(FILENAME_FILTER) |> collectArray
+        let files: Array<FileInfo> = Directory(clientDir()).files() |> filter<FileInfo>(FILENAME_FILTER) |> collectArray
         return files
     }
     private func isSafeChar(c: Char): Bool {
@@ -484,21 +496,19 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
      * occurred whilst writing to the original file.
      * @param dir The directory in which to scan and restore backups
      */
-    private func restoreBackups(dir: Directory): Unit {
-        dir.files() |> filter<FileInfo> {
-            info: FileInfo => info.path.fileName().endsWith(MESSAGE_BACKUP_FILE_EXTENSION)
-        } |>
+    private func restoreBackups(dir: Path): Unit {
+        Directory(dir).files() |> filter<FileInfo>(BUP_FILTER) |>
             forEach<FileInfo> {
             info =>
             let name = info.path.fileName()
             let len = name.size - MESSAGE_BACKUP_FILE_EXTENSION.size
-            let originalFilePath: Path = dir.info.path.join(name[..len])
+            let originalFilePath: Path = dir.join(name[..len])
             File.move(info.path, originalFilePath, true)
         }
     }
     public func containsKey(key: String): Bool {
         checkIsOpen()
-        let path: Path = clientDir().info.path.join(key + MESSAGE_FILE_EXTENSION)
+        let path: Path = clientDir().join(key + MESSAGE_FILE_EXTENSION)
         return File.exists(path)
     }
 
@@ -508,6 +518,33 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
         for (file in files) {
             File.delete(file.path)
         }
-        Directory.delete(clientDir().info.path)
+        if (let Some(true) <- this.fileLock?.isClosed()) {
+            Directory.delete(clientDir())
+        }
+    }
+}
+
+class FileLock {
+    private let lockFile: Path
+    public init(dir: Path, lockFileName: String) {
+        this.lockFile = dir.join(lockFileName)
+        LOGGER.debug("FileLock", "FileLock", "${lockFile} ${File.exists(lockFile)}")
+        try {
+            File.create(lockFile).close()
+        } catch (e: Exception) {
+            LOGGER.trace("FileLock", "FileLock", "Exception", None, e)
+            throw Exception("Problem obtaining file lock")
+        }
+    }
+    public func release(): Unit {
+        try {
+            File.delete(lockFile)
+            LOGGER.debug("FileLock", "release", "${lockFile} ${File.exists(lockFile)}")
+        } catch (e: Exception) {
+            LOGGER.trace("FileLock", "release", "Exception", None, e)
+        }
+    }
+    public func isClosed(): Bool {
+        !File.exists(lockFile)
     }
 }

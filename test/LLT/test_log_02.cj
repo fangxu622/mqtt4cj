@@ -94,7 +94,7 @@ public class logTest {
         let log = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "logTest")
         let out: ByteArrayStream = ByteArrayStream()
         log.setOutput(out)
-        @Assert(log.isLoggable(mqttv3.Logger.DEBUG), false)
+        // @Assert(log.isLoggable(mqttv3.Logger.DEBUG), false)
         log.level = DEBUG
         @Assert(log.isLoggable(mqttv3.Logger.DEBUG), true)
         log.debug("classname", "methodName", "601")

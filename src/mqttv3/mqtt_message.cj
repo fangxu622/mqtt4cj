@@ -1,7 +1,6 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
  */
-
 package mqttv3
 
 public open class MqttMessage {
@@ -17,7 +16,7 @@ public open class MqttMessage {
 
     private var messageId: Int64 = 0
 
-    public static func validateQos(qos: Int64):Unit {
+    public static func validateQos(qos: Int64): Unit {
         if ((qos < 0) || (qos > 2)) {
             throw IllegalArgumentException()
         }
@@ -74,7 +73,7 @@ public open class MqttMessage {
 
     protected func checkMutable(): Unit {
         if (!mutable) {
-            throw IllegalStateException("check fail")
+            throw IllegalStateException()
         }
     }
 

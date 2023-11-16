@@ -1,7 +1,6 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
  */
-
 package mqttv3
 
 /**
@@ -286,7 +285,7 @@ public abstract class MqttWireMessage <: ToString {
         }
     }
 
-    private static func validateUTF8String(input: String): Unit {
+    static func validateUTF8String(input: String): Unit {
         var arr: Array<Char> = input.toRuneArray()
         var i: Int64 = 0
         while (i < arr.size) {
@@ -403,7 +402,7 @@ public class MqttConnect <: MqttWireMessage {
 
     private var userName = Option<String>.None
 
-    private var password = Option<Array<Rune>>.None
+    private var userpass = Option<Array<Rune>>.None
 
     private var keepAliveInterval: Int64
 
@@ -438,7 +437,7 @@ public class MqttConnect <: MqttWireMessage {
         this.userName = userName
 
         if (password.isSome()) {
-            this.password = password.getOrThrow().clone()
+            this.userpass = password.getOrThrow().clone()
         }
 
         this.willMessage = willMessage
@@ -484,7 +483,7 @@ public class MqttConnect <: MqttWireMessage {
 
             if (willMessage.isSome()) {
                 connectFlags |= 0x80
-                if (password.isSome()) {
+                if (userpass.isSome()) {
                     connectFlags |= 0x40
                 }
             }
@@ -513,8 +512,8 @@ public class MqttConnect <: MqttWireMessage {
 
             if (userName.isSome()) {
                 encodeUTF8(outStream, userName.getOrThrow())
-                if (password.isSome()) {
-                    encodeUTF8(outStream, String(password.getOrThrow()))
+                if (userpass.isSome()) {
+                    encodeUTF8(outStream, String(userpass.getOrThrow()))
                 }
             }
             let payload = outStream.bytes()

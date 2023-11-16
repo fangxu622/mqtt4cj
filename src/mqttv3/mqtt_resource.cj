@@ -1,16 +1,15 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
  */
-
 package mqttv3
 
 public let MQTT_CLIENT_MSG_CAT: HashMap<String, String> = HashMap<String, String>(
     [
-        ("0", "null"),
+        ("0", "MQTT Catalog"),
         ("101", "<init> ClientID={0} ServerURI={1} PersistenceType={2}"),
         ("103",
             "cleanSession={0} connectionTimeout={1} TimekeepAlive={2} userName={3} password={4} will={5} userContext={6} callback={7}"),
-        ("104", "=> quiesceTimeout={0} userContext={1} callback={2}"),
+        ("104", "> quiesceTimeout={0} userContext={1} callback={2}"),
         ("105", "< exception"),
         ("106", "Subscribe topicFilter={0} userContext={1} callback={2}"),
         ("107", "Unsubscribe topic={0} userContext={1} callback={2}"),
@@ -52,7 +51,7 @@ public let MQTT_CLIENT_MSG_CAT: HashMap<String, String> = HashMap<String, String
         ("301", "received {0}"),
         ("302", "existing key={0} message={1} token={2}"),
         ("303", "creating new token key={0} message={1} token={2}"),
-        ("305", "=> {0} tokens"),
+        ("305", "> {0} tokens"),
         ("306", "key={0}"),
         ("307", "key={0} token={1}"),
         ("308", "<>"),
@@ -60,17 +59,17 @@ public let MQTT_CLIENT_MSG_CAT: HashMap<String, String> = HashMap<String, String
         ("310", ">"),
         ("311", ">"),
         ("312", ">"),
-        ("400", "=>key={0} timeout={1} sent={2} completed={3} hasException={4} response={5} token={6}"),
+        ("400", ">key={0} timeout={1} sent={2} completed={3} hasException={4} response={5} token={6}"),
         ("401", "failed with exception"),
         ("402", "key={0} response={1}"),
-        ("403", "=> key={0}"),
-        ("404", "=>key={0} response={1} excep={2}"),
+        ("403", "> key={0}"),
+        ("404", ">key={0} response={1} excep={2}"),
         ("406", "key={0} timed out token={1}"),
         ("407", "key={0} wait max={1} token={2}"),
         ("408", "key={0} wait max={1}"),
         ("409", "wait key={0}"),
-        ("410", "=> key={0}"),
-        ("411", "=>key={0} response={1} excep={2}"),
+        ("410", "> key={0}"),
+        ("411", ">key={0} response={1} excep={2}"),
         ("500", "Attempting to reconnect client: {0}"),
         ("501", "Automatic Reconnect Successful: {0}"),
         ("502", "Automatic Reconnect failed, rescheduling: {0}"),
@@ -140,7 +139,7 @@ public let MQTT_CLIENT_MSG_CAT: HashMap<String, String> = HashMap<String, String
         ("644", "wait for new work or for space in the inflight window"),
         ("645", "removed QoS 2 publish/pubrel. key={0}, -1 inFlightPubRels={1}"),
         ("646", "-1 actualInFlight={0}"),
-        ("647", "new work or ping arrived"),
+        ("647", "new work or ping arrived "),
         ("648", "key{0}, msg={1}, excep={2}"),
         ("649", "key={0},excep={1}"),
         ("650", "removed Qos 1 publish. key={0}"),
@@ -182,3 +181,41 @@ public let MQTT_CLIENT_MSG_CAT: HashMap<String, String> = HashMap<String, String
         ("857", "Unknown PubAck, PubComp or PubRec received. Ignoring.")
     ]
 )
+
+public class MessageCatalog {
+    private static let LOOKUP: HashMap<Int, String> = HashMap(
+        [
+            (1, "Invalid protocol version"),
+            (2, "Invalid client ID"),
+            (3, "Broker unavailable"),
+            (4, "Bad user name or password"),
+            (5, "Not authorized to connect"),
+            (6, "Unexpected error"),
+            (119, "Invalid URI Provided that could not be used to create a NetworkModule: "),
+            (32000, "Timed out waiting for a response from the server"),
+            (32001, "Internal error, caused by no new message IDs being available"),
+            (32002, "Timed out while waiting to write messages to the server"),
+            (32100, "Client is connected"),
+            (32101, "Client is disconnected"),
+            (32102, "Client is currently disconnecting"),
+            (32103, "Unable to connect to server"),
+            (32104, "Client is not connected"),
+            (32105, "The specified SocketFactory type does not match the broker URI"),
+            (32106, "SSL configuration error"),
+            (32107, "Disconnecting is not allowed from a callback method"),
+            (32108, "Unrecognized packet"),
+            (32109, "Connection lost"),
+            (32110, "Connect already in progress"),
+            (32111, "Client is closed"),
+            (32200, "Persistence already in use"),
+            (32201, "Token already in use"),
+            (32202, "Too many publishes in progress")
+        ]
+    )
+    public static func getMessage(id: Int): String {
+        LOOKUP.get(id) ?? "MqttException"
+    }
+    protected func getLocalizedMessage(id: Int): String {
+        LOOKUP.get(id) ?? "MqttException"
+    }
+}

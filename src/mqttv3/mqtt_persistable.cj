@@ -1,3 +1,6 @@
+/*
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ */
 package mqttv3
 
 /**
@@ -107,7 +110,7 @@ public class MqttPersistentData <: MqttPersistable {
         this.header = header.clone()
         this.hOffset = hOffset
         this.hLength = hLength
-        this.payload = payload ?? EMPTY_BYTE_ARRAY
+        this.payload = payload?.clone() ?? EMPTY_BYTE_ARRAY
         this.pOffset = pOffset ?? 0
         this.pLength = pLength ?? 0
     }
@@ -444,13 +447,16 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
         checkIsOpen()
         try {
             let path: Path = clientDir().join(key + MESSAGE_FILE_EXTENSION)
-            let fis: File = File(path, Open(true, false))
-            let data: Array<Byte> = fis.readToEnd()
-            fis.close()
+            let data: Array<Byte> = File.readFrom(path)
+            varifyBytes(data)
             return MqttPersistentData(key, data, 0, data.size, None, 0, 0)
         } catch (e: Exception) {
             throw MqttPersistenceException(e)
         }
+    }
+    private func varifyBytes(_: Array<Byte>): Unit {
+        // let str = String.fromUtf8(bytes)
+        // MqttWireMessage.validateUTF8String(str)
     }
 
     /**

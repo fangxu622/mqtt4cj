@@ -1,7 +1,6 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
  */
-
 package mqttv3
 
 /**
@@ -167,7 +166,7 @@ public class MqttSuback <: MqttAck {
         super(MqttWireMessage.MESSAGE_TYPE_SUBACK)
         msgId = read2Bytes(data)
         if (data.size > 2) {
-            grantedQos = UInt8ToInt64(data[2..data.size])
+            grantedQos = byte2Int64(data[2..data.size])
         }
     }
 
@@ -198,7 +197,6 @@ public class MqttUnsubAck <: MqttAck {
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_UNSUBACK)
         msgId = read2Bytes(data)
-
     }
 
     protected func getVariableHeader(): Array<UInt8> {

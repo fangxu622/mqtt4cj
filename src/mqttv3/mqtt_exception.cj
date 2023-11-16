@@ -1,3 +1,6 @@
+/*
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ */
 package mqttv3
 
 /**
@@ -7,7 +10,7 @@ public open class MqttException <: Exception {
     private static let serialVersionUID: Int64 = 300
 
     /**
-     * Client encountered an exception.  Use the {@link #getCause()}
+     * Client encountered an exception.  Use the #getCause()
      * method to get the underlying reason.
      */
     public static let REASON_CODE_CLIENT_EXCEPTION: Int64 = 0x00
@@ -72,18 +75,18 @@ public open class MqttException <: Exception {
     public static let REASON_CODE_SERVER_CONNECT_ERROR: Int64 = 32103
 
     /**
-     * The client is not connected to the server.  The {@link MqttClient#connect()}
-     * or {@link MqttClient#connect(MqttConnectOptions)} method must be called
+     * The client is not connected to the server.  The MqttClient#connect()
+     * or MqttClient#connect(MqttConnectOptions) method must be called
      * first.  It is also possible that the connection was lost - see
-     * {@link MqttClient#setCallback(MqttCallback)} for a way to track lost
+     * MqttClient#setCallback(MqttCallback) for a way to track lost
      * connections.
      */
     public static let REASON_CODE_CLIENT_NOT_CONNECTED: Int64 = 32104
 
     /**
-     * Server URI and supplied <code>SocketFactory</code> do not match.
-     * URIs beginning <code>tcp://</code> must use a <code>SocketFactory</code>,
-     * and URIs beginning <code>ssl://</code> must use a <code>SSLSocketFactory</code>.
+     * Server URI and supplied SocketFactory do not match.
+     * URIs beginning tcp:// must use a SocketFactory,
+     * and URIs beginning ssl:// must use a SSLSocketFactory.
      */
     public static let REASON_CODE_SOCKET_FACTORY_MISMATCH: Int64 = 32105
 
@@ -93,8 +96,8 @@ public open class MqttException <: Exception {
     public static let REASON_CODE_SSL_CONFIG_ERROR: Int64 = 32106
 
     /**
-     * Thrown when an attempt to call {@link MqttClient#disconnect()} has been
-     * made from within a method on {@link MqttCallback}.  These methods are invoked
+     * Thrown when an attempt to call MqttClient#disconnect() has been
+     * made from within a method on MqttCallback.  These methods are invoked
      * by the client's thread, and must not be used to control disconnection.
      *
      * @see MqttCallback#messageArrived(String, MqttMessage)
@@ -109,7 +112,7 @@ public open class MqttException <: Exception {
     public static let REASON_CODE_INVALID_MESSAGE: Int64 = 32108
 
     /**
-     * The client has been unexpectedly disconnected from the server. The {@link #getCause() cause}
+     * The client has been unexpectedly disconnected from the server. The #getCause() cause
      * will provide more details.
      */
     public static let REASON_CODE_CONNECTION_LOST: Int64 = 32109
@@ -153,7 +156,7 @@ public open class MqttException <: Exception {
     private var cause: ?Exception = None
 
     /**
-     * Constructs a new <code>MqttException</code> with the specified code
+     * Constructs a new MqttException with the specified code
      * as the underlying reason.
      * @param reasonCode the reason code for the exception.
      */
@@ -162,8 +165,8 @@ public open class MqttException <: Exception {
     }
 
     /**
-     * Constructs a new <code>MqttException</code> with the specified
-     * <code>Throwable</code> as the underlying reason.
+     * Constructs a new MqttException with the specified
+     * Throwable as the underlying reason.
      * @param cause the underlying cause of the exception.
      */
     public init(cause: Exception) {
@@ -172,8 +175,8 @@ public open class MqttException <: Exception {
     }
 
     /**
-     * Constructs a new <code>MqttException</code> with the specified
-     * <code>Throwable</code> as the underlying reason.
+     * Constructs a new MqttException with the specified
+     * Throwable as the underlying reason.
      * @param reason the reason code for the exception.
      * @param cause the underlying cause of the exception.
      */
@@ -193,7 +196,7 @@ public open class MqttException <: Exception {
     /**
      * Returns the underlying cause of this exception, if available.
      * @return the that:Exception was the root cause of this exception,
-     * which may be <code>null</code>.
+     * which may be null.
      */
     public func getCause(): ?Exception {
         return cause
@@ -201,15 +204,15 @@ public open class MqttException <: Exception {
 
     /**
      * Returns the detail message for this exception.
-     * @return the detail message, which may be <code>null</code>.
+     * @return the detail message, which may be null.
      */
     public func getMessage(): String {
         return MessageCatalog.getMessage(reasonCode)
     }
 
     /**
-     * Returns a <code>String</code> representation of this exception.
-     * @return a <code>String</code> representation of this exception.
+     * Returns a String representation of this exception.
+     * @return a String representation of this exception.
      */
     public func toString(): String {
         var result = "${getMessage()} (${reasonCode})"
@@ -231,14 +234,14 @@ public class MqttPersistenceException <: MqttException {
     public static let REASON_CODE_PERSISTENCE_IN_USE: Int64 = 32200
 
     /**
-     * Constructs a new <code>MqttPersistenceException</code>
+     * Constructs a new MqttPersistenceException
      */
     public init() {
         super(REASON_CODE_CLIENT_EXCEPTION)
     }
 
     /**
-     * Constructs a new <code>MqttPersistenceException</code> with the specified code
+     * Constructs a new MqttPersistenceException with the specified code
      * as the underlying reason.
      * @param reasonCode the reason code for the exception.
      */
@@ -247,8 +250,8 @@ public class MqttPersistenceException <: MqttException {
     }
 
     /**
-     * Constructs a new <code>MqttPersistenceException</code> with the specified
-     * <code>Throwable</code> as the underlying reason.
+     * Constructs a new MqttPersistenceException with the specified
+     * Throwable as the underlying reason.
      * @param cause the underlying cause of the exception.
      */
     public init(cause: Exception) {
@@ -256,8 +259,8 @@ public class MqttPersistenceException <: MqttException {
     }
 
     /**
-     * Constructs a new <code>MqttPersistenceException</code> with the specified
-     * <code>Throwable</code> as the underlying reason.
+     * Constructs a new MqttPersistenceException with the specified
+     * Throwable as the underlying reason.
      * @param reason the reason code for the exception.
      * @param cause the underlying cause of the exception.
      */
@@ -274,7 +277,7 @@ public class MqttSecurityException <: MqttException {
     private static let serialVersionUID: Int64 = 300
 
     /**
-     * Constructs a new <code>MqttSecurityException</code> with the specified code
+     * Constructs a new MqttSecurityException with the specified code
      * as the underlying reason.
      * @param reasonCode the reason code for the exception.
      */
@@ -283,8 +286,8 @@ public class MqttSecurityException <: MqttException {
     }
 
     /**
-     * Constructs a new <code>MqttSecurityException</code> with the specified
-     * <code>Throwable</code> as the underlying reason.
+     * Constructs a new MqttSecurityException with the specified
+     * Throwable as the underlying reason.
      * @param cause the underlying cause of the exception.
      */
     public init(cause: Exception) {
@@ -292,8 +295,8 @@ public class MqttSecurityException <: MqttException {
     }
 
     /**
-     * Constructs a new <code>MqttSecurityException</code> with the specified
-     * code and <code>Throwable</code> as the underlying reason.
+     * Constructs a new MqttSecurityException with the specified
+     * code and Throwable as the underlying reason.
      * @param reasonCode the reason code for the exception.
      * @param cause the underlying cause of the exception.
      */
@@ -302,8 +305,22 @@ public class MqttSecurityException <: MqttException {
     }
 }
 
-public class HandshakeFailedException <: Exception {
-    public func toString(): String {
-        "HandshakeFailedException"
+/**
+ * Utility class to help create exceptions of the correct type.
+ */
+public class ExceptionHelper {
+    // Utility classes should not have a public or default constructor.
+    private init() {}
+
+    public static func createMqttException(reasonCode: Int64): MqttException {
+        if (reasonCode == MqttException.REASON_CODE_FAILED_AUTHENTICATION || reasonCode == MqttException.
+            REASON_CODE_NOT_AUTHORIZED) {
+            return MqttSecurityException(reasonCode)
+        }
+        return MqttException(reasonCode)
+    }
+
+    public static func createMqttException(cause: Exception): MqttException {
+        return MqttException(cause)
     }
 }

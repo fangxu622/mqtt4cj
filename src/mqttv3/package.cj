@@ -1,3 +1,6 @@
+/*
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ */
 package mqttv3
 
 from crypto import crypto.{SecureRandom}
@@ -51,7 +54,7 @@ func toU16Bytes(value: Int64): Array<UInt8> {
 }
 
 @OverflowWrapping
-func UInt8ToInt64(arr: Array<UInt8>): Array<Int64> {
+func byte2Int64(arr: Array<UInt8>): Array<Int64> {
     var res: Array<Int64> = Array<Int64>(arr.size, item: 0)
     for (i in 0..arr.size) {
         res[i] = Int64(arr[i])

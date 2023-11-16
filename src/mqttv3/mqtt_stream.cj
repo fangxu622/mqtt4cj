@@ -1,3 +1,6 @@
+/*
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ */
 package mqttv3
 
 /**
@@ -62,12 +65,12 @@ class ArrayInputStream <: InputStream {
         }
         forward(readable)
         if (buf.size > readable) {
-            throw IOException("EOF")
+            throw IllegalStateException("EOF")
         }
         readable
     }
     func readUInt16(): Int64 {
-        let short = Int64.parse("0x${data.next()().format("x")}${data.next()().format("x")}")
+        let short: Int64 = Int64(data.next()()) << 8 | Int64(data.next()())
         forward(2)
         short
     }

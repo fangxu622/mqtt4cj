@@ -23,7 +23,7 @@ from std import math.{MathExtension, max, min}
 from std import objectpool.{ObjectPool}
 from std import os.{getEnv}
 from std import socket.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException}
-from std import sync.{ReentrantMutex, Monitor, IllegalSynchronizationStateException, AtomicInt64, sleep}
+from std import sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore, sleep}
 from std import time.{Duration}
 from std import unicode.{UnicodeExtension}
 

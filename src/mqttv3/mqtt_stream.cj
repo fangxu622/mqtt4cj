@@ -70,6 +70,7 @@ class ArrayInputStream <: InputStream {
         readable
     }
     func readUInt16(): Int64 {
+        // let short = Int64.parse("0x${data.next()().format("x")}${data.next()().format("x")}")
         let short: Int64 = Int64(data.next()()) << 8 | Int64(data.next()())
         forward(2)
         short
@@ -78,5 +79,34 @@ class ArrayInputStream <: InputStream {
         let byte = data.next()()
         forward(1)
         byte
+    }
+}
+
+class PipedStream <: IOStream {
+    let fromSocket = ByteArrayStream()
+    let toClient = ByteArrayStream()
+    let semaphore = Semaphore(0)
+    let lock = Monitor()
+    public func read(buf: Array<Byte>): Int64 {
+        synchronized(lock) {
+            if (toClient.remainLength > 0) {
+                return toClient.read(buf)
+            }
+            toClient.clear()
+            lock.wait()
+            return toClient.read(buf)
+        }
+    }
+    public func write(buf: Array<Byte>): Unit {
+        synchronized(lock) {
+            fromSocket.write(buf)
+        }
+    }
+    public func flush(): Unit {
+        synchronized(lock) {
+            fromSocket.copyTo(toClient)
+            fromSocket.clear()
+            lock.notify()
+        }
     }
 }

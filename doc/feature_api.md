@@ -1478,3 +1478,1041 @@ public class MqttReceivedMessage <: MqttMessage {
 }
 ```
 
+### 4 连接选项
+前置条件：NA 
+
+场景：
+1. 连接选项（身份验证/服务器/协议版本/连接选项/SocketFactory/TLS/LWT）
+
+约束：NA
+
+可靠性：NA
+#### 4.1 连接选项 ConnectOption
+##### 4.1.1 主要接口
+
+```cangjie
+/**
+ * MQTT 消息，包含负载和指定如何传递消息的选项。负载为字节数组
+ */
+public class MqttConnectOptions <: ToString {
+    /*
+     * 默认构造
+     */
+    public init()
+
+	/*
+     * 获取连接密码
+     * 返回值 ?Array<Rune> - Option Rune 数组，初始为空
+     */
+    public func getPassword(): ?Array<Rune>
+
+	/*
+     * 设置连接密码
+     * 参数 ?Array<Rune> - 要设置的密码
+     */
+    public func setPassword(userpass: ?Array<Rune>): Unit
+
+	/*
+     * 获取连接用户名
+     * 返回值 ?String - Option String 字符串，初始为空
+     */
+    public func getUserName(): ?String
+
+    /*
+     * 设置连接用户名
+     * 参数 ?String - 要设置的用户名
+     */
+    public func setUserName(userName: ?String): Unit
+
+    /*
+     * 获取重连等待时间
+     * 返回值 Duration - 等待时间
+     */
+    public func getMaxReconnectDelay(): Duration
+
+    /*
+     * 设置重连等待时间
+     * 参数 maxReconnectDelay - 要设置的 Duration
+     */
+    public func setMaxReconnectDelay(maxReconnectDelay: Duration): Unit
+
+    /*
+     * 设置 LWT(Last Will and Testament) 遗嘱消息
+     * 参数 topic - 要发布消息的主题
+     * 参数 payload - 消息的字节载荷
+     * 参数 qos - 要发布消息的服务质量（0、1或2）
+     * 参数 retained - 消息是否应该被保留
+     */
+    public func setWill(topic: String, payload: Array<Byte>, qos: Int64, retained: Bool): Unit
+
+    /*
+     * 设置 LWT(Last Will and Testament) 遗嘱消息
+     * 参数 topic - 要发布消息的主题 MqttTopic 对象
+     * 参数 payload - 消息的字节载荷
+     * 参数 qos - 要发布消息的服务质量（0、1或2）
+     * 参数 retained - 消息是否应该被保留
+     */
+    public func setWill(topic: MqttTopic, payload: Array<Byte>, qos: Int64, retained: Bool): Unit
+
+    /*
+     * 获取 kreepalive 时间
+     * 返回值 Duration - 时间
+     */
+    public func getKeepAliveInterval(): Duration
+
+    /*
+     * 设置 kreepalive 时间
+     * 参数 keepAliveInterval - 要设置的时间
+     */
+    public func setKeepAliveInterval(keepAliveInterval: Duration): Unit
+
+    /*
+     * 获取 mqtt 版本
+     * 返回值 Int64 - mqtt 版本号
+     */
+    public func getMqttVersion(): Int64
+
+    /*
+     * 设置 mqtt 版本，支持三个版本号参数值，为类静态常量值，分别为：MQTT_VERSION_DEFAULT，MQTT_VERSION_3_1，MQTT_VERSION_3_1_1
+     * 不设置为上述常量值则抛IllegalArgumentException
+     * 参数 mqttVersion - 要设置的 mqtt 版本号
+     */
+    public func setMqttVersion(mqttVersion: Int64): Unit
+
+    /*
+     * 获取最大传输中数，表示允许同时在传输中的最大消息数量
+     * 返回值 Int64 - 数量
+     */
+    public func getMaxInflight(): Int64
+
+    /*
+     * 设置最大传输中数
+     * 参数 maxInflight - 数量，小于0则抛 IllegalArgumentException 异常
+     */
+    public func setMaxInflight(maxInflight: Int64): Unit
+
+    /*
+     * 获取连接超时时间
+     * 返回值 Duration - 时间
+     */
+    public func getConnectionTimeout(): Duration
+
+    /*
+     * 设置连接超时时间
+     * 参数 connectionTimeout - 时间
+     */
+    public func setConnectionTimeout(connectionTimeout: Duration): Unit
+
+    /*
+     * 获取返回在连接时将被使用的 SocketFactory ，如果未设置则返回 None
+     * 返回值 ?SocketFactory - ?SocketFactory
+     */
+    public func getSocketFactory(): ?SocketFactory
+
+    /*
+     * 设置返回在连接时将被使用的 SocketFactory
+     * 参数 ?SocketFactory - ?SocketFactory
+     */
+    public func setSocketFactory(socketFactory: ?SocketFactory): Unit
+
+    /*
+     * 获取 TlsClientConfig 配置 ，如果未设置则返回 None
+     * 返回值 ?TlsClientConfig - ?TlsClientConfig
+     */
+    public func getTlsClientConfig(): ?TlsClientConfig
+
+    /*
+     * 设置 TlsClientConfig 配置
+     * 参数 ?TlsClientConfig - ?TlsClientConfig
+     */
+    public func setTlsClientConfig(tlsClientConfig: ?TlsClientConfig): Unit
+
+    /*
+     * 获取用于遗嘱（Last Will and Testament，LWT）的主题
+     * 返回值 ?String - 字符串，如果未设置 LWT，则返回 None。
+     */
+    public func getWillDestination(): ?String
+
+    /*
+     * 获取作为遗嘱（Last Will and Testament，LWT）发送的消息
+     * 返回值 ?MqttMessage - MqttMessage，如果未设置 LWT，则返回 None。
+     */
+    public func getWillMessage(): ?MqttMessage
+
+    /*
+     * 返回 CleanSession 标志状态
+     * 返回值 Bool - 状态，默认为 true
+     */
+    public func isCleanSession(): Bool
+
+    /*
+     * 设置 CleanSession 标志状态
+     * 参数 cleanSession - 状态
+     */
+    public func setCleanSession(cleanSession: Bool): Unit
+
+    /*
+     * 返回客户端可以连接的服务器 URI 列表
+     * 返回值 ?Array<String> - 服务器 URI 列表，如果未设置，则返回 None
+     */
+    public func getServerURIs(): ?Array<String>
+
+    /*
+     * 设置客户端可以连接的服务器 URI 列表
+     * 参数 Array<String> - 服务器 URI 列表
+     */
+    public func setServerURIs(serverURIs: Array<String>): Unit
+
+    /*
+     * 返回 AutomaticReconnect 标志状态
+     * 返回值 Bool - 状态
+     */
+    public func isAutomaticReconnect(): Bool
+
+    /*
+     * 设置 AutomaticReconnect 标志状态
+     * 参数 automaticReconnect - 状态
+     */
+    public func setAutomaticReconnect(automaticReconnect: Bool): Unit
+
+    /*
+     * 返回 SkipPortDuringHandshake 标志状态
+     * 返回值 Bool - 状态
+     */
+    public func isSkipPortDuringHandshake(): Bool
+
+    /*
+     * 设置 SkipPortDuringHandshake 标志状态
+     * 参数 skip - 状态
+     */
+    public func setSkipPortDuringHandshake(skip: Bool): Unit
+
+    /*
+     * 返回 debug 信息 map
+     * 参数 HashMap<String, ToString> - debug 信息
+     */
+    public func getDebug(): HashMap<String, ToString>
+
+    /*
+     * 设置 WebSocket 连接的自定义 WebSocket 头
+     * 返回值 ?HashMap<String, String> - 自定义信息，如果未设置，则返回 None
+     */
+    public func getCustomWebSocketHeaders(): ?HashMap<String, String>
+
+    /*
+     * 设置 WebSocket 连接的自定义 WebSocket 头
+     * 参数 props - 自定义信息
+     */
+    public func setCustomWebSocketHeaders(props: ?HashMap<String, String>): Unit
+
+    /*
+     * 返回字符串“Connection options”
+     * 返回值 String - 字符串“Connection options”
+     */
+    public func toString(): String
+}
+```
+
+### 5 网络模块
+前置条件：NA 
+
+场景：
+1. 提供 TCP/WebSocket/TCP-TLS/WebSocket-TLS 的连接能力
+
+一般通过 NetworkModuleService 的静态方法创建 NetWorkModule 实例
+
+约束：NA
+
+可靠性：NA
+#### 5.1 网络模块 NetWork
+##### 5.1.1 主要接口
+```cangjie
+public interface NetworkModuleFactory {
+    /*
+     * 返回由此工厂创建的NetworkModules支持的所有URI方案
+     * 返回值 HashSet<String> - String 集合
+     */
+    func getSupportedUriSchemes(): HashSet<String>
+
+    /*
+     * 验证此工厂支持的所有URI方案
+     * 参数 brokerUri - URL 连接
+     */
+    func validateURI(brokerUri: URL): Unit
+
+    /*
+     * 创建一个NetworkModule实例
+     * 参数 brokerUri - 用于连接到代理的URI
+     * 参数 options - 用于连接的选项
+     * 参数 clientId - 在连接的服务器上是唯一的客户端标识符
+     * 返回值 NetworkModule - NetworkModule对象
+     */
+    func createNetworkModule(brokerUri: URL, options: MqttConnectOptions, clientId: String): NetworkModule
+}
+
+public class TCPNetworkModuleFactory <: NetworkModuleFactory {
+    /*
+     * 返回由此工厂创建的NetworkModules支持的所有URI方案
+     * 返回值 HashSet<String> - String 集合
+     */
+    public func getSupportedUriSchemes(): HashSet<String>
+
+    /*
+     * 验证此工厂支持的所有URI方案，如果参数URL的path长度不为0则抛IllegalArgumentException
+     * 参数 brokerUri - URL 连接
+     */
+    public func validateURI(brokerUri: URL): Unit
+
+    /*
+     * 创建一个NetworkModule实例，如果参数URL的path长度不为0则抛IllegalArgumentException
+     * 参数 brokerUri - 用于连接到代理的URI
+     * 参数 options - 用于连接的选项
+     * 参数 clientId - 在连接的服务器上是唯一的客户端标识符
+     * 返回值 NetworkModule - NetworkModule对象
+     */
+    public func createNetworkModule(brokerUri: URL, options: MqttConnectOptions, clientId: String): NetworkModule
+}
+
+public class TLSNetworkModuleFactory <: NetworkModuleFactory {
+    /*
+     * 返回由此工厂创建的NetworkModules支持的所有URI方案
+     * 返回值 HashSet<String> - String 集合
+     */
+    public func getSupportedUriSchemes(): HashSet<String>
+
+    /*
+     * 验证此工厂支持的所有URI方案，如果参数URL的path长度不为0则抛IllegalArgumentException
+     * 参数 brokerUri - URL 连接
+     */
+    public func validateURI(brokerUri: URL): Unit
+
+    /*
+     * 创建一个NetworkModule实例，如果参数URL的path长度不为0则抛IllegalArgumentException
+     * 参数 brokerUri - 用于连接到代理的URI
+     * 参数 options - 用于连接的选项
+     * 参数 clientId - 在连接的服务器上是唯一的客户端标识符
+     * 返回值 NetworkModule - NetworkModule对象
+     */
+    public func createNetworkModule(brokerUri: URL, options: MqttConnectOptions, clientId: String): NetworkModule
+}
+
+public class WebSocketNetworkModuleFactory <: NetworkModuleFactory {
+    /*
+     * 返回由此工厂创建的NetworkModules支持的所有URI方案
+     * 返回值 HashSet<String> - String 集合
+     */
+    public func getSupportedUriSchemes(): HashSet<String>
+
+    /*
+     * 验证此工厂支持的所有URI方案
+     * 参数 brokerUri - URL 连接
+     */
+    public func validateURI(brokerUri: URL): Unit
+
+    /*
+     * 创建一个NetworkModule实例
+     * 参数 brokerUri - 用于连接到代理的URI
+     * 参数 options - 用于连接的选项
+     * 参数 clientId - 在连接的服务器上是唯一的客户端标识符
+     * 返回值 NetworkModule - NetworkModule对象
+     */
+    public func createNetworkModule(brokerUri: URL, options: MqttConnectOptions, clientId: String): NetworkModule
+}
+
+public class WebSocketSecureNetworkModuleFactory <: NetworkModuleFactory {
+        /*
+     * 返回由此工厂创建的NetworkModules支持的所有URI方案
+     * 返回值 HashSet<String> - String 集合
+     */
+    public func getSupportedUriSchemes(): HashSet<String>
+
+    /*
+     * 验证此工厂支持的所有URI方案
+     * 参数 brokerUri - URL 连接
+     */
+    public func validateURI(brokerUri: URL): Unit
+
+    /*
+     * 创建一个NetworkModule实例
+     * 参数 brokerUri - 用于连接到代理的URI
+     * 参数 options - 用于连接的选项
+     * 参数 clientId - 在连接的服务器上是唯一的客户端标识符
+     * 返回值 NetworkModule - NetworkModule对象
+     */
+    public func createNetworkModule(brokerUri: URL, options: MqttConnectOptions, clientId: String): NetworkModule
+}
+
+public class NetworkModuleService {
+    /*
+     * 验证提供的URI是否有效，并且是否安装了用于服务它的NetworkModule
+     * 地址解析URL.parse失败，或协议不为tcp,tls,ws,wss则抛IllegalArgumentException
+     * 参数 brokerUri - URL 连接
+     */
+    public static func validateURI(brokerUri: String): Unit
+
+    /*
+     * 为提供的地址创建一个NetworkModule实例，使用给定的选项进行初始化
+     * 参数 address - 地址
+     * 参数 options - 用于连接的选项
+     * 参数 clientId - 在连接的服务器上是唯一的客户端标识符
+     * 返回值 NetworkModule - NetworkModule对象
+     */
+    public static func createInstance(address: String, options: MqttConnectOptions, clientId: String): NetworkModule
+}
+
+/* SocketFactory 类型定义 */
+public type SocketFactory = (String) -> TcpSocket
+
+public interface NetworkModule {
+    /*
+     * 开始传输
+     */
+    func start(): Unit
+
+    /*
+     * 返回用于接收消息的输入流
+     * 返回值 InputStream - 输入流
+     */
+    func getInputStream(): InputStream
+
+    /*
+     * 返回用于发送消息的输出
+     * 返回值 OutputStream - 输出流
+     */
+    func getOutputStream(): OutputStream
+
+    /*
+     * 停止传输
+     */
+    func stop(): Unit
+
+    /*
+     * 返回用于创建此 NetworkModule 的URI
+     */
+    func getServerURI(): String
+}
+
+public class TCPNetworkModule <: NetworkModule {
+    /*
+     * 构造函数
+     * 参数 brokerUrl - URL 地址
+     * 参数 resourceContext - Context字符串
+     * 参数 factory - SocketFactory对象
+     * 参数 connTimeout - 连接超时时间
+     */
+    public init(brokerUrl: URL,resourceContext: String,factory!: SocketFactory,connTimeout!: ?Duration = None)
+
+    /*
+     * 开始传输,如果socket连接失败，如地址错误，连接超时，服务器不存等，则抛MqttException
+     */
+    func start(): Unit
+
+    /*
+     * 返回用于接收消息的输入流
+     * 返回值 InputStream - 输入流
+     */
+    func getInputStream(): InputStream
+
+    /*
+     * 返回用于发送消息的输出
+     * 返回值 OutputStream - 输出流
+     */
+    func getOutputStream(): OutputStream
+
+    /*
+     * 停止传输
+     */
+    func stop(): Unit
+
+    /*
+     * 返回用于创建此 NetworkModule 的URI
+     */
+    func getServerURI(): String
+}
+
+public class TLSNetworkModule <: NetworkModule {
+    /*
+     * 构造函数
+     * 参数 brokerUrl - URL 地址
+     * 参数 resourceContext - Context字符串
+     * 参数 factory - SocketFactory对象
+     * 参数 cfg - TlsClientConfig 配置
+     * 参数 connTimeout - 连接超时时间
+     */
+    public init(brokerUrl: URL,resourceContext: String,factory!: SocketFactory,cfg!: TlsClientConfig,connTimeout!: ?Duration = None)
+
+    /*
+     * 开始传输
+     */
+    func start(): Unit
+
+    /*
+     * 返回用于接收消息的输入流
+     * 返回值 InputStream - 输入流
+     */
+    func getInputStream(): InputStream
+
+    /*
+     * 返回用于发送消息的输出
+     * 返回值 OutputStream - 输出流
+     */
+    func getOutputStream(): OutputStream
+
+    /*
+     * 停止传输
+     */
+    func stop(): Unit
+
+    /*
+     * 返回用于创建此 NetworkModule 的URI
+     */
+    func getServerURI(): String
+}
+
+public open class WebSocketNetworkModule <: NetworkModule & IOStream {
+    /*
+     * 构造函数
+     * 参数 brokerUrl - URL 地址
+     * 参数 resourceContext - Context字符串
+     * 参数 factory - SocketFactory对象
+     * 参数 connTimeout - 连接超时时间
+     * 参数 customWebsocketHeaders - 自定义Websocket头信息
+     */
+    public init(brokerUrl: URL,resourceContext: String,factory!: ?SocketFactory = None,connTimeout!: ?Duration = None,customWebsocketHeaders!: ?HashMap<String, String> = None)
+
+    /*
+     * 开始传输
+     */
+    func start(): Unit
+
+    /*
+     * 返回用于接收消息的输入流
+     * 返回值 InputStream - 输入流
+     */
+    func getInputStream(): InputStream
+
+    /*
+     * 返回用于发送消息的输出
+     * 返回值 OutputStream - 输出流
+     */
+    func getOutputStream(): OutputStream
+
+    /*
+     * 读取数据
+     * 参数 buf - 读取到 Array<Byte>中
+     */
+    public func read(buf: Array<Byte>): Int64
+
+    /*
+     * 写数据
+     * 参数 buf - 把Array<Byte>的数据写入流中
+     */
+    public func write(buf: Array<Byte>): Unit
+
+    /*
+     * 停止传输
+     */
+    func stop(): Unit
+
+    /*
+     * 返回用于创建此 NetworkModule 的URI
+     */
+    func getServerURI(): String
+}
+
+public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
+    /*
+     * 构造函数
+     * 参数 brokerUrl - URL 地址
+     * 参数 clientId - 在连接的服务器上是唯一的客户端标识符
+     * 参数 cfg - TlsClientConfig 配置
+     * 参数 connTimeout - 连接超时时间
+     * 参数 customWebsocketHeaders - 自定义Websocket头信息
+     */
+     public init(
+        brokerUrl: URL,
+        clientId: String,
+        factory!: ?SocketFactory = None,
+        cfg!: TlsClientConfig = DEFAULT_TLS_CLIENT_CONFIG,
+        connTimeout!: ?Duration = None,
+        customWebsocketHeaders!: ?HashMap<String, String> = None
+    )
+
+    /*
+     * 开始传输
+     */
+    public func start(): Unit
+
+    /*
+     * 返回用于创建此 NetworkModule 的URI
+     */
+    public func getServerURI(): String
+}
+```
+
+### 6 操作令牌
+前置条件：NA 
+
+场景：
+1. 提供跟踪异步任务完成情况的机制。当使用异步 MQTT 接口时，用于跟踪操作的状态。应用程序可以使用令牌等待操作完成。一旦操作完成，令牌将被传递给回调，并提供将其链接到原始请求的上下文。令牌与单个操作关联。
+
+TokenStore 管理多个 MqttToken
+每个 MqttToken 关联一个 Token，提供简化的 setActionCallback/waitForCompletion 接口
+Token是对 `操作` 的包装，在 `操作` 前可以设置回调，监听者阻塞在 waitForCompletion `操作`完成后监听者收到信号
+waitForCompletion 期待 notifyComplete 接口通知 token 已完成
+
+约束：NA
+
+可靠性：NA
+#### 6.1 操作令牌 token
+##### 6.1.1 主要接口
+```cangjie
+public open class Token <: ToString {
+    /*
+     * 构造函数
+     * 参数 logContext - 字符串
+     */
+    public init(logContext: String)
+
+    /*
+     * 获取消息id
+     * 返回值 logContext - Int64 id
+     */
+    public func getMessageID(): Int64
+
+    /*
+     * 设置消息id
+     * 返回值 messageID - Int64 id
+     */
+    public func setMessageID(messageID: Int64): Unit
+
+    /*
+     * 检查是否有异常, 如果存在异常，则抛出改异常
+     * 返回值 Bool - 是否有异常
+     */
+    public func checkResult(): Bool
+
+    /*
+     * 获取当前异常
+     * 返回值 ?MqttException - 异常
+     */
+    public func getException(): ?MqttException
+
+    /*
+     * 设置当前异常
+     * 参数 exception - MqttException异常
+     */
+    public func setException(exception: ?MqttException): Unit
+
+    /*
+     * 检查是否完成
+     * 返回值 Bool - 是否完成
+     */
+    public func isComplete(): Bool
+
+    /*
+     * 获取 IMqttActionListener 对象
+     * 返回值 IMqttActionListener - IMqttActionListener对象
+     */
+    public func getActionCallback(): ?IMqttActionListener
+
+    /*
+     * 设置 IMqttActionListener 对象
+     * 参数 ?IMqttActionListener - IMqttActionListener对象
+     */
+    public func setActionCallback(listener: ?IMqttActionListener): Unit
+
+    /*
+     * 等待完成
+     */
+    public func waitForCompletion(): Unit
+
+    /*
+     * 等待完成
+     * 参数 timeout - 超时时间 Duration
+     */
+    public func waitForCompletion(timeout: ?Duration): Unit
+
+    /*
+     * 等待发送
+     */
+    public func waitUntilSent(): Unit
+
+    /*
+     * 获取客户端
+     * 返回值 ?IMqttAsyncClient - 返回一个 IMqttAsyncClient
+     */
+    public func getClient(): ?IMqttAsyncClient
+
+    /*
+     * 重置 Token ,将内部completed，sent标志设为false,client,response,exception,userContext属性值设为None
+     * 如果client 空且isComplete为false,则不允许重置，将抛 MqttException
+     */
+    public func reset(): Unit
+
+    /*
+     * 获取MqttMessage
+     * 返回值 ?MqttMessage - 返回一个 MqttMessage
+     */
+    public func getMessage(): ?MqttMessage
+
+    /*
+     * 设置MqttMessage
+     * 参数 MqttMessage - 一个 MqttMessage
+     */
+    public func setMessage(msg: MqttMessage): Unit
+
+    /*
+     * 获取MqttWireMessag
+     * 返回值 ?MqttWireMessag - 返回一个 MqttWireMessag
+     */
+    public func getWireMessage(): ?MqttWireMessag
+
+    /*
+     * 获取消息主题
+     * 返回值 ?Array<String> - 返回一个 Array<String>
+     */
+    public func getTopics(): ?Array<String>
+
+    /*
+     * 设置消息主题
+     * 参数 topics - 设置一个 Array<String>
+     */
+    public func setTopics(topics: Array<String>): Unit
+
+    /*
+     * 获取用户自定义值
+     * 返回值 Any - Any值
+     */
+    public func getUserContext(): ?Any
+
+    /*
+     * 设置用户自定义值
+     * 参数 userContext - Any值
+     */
+    public func setUserContext(userContext: ?Any): Unit
+
+    /*
+     * 获取关键字
+     * 返回值 ?String - String值
+     */
+    public func getKey(): ?String
+
+    /*
+     * 设置关键字
+     * 参数 key - String值
+     */
+    public func setKey(key: String): Unit
+
+    /*
+     * 获取Notified标记值
+     * 返回值 Bool - Bool值
+     */
+    public func isNotified(): Bool
+
+    /*
+     * 设置Notified标记值
+     * 参数 Bool - Bool值
+     */
+    public func setNotified(notified: Bool): Unit
+
+    /*
+     * 获取字符串
+     * 返回值 String - String
+     */
+    public func toString(): String
+
+    /*
+     * 获取获取订阅请求的订阅确认
+     * 返回值 Array<Int64>  - Array<Int64> 值
+     */
+    public func getGrantedQos(): Array<Int64> 
+
+    /*
+     * 获取SessionPresent
+     * 返回值 Bool - Bool值
+     */
+    public func getSessionPresent(): Bool
+
+    /*
+     * 获取MqttWireMessage
+     * 返回值 MqttWireMessage - MqttWireMessage
+     */
+    public func getResponse(): ?MqttWireMessage
+}
+
+public interface IMqttToken <: ToString {
+    /*
+     * 阻塞当前线程，直到与此令牌关联的操作完成
+     */
+    func waitForCompletion(): Unit
+
+    /*
+     * 阻塞当前线程，直到与此令牌关联的操作完成，或达到超时时间
+     * 参数 timeout - 超时时间 Duration
+     */
+    func waitForCompletion(timeout: ?Duration): Unit
+
+    /*
+     * 返回操作是否已完成
+     * 返回值 Bool - 是否完成
+     */
+    func isComplete(): Bool
+
+    /*
+     * 获取当前异常
+     * 返回值 ?MqttException - 异常
+     */
+    func getException(): ?MqttException
+
+    /*
+     * 获取 IMqttActionListener 对象
+     * 返回值 IMqttActionListener - IMqttActionListener对象
+     */
+    func getActionCallback(): ?IMqttActionListener
+
+    /*
+     * 设置 IMqttActionListener 对象
+     * 参数 ?IMqttActionListener - IMqttActionListener对象
+     */
+    func setActionCallback(listener: ?IMqttActionListener): Unit
+
+    /*
+     * 获取客户端
+     * 返回值 ?IMqttAsyncClient - 返回一个 IMqttAsyncClient
+     */
+    func getClient(): ?IMqttAsyncClient
+
+    /*
+     * 获取消息主题
+     * 返回值 ?Array<String> - 返回一个 Array<String>
+     */
+    func getTopics(): ?Array<String>
+
+    /*
+     * 获取用户自定义值
+     * 返回值 Any - Any值
+     */
+    func getUserContext(): ?Any
+
+    /*
+     * 设置用户自定义值
+     * 参数 userContext - Any值
+     */
+    func setUserContext(userContext: ?Any): Unit
+
+    /*
+     * 获取消息id
+     * 返回值 logContext - Int64 id
+     */
+    func getMessageId(): Int64
+
+    /*
+     * 获取获取订阅请求的订阅确认
+     * 返回值 Array<Int64>  - Array<Int64> 值
+     */
+    func getGrantedQos(): Array<Int64>
+
+    /*
+     * 获取SessionPresent
+     * 返回值 Bool - Bool值
+     */
+    func getSessionPresent(): Bool
+
+    /*
+     * 获取MqttWireMessage
+     * 返回值 MqttWireMessage - MqttWireMessage
+     */
+    func getResponse(): ?MqttWireMessage
+}
+
+public open class MqttToken <: IMqttToken {
+    /*
+     * 构造函数
+     * 参数 logContext - 字符串
+     */
+    public init(logContext: String)
+
+    /*
+     * 阻塞当前线程，直到与此令牌关联的操作完成
+     */
+    public func waitForCompletion(): Unit
+
+    /*
+     * 阻塞当前线程，直到与此令牌关联的操作完成，或达到超时时间
+     * 参数 timeout - 超时时间 Duration
+     */
+    public func waitForCompletion(timeout: ?Duration): Unit
+
+    /*
+     * 返回操作是否已完成
+     * 返回值 Bool - 是否完成
+     */
+    public func isComplete(): Bool
+
+    /*
+     * 获取当前异常
+     * 返回值 ?MqttException - 异常
+     */
+    public func getException(): ?MqttException
+
+    /*
+     * 获取 IMqttActionListener 对象
+     * 返回值 IMqttActionListener - IMqttActionListener对象
+     */
+    public func getActionCallback(): ?IMqttActionListener
+
+    /*
+     * 设置 IMqttActionListener 对象
+     * 参数 ?IMqttActionListener - IMqttActionListener对象
+     */
+    public func setActionCallback(listener: ?IMqttActionListener): Unit
+
+    /*
+     * 获取客户端
+     * 返回值 ?IMqttAsyncClient - 返回一个 IMqttAsyncClient
+     */
+    public func getClient(): ?IMqttAsyncClient
+
+    /*
+     * 获取消息主题
+     * 返回值 ?Array<String> - 返回一个 Array<String>
+     */
+    public func getTopics(): ?Array<String>
+
+    /*
+     * 获取用户自定义值
+     * 返回值 Any - Any值
+     */
+    public func getUserContext(): ?Any
+
+    /*
+     * 设置用户自定义值
+     * 参数 userContext - Any值
+     */
+    public func setUserContext(userContext: ?Any): Unit
+
+    /*
+     * 获取消息id
+     * 返回值 logContext - Int64 id
+     */
+    public func getMessageId(): Int64
+
+    /*
+     * 获取获取订阅请求的订阅确认
+     * 返回值 Array<Int64>  - Array<Int64> 值
+     */
+    public func getGrantedQos(): Array<Int64>
+
+    /*
+     * 获取SessionPresent
+     * 返回值 Bool - Bool值
+     */
+    public func getSessionPresent(): Bool
+
+    /*
+     * 获取MqttWireMessage
+     * 返回值 MqttWireMessage - MqttWireMessage
+     */
+    public func getResponse(): ?MqttWireMessage
+
+
+    /*
+     * 获取字符串，固定返回字符串 "MqttToken"
+     * 返回值 String - String
+     */
+    public func toString(): String
+}
+
+public interface IMqttDeliveryToken <: IMqttToken {
+    /*
+     * 获取MqttWireMessag
+     * 返回值 ?MqttWireMessag - 返回一个 MqttWireMessag
+     */
+    func getMessage(): ?MqttMessage
+}
+
+public open class MqttDeliveryToken <: MqttToken & IMqttDeliveryToken {
+    /*
+     * 构造函数
+     * 参数 logContext - 字符串
+     */
+    public init(logContext: String)
+
+    /*
+     * 获取MqttWireMessag
+     * 返回值 ?MqttWireMessag - 返回一个 MqttWireMessag
+     */
+    func getMessage(): ?MqttMessage
+}
+
+public open class CommsTokenStore <: ToString {
+    /*
+     * 构造函数
+     * 参数 logContext - 字符串
+     */
+    public init(logContext: String)
+
+    /*
+     * 获取MqttWireMessage对应的MqttToken
+     * 参数 message - MqttWireMessage
+     * 返回值 ?MqttToken - MqttToken
+     */
+    public func getToken(message: MqttWireMessage): ?MqttToken
+
+    /*
+     * 获取String对应的MqttToken
+     * 参数 message - String
+     * 返回值 ?MqttToken - MqttToken
+     */
+    public func getToken(key: String): ?MqttToken
+
+    /*
+     * 移除MqttWireMessage对应的MqttToken
+     * 参数 message - ？MqttWireMessage
+     * 返回值 ?MqttToken - MqttToken
+     */
+    public func removeToken(message: ?MqttWireMessage): ?MqttToken
+
+    /*
+     * 移除String对应的MqttToken
+     * 参数 message - String
+     * 返回值 ?MqttToken - MqttToken
+     */
+    public func removeToken(key: ?String): ?MqttToken
+
+    /*
+     * 打开令牌存储
+     */
+    public func open(): Unit
+    
+    /*
+     * 获取未完成的、尚未通知的 DeliveryToken
+     * 返回值 Array<MqttDeliveryToken> - MqttDeliveryToken列表
+     */
+    public func getOutstandingDelTokens(): Array<MqttDeliveryToken>
+
+    /*
+     * 获取未完成的 DeliveryToken
+     * 返回值 Array<MqttToken> - MqttToken列表
+     */
+    public func getOutstandingTokens(): SyncList<MqttToken>
+
+    /*
+     * 清空所有保存的token
+     */
+    public func clear(): Unit
+
+    /*
+     * 返回当前存储的token数量
+     * 返回值 Int64 - 数量
+     */
+    public func count(): Int64
+
+    /*
+     * 获取字符串, 按行拼接所有token的internalTok属性
+     * 返回值 String - String
+     */
+    public func toString(): String
+}
+```

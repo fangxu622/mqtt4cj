@@ -137,11 +137,11 @@ public class MqttConnectOptions <: ToString {
      * @param qos      the quality of service to publish the message at (0, 1 or 2).
      * @param retained whether or not the message should be retained.
      */
-    // public func setWill(topic: MqttTopic, payload: Array<Byte>, qos: Int64, retained: Bool): Unit {
-    //     let topicS: String = topic.getName()
-    //     validateWill(topicS, payload)
-    //     this.setWill(topicS, MqttMessage(payload), qos, retained)
-    // }
+    public func setWill(topic: MqttTopic, payload: Array<Byte>, qos: Int64, retained: Bool): Unit {
+        let topicS: String = topic.getName()
+        validateWill(topicS, payload)
+        this.setWill(topicS, MqttMessage(payload), qos, retained)
+    }
 
     /**
      * Sets the "Last Will and Testament" (LWT) for the connection. In the event

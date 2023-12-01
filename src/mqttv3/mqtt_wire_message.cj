@@ -442,6 +442,12 @@ public class MqttConnect <: MqttWireMessage {
 
         this.willMessage = willMessage
         this.willDestination = willDestination
+        if (mqttVersion != MqttConnectOptions.MQTT_VERSION_DEFAULT && mqttVersion != MqttConnectOptions.MQTT_VERSION_3_1 &&
+            mqttVersion != MqttConnectOptions.MQTT_VERSION_3_1_1) {
+            throw IllegalArgumentException(
+                "An incorrect version was used \"${mqttVersion}\". Acceptable version options are ${MqttConnectOptions.MQTT_VERSION_DEFAULT}, ${MqttConnectOptions.MQTT_VERSION_3_1} and ${MqttConnectOptions.MQTT_VERSION_3_1_1}."
+            )
+        }
         this.mqttVersion = mqttVersion
     }
 

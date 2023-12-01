@@ -52,11 +52,11 @@ public class Tester {
     @TestCase
     func t2(): Unit {
         let charArray: Option<Array<Char>> = ['a', 'b', 'c', '1', '2', '3']
-        let mqttConnect = MqttConnect("love", 2, true, 30309, "zyf", charArray, MqttMessage(), "love")
+        let mqttConnect = MqttConnect("love", 0, true, 30309, "zyf", charArray, MqttMessage(), "love")
         @Assert(mqttConnect.toString(), "CONNECT clientId love keepAliveInterval 30309")
         @Assert(mqttConnect.isCleanSession(), true)
         @Assert(mqttConnect.getPayload().toString(), "[0, 4, 108, 111, 118, 101, 0, 4, 108, 111, 118, 101, 0, 0, 0, 3, 122, 121, 102, 0, 6, 97, 98, 99, 49, 50, 51]")
-        @Assert(mqttConnect.getHeader().toString(), "[16, 31, 2, 206, 118, 101]")
+        @Assert(mqttConnect.getHeader().toString(), "[16, 31, 0, 206, 118, 101]")
     }
 
 

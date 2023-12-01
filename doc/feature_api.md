@@ -851,8 +851,8 @@ public abstract class MqttWireMessage {
     public func getHeader(): Array<UInt8>
 
     /*
-     * 设置信息id是否必须
-     * 返回值 Bool - 是否必须
+     * 设置信息id是否必须, 对于该类，此接口始终返回true
+     * 返回值 Bool - 是否必须, 始终返回true
      */
     public open func isMessageIdRequired(): Bool
 
@@ -941,7 +941,7 @@ public abstract class MqttConnect <: MqttWireMessage {
      * 参数 clientId - 客户端id
      * 参数 mqttVersion - 版本
      * 参数 cleanSession - 是否清空会话
-     * 参数 keepAliveInterval - 保存时长
+     * 参数 keepAliveInterval - 保存时长, 范围应在0-65535之间，超过范围可能会有未知错误
      * 参数 userName - MqttConnect 用户名
      * 参数 password - MqttConnect 密码
      * 参数 willMessage - MqttConnect 消息
@@ -965,8 +965,8 @@ public abstract class MqttConnect <: MqttWireMessage {
     public func toString(): String
 
     /*
-     * 是否清空会话
-     * 返回值 Bool - 是否清空会话
+     * 是否清空会话, 对于该类，此接口始终返回false
+     * 返回值 Bool - 是否清空会话，返回false
      */
     public func isCleanSession(): Bool
 
@@ -977,8 +977,8 @@ public abstract class MqttConnect <: MqttWireMessage {
     public func getPayload(): Array<UInt8>
 
     /*
-     * 信息id是否必须
-     * 返回值 Bool - 信息id是否必须
+     * 信息id是否必须, 对于该类，此接口始终返回false
+     * 返回值 Bool - 信息id是否必须, 始终返回false
      */
     public func isMessageIdRequired(): Bool
 
@@ -1028,8 +1028,8 @@ public class MqttPingReq <: MqttWireMessage {
     public init() 
 
     /*
-     * 设置信息id是否必须
-     * 返回值 Bool - 是否必须
+     * 设置信息id是否必须, 对于该类，此接口始终返回false
+     * 返回值 Bool - 是否必须, 始终返回false
      */
     public func isMessageIdRequired(): Bool 
 
@@ -1080,8 +1080,8 @@ public class MqttDisconnect <: MqttWireMessage {
     public init() 
 
     /*
-     * 设置信息id是否必须
-     * 返回值 Bool - 是否必须
+     * 设置信息id是否必须, 对于该类，此接口始终返回false
+     * 返回值 Bool - 是否必须, 始终返回false
      */
     public func isMessageIdRequired(): Bool 
 
@@ -1192,8 +1192,8 @@ public class MqttPublish <: MqttPersistableWireMessage {
     public func setMessageId(msgId: Int64): Unit
 
     /*
-     * 设置信息id是否必须
-     * 返回值 Bool - 是否必须
+     * 设置信息id是否必须, 对于该类，此接口始终返回true
+     * 返回值 Bool - 是否必须, 始终返回true
      */
     public func isMessageIdRequired(): Bool
 }
@@ -1251,8 +1251,8 @@ public class MqttConnack <: MqttAck {
     public func getReturnCode(): Int64
 
     /*
-     * 设置信息id是否必须
-     * 返回值 Bool - 是否必须
+     * 设置信息id是否必须, 对于该类，此接口始终返回false
+     * 返回值 Bool - 是否必须, 始终返回false
      */
     public func isMessageIdRequired(): Bool
 
@@ -1282,8 +1282,8 @@ public class MqttPingResp <: MqttAck {
     public init()
 
     /*
-     * 设置信息id是否必须
-     * 返回值 Bool - 是否必须
+     * 设置信息id是否必须, 对于该类，此接口始终返回false
+     * 返回值 Bool - 是否必须, 始终返回false
      */
     public func isMessageIdRequired(): Bool 
 
@@ -2476,7 +2476,7 @@ public open class CommsTokenStore <: ToString {
 
     /*
      * 移除String对应的MqttToken
-     * 参数 message - String
+     * 参数 key - ?String
      * 返回值 ?MqttToken - MqttToken
      */
     public func removeToken(key: ?String): ?MqttToken
@@ -2494,7 +2494,7 @@ public open class CommsTokenStore <: ToString {
 
     /*
      * 获取未完成的 DeliveryToken
-     * 返回值 Array<MqttToken> - MqttToken列表
+     * 返回值 SyncList<MqttToken> - MqttToken SyncList列表
      */
     public func getOutstandingTokens(): SyncList<MqttToken>
 

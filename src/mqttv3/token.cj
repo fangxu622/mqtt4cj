@@ -7,7 +7,7 @@ public open class Token <: ToString {
     private static let CLASS_NAME: String = "Token"
     private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let responseLock: Monitor = Monitor()
-    private let sentLock: Monitor = Monitor()
+    private let tokenSentLock: Monitor = Monitor()
     protected var message: ?MqttMessage = None
     private var completed: Bool = false // volatile
     private var pendingComplete: Bool = false
@@ -178,8 +178,7 @@ public open class Token <: ToString {
     }
 
     /**
-     * Notifies this token that a response message (an ACK or NACK) has been
-     * received.
+     * Notifies this token that a response message (an ACK or NACK) has been received.
      */
     protected func notifyComplete(): Unit {
         let methodName = "notifyComplete"
@@ -189,8 +188,7 @@ public open class Token <: ToString {
         synchronized(responseLock) {
             // If pending complete is set then normally the token can be marked
             // as complete and users notified. An abnormal error may have
-            // caused the client to shutdown beween pending complete being set
-            // and notifying the user.  In this case - the action must be failed.
+            // caused the client to shutdown beween pending complete being set and notifying the user. In this case - the action must be failed.
             if (exception.isNone() && pendingComplete) {
                 completed = true
                 pendingComplete = false
@@ -200,9 +198,9 @@ public open class Token <: ToString {
 
             responseLock.notifyAll()
         }
-        synchronized(sentLock) {
+        synchronized(tokenSentLock) {
             sent = true
-            sentLock.notifyAll()
+            tokenSentLock.notifyAll()
         }
     }
 
@@ -211,7 +209,7 @@ public open class Token <: ToString {
      */
     public func waitUntilSent(): Unit {
         let methodName = "waitUntilSent"
-        synchronized(sentLock) {
+        synchronized(tokenSentLock) {
             synchronized(responseLock) {
                 if (this.exception.isSome()) {
                     throw this.exception()
@@ -221,7 +219,7 @@ public open class Token <: ToString {
                 try {
                     // @TRACE 409=wait key={0}
                     log.trace(CLASS_NAME, methodName, "409", [getKey()])
-                    sentLock.wait()
+                    tokenSentLock.wait()
                 } catch (e: Exception) {
                 }
             }
@@ -247,9 +245,9 @@ public open class Token <: ToString {
             this.response = None
             this.completed = false
         }
-        synchronized(sentLock) {
+        synchronized(tokenSentLock) {
             sent = true
-            sentLock.notifyAll()
+            tokenSentLock.notifyAll()
         }
     }
 

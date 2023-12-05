@@ -933,7 +933,9 @@ public abstract class MqttConnect <: MqttWireMessage {
     /*
      * 对象初始化
      * 参数 clientId - 客户端id
-     * 参数 mqttVersion - 版本
+     * 参数 mqttVersion - 版本, 支持三个版本号参数值，为类静态常量值，分别为：MqttConnectOptions.MQTT_VERSION_DEFAULT，
+     *                   MqttConnectOptions.MQTT_VERSION_3_1，MqttConnectOptions.MQTT_VERSION_3_1_1，不设置为上述
+     *                   常量值则抛IllegalArgumentException异常
      * 参数 cleanSession - 是否清空会话
      * 参数 keepAliveInterval - 保存时长, 范围应在0-65535之间，超过范围可能会有未知错误
      * 参数 userName - MqttConnect 用户名

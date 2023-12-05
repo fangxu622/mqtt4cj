@@ -885,12 +885,6 @@ public abstract class MqttWireMessage {
     public static func readMBI(inputStream: InputStream): MultiByteInteger
 
     /*
-     * 是否可取
-     * 返回值 Bool - 是否可取
-     */
-    public func isRetryable(): Bool
-
-    /*
      * 设置是否重复
      * 参数 duplicate - 是否重复
      */
@@ -1013,12 +1007,6 @@ public class MqttUnsubscribe <: MqttWireMessage {
      * 返回值 Array<UInt8> - 载荷信息
      */
     public func getPayload(): Array<UInt8>
-
-    /*
-     * 是否可取
-     * 返回值 Bool - 是否可取
-     */
-    public func isRetryable(): Bool
 }
 
 public class MqttPingReq <: MqttWireMessage {
@@ -1065,12 +1053,6 @@ public class MqttSubscribe <: MqttWireMessage {
      * 返回值 Array<UInt8> - 载荷信息
      */
     public func getPayload(): Array<UInt8>
-
-    /*
-     * 是否可取
-     * 返回值 Bool - 是否可取
-     */
-    public func isRetryable(): Bool
 }
 
 public class MqttDisconnect <: MqttWireMessage {

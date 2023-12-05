@@ -26,7 +26,6 @@ public class Tester {
         let str = #"UNSUBSCRIBE names:["asd"]"#
         @PowerAssert(msg.toString() == str)
         @Assert(msg.getPayload(), bytes[2..])
-        @Assert(msg.isRetryable())
     }
     @TestCase
     func t2(): Unit {
@@ -35,7 +34,6 @@ public class Tester {
         let str = #"UNSUBSCRIBE names:["asd"]"#
         @PowerAssert(msg.toString() == str)
         @PowerAssert(msg.getPayload() == [0, 3, 97, 115, 100])
-        @Assert(msg.isRetryable())
     }
     @TestCase
     func t3(): Unit {

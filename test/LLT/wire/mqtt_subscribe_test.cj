@@ -29,7 +29,6 @@ public class Tester {
         let str = #"SUBSCRIBE names:["asd0", "asd1", "asd2", "asd3", "asd4", "asd5", "asd6", "asd7", "asd8", "asd9"] qos:[0, 1, 2, 0, 1, 2, 0, 1, 2, 0]"#
         @Assert(msg.toString(), str)
         @Assert(msg.getPayload(), bytes[2..])
-        @Assert(msg.isRetryable())
     }
     @TestCase
     func t2(): Unit {
@@ -38,7 +37,6 @@ public class Tester {
         let str = #"SUBSCRIBE names:["asd", "qwe"] qos:[0, 1]"#
         @Assert(msg.toString(), str)
         @PowerAssert(msg.getPayload() == [0, 3, 97, 115, 100, 0, 0, 3, 113, 119, 101, 1])
-        @Assert(msg.isRetryable())
     }
     @TestCase
     func t3(): Unit {

@@ -234,10 +234,6 @@ public abstract class MqttWireMessage <: ToString {
         return toU16Bytes(msgId)
     }
 
-    public open func isRetryable(): Bool {
-        return false
-    }
-
     public func setDuplicate(duplicate: Bool): Unit {
         this.duplicate = duplicate
     }
@@ -611,10 +607,6 @@ public class MqttUnsubscribe <: MqttWireMessage {
             throw MqttException(ioe)
         }
     }
-
-    public func isRetryable(): Bool {
-        return true
-    }
 }
 
 public class MqttSubscribe <: MqttWireMessage {
@@ -710,9 +702,5 @@ public class MqttSubscribe <: MqttWireMessage {
         } catch (ioe: IllegalArgumentException) {
             throw MqttException(ioe)
         }
-    }
-
-    public func isRetryable(): Bool {
-        return true
     }
 }

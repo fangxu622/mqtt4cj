@@ -67,7 +67,8 @@ public abstract class MqttWireMessage <: ToString {
 
     protected var duplicate: Bool = false
 
-    // private let token: MqttToken
+    var token: ?MqttToken = None
+
     public init(typeT: UInt8) {
         this.typeT = typeT
         this.msgId = 0
@@ -183,13 +184,13 @@ public abstract class MqttWireMessage <: ToString {
                 throw MqttException(MqttException.REASON_CODE_UNEXPECTED_ERROR)
             }
             return result
-        } catch (io: IllegalArgumentException) {
+        } catch (io: IllegalArgumentException | IllegalStateException) {
             throw MqttException(io)
         }
     }
 
     public static func encodeMBI(number: Int64): Array<UInt8> {
-        // validateVariableByteInt((int) number)
+        validateVariableByteInt(number)
         var numBytes: Int64 = 0
         var no: Int64 = number
         var fArray: ArrayList<UInt8> = ArrayList<UInt8>()
@@ -288,13 +289,13 @@ public abstract class MqttWireMessage <: ToString {
             var isBad: Bool = false
             var c: Char = arr[i]
             // Check for mismatched surrogates
-            if (c >= '\u{D800}' && c < '\u{D900}') { //c >= MIN_HIGH_SURROGATE && c < (MAX_HIGH_SURROGATE + 1);
+            if (c >= '\u{D800}' && c < '\u{D900}') { // c >= MIN_HIGH_SURROGATE && c < (MAX_HIGH_SURROGATE + 1);
                 i++
                 if (i == arr.size) {
                     isBad = true /* Trailing high surrogate */
                 } else {
                     var c2: Char = arr[i]
-                    if (c2 >= '\u{DC00}' && c2 < '\u{E000}') { //c >= MIN_LOW_SURROGATE && c < (MAX_LOW_SURROGATE + 1)
+                    if (c2 >= '\u{DC00}' && c2 < '\u{E000}') { // c >= MIN_LOW_SURROGATE && c < (MAX_LOW_SURROGATE + 1)
                         var ch: UInt32 = (((UInt32(c) & 0x3ff) << 10)) | (UInt32(c2) & 0x3ff)
                         if ((ch & 0xffff) == 0xffff || (ch & 0xffff) == 0xfffe) {
                             isBad = true /* Noncharacter in base plane */
@@ -320,13 +321,13 @@ public abstract class MqttWireMessage <: ToString {
         }
     }
 
-    // public func getToken(): MqttToken {
-    // 	return token
-    // }
+    public func getToken(): MqttToken {
+        return token()
+    }
 
-    // public func setToken(token: MqttToken): Unit {
-    // 	this.token = token
-    // }
+    public func setToken(token: MqttToken): Unit {
+        this.token = token
+    }
 
     public open func toString(): String {
         return PACKET_NAMES[Int64(typeT)]
@@ -402,7 +403,7 @@ public class MqttConnect <: MqttWireMessage {
 
     private var keepAliveInterval: Int64
 
-    private var willDestination: String = ""
+    private var willDestination: ?String = None
 
     private var mqttVersion: Int64 = 0
 
@@ -420,16 +421,16 @@ public class MqttConnect <: MqttWireMessage {
         clientId: String,
         mqttVersion: Int64,
         cleanSession: Bool,
-        keepAliveInterval: Int64,
-        userName: String,
+        keepAlive: Duration,
+        userName: ?String,
         password: ?Array<Rune>,
-        willMessage: MqttMessage,
-        willDestination: String
+        willMessage: ?MqttMessage,
+        willDestination: ?String
     ) {
         super(MqttWireMessage.MESSAGE_TYPE_CONNECT)
         this.clientId = clientId
         this.cleanSession = cleanSession
-        this.keepAliveInterval = keepAliveInterval
+        this.keepAliveInterval = keepAlive.toSeconds()
         this.userName = userName
 
         if (password.isSome()) {
@@ -505,7 +506,7 @@ public class MqttConnect <: MqttWireMessage {
             encodeUTF8(outStream, clientId)
 
             if (willMessage.isSome()) {
-                encodeUTF8(outStream, willDestination)
+                encodeUTF8(outStream, willDestination())
 
                 var eArray3 = toU16Bytes(willMessage.getOrThrow().getPayload().size)
                 outStream.write(eArray3)

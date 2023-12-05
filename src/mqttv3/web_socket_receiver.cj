@@ -3,7 +3,7 @@
  */
 package mqttv3
 
-public class WebSocketReceiver {
+class WebSocketReceiver {
     private static let CLASS_NAME: String = "WebSocketReceiver"
     private let lifecycle = ReentrantMutex()
     private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
@@ -11,7 +11,7 @@ public class WebSocketReceiver {
     private let pipedStream: IOStream
     private var running: Bool = false
     private var stopping: Bool = false
-    private var receiverThread: ?Future<Unit> = None
+    private var receiverFuture: ?Future<Unit> = None
     var threadName: ?String = None
 
     public init(websocket: WebSocket, pipedStream: IOStream) {
@@ -36,7 +36,7 @@ public class WebSocketReceiver {
                 let future = spawn {
                     this.run()
                 }
-                receiverThread = future
+                receiverFuture = future
             }
         }
     }
@@ -46,12 +46,11 @@ public class WebSocketReceiver {
      * This call will block.
      */
     public func stop(receiver!: Bool = false): Unit {
-        receiver
         let methodName: String = "stop"
         this.stopping = true
         var closed: Bool = false
         synchronized(lifecycle) {
-            //@TRACE 850=stopping
+            // @TRACE 850=stopping
             log.trace(CLASS_NAME, methodName, "850")
             if (running) {
                 this.running = false
@@ -59,23 +58,27 @@ public class WebSocketReceiver {
                 closeOutputStream()
             }
         }
-        // if (closed && !receiver && receiverThread.isSome()) {
-        //     // Wait for the thread to finish
-        //     // This must not happen in the synchronized block, otherwise we can deadlock ourselves!
-        //     receiverThread?.get()
-        // }
-        receiverThread = None
+        if (closed && !receiver && receiverFuture.isSome()) {
+            // Wait for the thread to finish
+            // This must not happen in the synchronized block, otherwise we can deadlock ourselves!
+            if (receiverFuture().thread != Thread.currentThread) {
+                receiverFuture?.cancel()
+                receiverFuture?.get(SHUTDOWN_TIMEOUT.toNanoseconds())
+            }
+        }
+        receiverFuture = None
 
         // @TRACE 851=stopped
         log.trace(CLASS_NAME, methodName, "851")
     }
 
     public func run(): Unit {
+        Thread.currentThread.name = "WebSocketReceiver.run"
         let methodName: String = "run"
         while (running) {
             try {
                 // @TRACE 852=network read message
-                log.all(CLASS_NAME, methodName, "852")
+                log.trace(CLASS_NAME, methodName, "852")
                 var frame = websocket.read()
                 while (true) {
                     // only BinaryWebFrame(opcode=0x2) and CloseWebFrame(opcode=0x8)
@@ -95,7 +98,8 @@ public class WebSocketReceiver {
                     }
                     frame = websocket.read()
                 }
-            } catch (_: IOException | IllegalStateException | SocketException) {
+            } catch (e: IOException | IllegalStateException | SocketException) {
+                log.trace(CLASS_NAME, methodName, "${e}")
                 // Exception occurred whilst reading the stream.
                 this.stop(receiver: true)
             }

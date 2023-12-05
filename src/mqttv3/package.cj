@@ -12,7 +12,7 @@ from net import http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrame, Web
 from net import tls.{CertificateVerifyMode, TlsClientConfig, TlsSocket}
 from std import collection.{ArrayList, HashMap, HashSet, Map, EquatableCollection, HashMapIterator}
 from std import collection.{concat, collectArray, collectHashMap, filter, forEach, map, skip}
-from std import collection.concurrent.{ConcurrentHashMap}
+from std import collection.concurrent.{ConcurrentHashMap, NonBlockingQueue}
 from std import convert.{Parsable}
 from std import crypto.digest.*
 from std import fs.{Directory, File, FileInfo, Path, OpenOption}
@@ -22,9 +22,12 @@ from std import log.*
 from std import math.{MathExtension, max, min}
 from std import objectpool.{ObjectPool}
 from std import os.{getEnv}
+from std import os.process.*
+from std import regex.{Regex}
 from std import socket.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException}
-from std import sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore, sleep}
-from std import time.{Duration}
+from std import sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore, 
+    sleep}
+from std import time.{Duration, DateTime}
 from std import unicode.{UnicodeExtension}
 
 extend Option<T> {
@@ -74,3 +77,46 @@ extend Option<T> where T <: Duration {
         }
     }
 }
+
+extend Thread {
+    operator func ==(that: Thread): Bool {
+        this.id == that.id
+        this.name == that.name
+    }
+    operator func !=(that: Thread): Bool {
+        !(this == that)
+    }
+}
+
+func toString(any: Any, isNone!: Bool = false, objName!: String = "Any", secure!: Bool = false): String {
+    if (let Some(v) <- any as ToString) {
+        return if (secure) {
+            objName
+        } else {
+            v.toString()
+        }
+    }
+    return if (isNone) {
+        return "None"
+    } else {
+        return objName
+    }
+}
+
+extend NonBlockingQueue<T> {
+    func clear(): Unit {
+        while (this.size > 0) {
+            this.dequeue()
+        }
+    }
+}
+
+extend ConcurrentHashMap<K, V> {
+    func clear(): Unit {
+        for ((k, _) in this) {
+            this.remove(k)
+        }
+    }
+}
+
+let SHUTDOWN_TIMEOUT = Duration.second * 10

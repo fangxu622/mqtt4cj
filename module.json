@@ -12,7 +12,7 @@
     },
     "foreign_requires": {},
     "output_type": "dynamic",
-    "command_option": "-O2",
+    "command_option": "-O2 -Woff unused",
     "condition_option": {},
     "link_option": "",
     "package_configuration": {},

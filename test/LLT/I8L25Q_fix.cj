@@ -5,6 +5,7 @@ from std import log.*
 from std import unittest.*
 from std import unittest.testmacro.*
 from std import io.*
+from std import time.*
 
 main(): Int64 {
     let test = I8L25Q_fix()
@@ -19,7 +20,7 @@ public class I8L25Q_fix {
     public func Test1(): Unit {
         var flag = 1
         try {
-            MqttConnect("love", -1, true, 30309, "zyf", ['a', 'b', 'c', '1', '2', '3'], MqttMessage(), "love")
+            MqttConnect("love", -1, true, Duration.second * 30309, "zyf", ['a', 'b', 'c', '1', '2', '3'], MqttMessage(), "love")
         } catch (e: IllegalArgumentException) {
             flag = 0
         }
@@ -30,7 +31,7 @@ public class I8L25Q_fix {
     public func Test2(): Unit {
         var flag = 0
         try {
-            MqttConnect("love", MqttConnectOptions.MQTT_VERSION_3_1, true, 30309, "zyf", ['a', 'b', 'c', '1', '2', '3'],
+            MqttConnect("love", MqttConnectOptions.MQTT_VERSION_3_1, true, Duration.second * 30309, "zyf", ['a', 'b', 'c', '1', '2', '3'],
                 MqttMessage(), "love")
         } catch (e: IllegalArgumentException) {
             flag = 1

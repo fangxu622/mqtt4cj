@@ -42,4 +42,6 @@ public class ClientComms {
     public func getNetworkModules(): Array<NetworkModule> {return Array<NetworkModule>()}
 
     public func sendNoWait(message: MqttWireMessage, token: MqttToken): Unit {}
+
+    public func connectComplete(cack: MqttConnack, mex: ?MqttException): Unit {}
 }

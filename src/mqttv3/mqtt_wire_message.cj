@@ -145,7 +145,7 @@ public abstract class MqttWireMessage <: ToString {
 
             let result: MqttWireMessage
             let remainder: Int64 = totalToRead - counter.getCounter()
-            var data: Array<UInt8> = Array<UInt8>(1, item: 0)
+            var data: Array<UInt8> = EMPTY_BYTE_ARRAY
 
             if (remainder > 0) {
                 data = Array<UInt8>(remainder, item: 0)
@@ -321,8 +321,8 @@ public abstract class MqttWireMessage <: ToString {
         }
     }
 
-    public func getToken(): MqttToken {
-        return token()
+    public func getToken(): ?MqttToken {
+        return token
     }
 
     public func setToken(token: MqttToken): Unit {

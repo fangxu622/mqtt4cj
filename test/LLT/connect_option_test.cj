@@ -72,10 +72,7 @@ public class TestConnectOption {
     @TestCase
     public func test07(): Unit {
         var conn = MqttConnectOptions()
-        var mp = MemoryPersistence()
-        mp.open("", "")
-        var comm = ClientComms()
-        var topic = MqttTopic("top", comm)
+        var topic = "top"
         var res = conn.setWill(topic, [2, 2, 0, 0], 1, false)
     }
 

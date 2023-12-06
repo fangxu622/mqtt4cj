@@ -42,7 +42,7 @@ public class CommsCallback {
         this.completeQueue = NonBlockingQueue<MqttToken>()
         this.callbacksWildcards = ConcurrentHashMap<String, IMqttMessageListener>()
         this.callbacksDirect = ConcurrentHashMap<String, IMqttMessageListener>()
-        //log.setResourceName(clientComms.getClient().getClientId())
+        log.setResourceName(clientComms.getClient().getClientId())
     }
 
     public func setClientState(clientState: ClientState): Unit {
@@ -361,25 +361,25 @@ public class CommsCallback {
 
         if (!this.manualAcks) {
             if (publishMessage.getMessage().getQos() == 1) {
-                // this.clientComms.internalSend(
-                //     MqttPubAck(publishMessage),
-                //     MqttToken(clientComms.getClient().getClientId())
-                // )
+                this.clientComms.internalSend(
+                    MqttPubAck(publishMessage),
+                    MqttToken(clientComms.getClient().getClientId())
+                )
             } else if (publishMessage.getMessage().getQos() == 2) {
                 this.clientComms.deliveryComplete(publishMessage)
                 let pubComp: MqttPubComp = MqttPubComp(publishMessage)
-                //this.clientComms.internalSend(pubComp, MqttToken(clientComms.getClient().getClientId()))
+                this.clientComms.internalSend(pubComp, MqttToken(clientComms.getClient().getClientId()))
             }
         }
     }
 
     public func messageArrivedComplete(messageId: Int64, qos: Int64): Unit {
         if (qos == 1) {
-            //this.clientComms.internalSend(MqttPubAck(messageId), MqttToken(clientComms.getClient().getClientId()))
+            this.clientComms.internalSend(MqttPubAck(messageId), MqttToken(clientComms.getClient().getClientId()))
         } else if (qos == 2) {
             this.clientComms.deliveryComplete(messageId)
             let pubComp: MqttPubComp = MqttPubComp(messageId)
-            this.clientComms.internalSend(pubComp, MqttToken("clientComms.getClient().getClientId()"))
+            this.clientComms.internalSend(pubComp, MqttToken(clientComms.getClient().getClientId()))
         }
     }
 

@@ -33,7 +33,7 @@ public class CommsSender {
         this.clientComms = clientComms
         this.clientState = clientState
         this.tokenStore = tokenStore
-        //log.setResourceName(clientComms.getClient().getClientId())
+        log.setResourceName(clientComms.getClient().getClientId())
     }
 
     /**
@@ -87,7 +87,7 @@ public class CommsSender {
             isRunning = this.isRunning()
             if (isRunning) {
                 target_state = CommsSenderState.STOPPED
-                //clientState.notifyQueueLock()
+                clientState.notifyQueueLock()
             }
         }
         // This and the clause above will prevent a thread from waiting for itself.
@@ -143,8 +143,8 @@ public class CommsSender {
                                             throw ex
                                         }
                                     }
-                                    //log.debug(CLASS_NAME, methodName, "message.token ${message} ${message?.token}")
-                                    //clientState.notifySent(message.getOrThrow())
+                                    log.debug(CLASS_NAME, methodName, "message.token ${message} ${message?.token}")
+                                    clientState.notifySent(message.getOrThrow())
                                 }
                             }
                         }

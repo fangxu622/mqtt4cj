@@ -33,7 +33,7 @@ public class CommsReceiver {
         this.clientComms = clientComms
         this.clientState = clientState
         this.tokenStore = tokenStore
-        //log.setResourceName(clientComms.getClient().getClientId())
+        log.setResourceName(clientComms.getClient().getClientId())
     }
 
     /**
@@ -130,7 +130,7 @@ public class CommsReceiver {
                                 // This ensures that the send processing can complete  before the
                                 // receive processing starts! ( request and ack and ack processing
                                 // can occur before request processing is complete if not!
-                                //clientState.notifyReceivedAck((message() as MqttAck)())
+                                clientState.notifyReceivedAck((message() as MqttAck)())
                             }
                         } else if (message.getOrThrow() is MqttPubRec || message.getOrThrow() is MqttPubComp ||
                             message.getOrThrow() is MqttPubAck) {
@@ -147,7 +147,7 @@ public class CommsReceiver {
                     } else {
                         if (message.isSome()) {
                             // A new message has arrived
-                            //clientState.notifyReceivedMsg(message.getOrThrow())
+                            clientState.notifyReceivedMsg(message.getOrThrow())
                         } else {
                             if (!clientComms.isConnected() && !clientComms.isConnecting()) {
                                 throw IllegalStateException("Connection is lost.")

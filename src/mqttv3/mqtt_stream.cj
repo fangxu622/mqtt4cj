@@ -32,7 +32,7 @@ public class CountingInputStream <: InputStream {
 /**
  * MqttInputStream
  */
-public class MqttInputStream <: InputStream {
+class MqttInputStream <: InputStream {
     private let CLASS_NAME: String = "MqttInputStream"
     private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let clientState: ?ClientState
@@ -65,8 +65,8 @@ public class MqttInputStream <: InputStream {
                 // Should we lose synch with the stream, the keepalive mechanism would kick in closing the connection.
                 outByteArrayStream.clear()
 
-                let first: Byte = readOneByte(input, [0u8])
-                //clientState?.notifyReceivedBytes(1)
+                let first: Byte = readOneByte(input, [1u8])
+                clientState?.notifyReceivedBytes(1)
                 var firstType: UInt8 = UInt8((first >> 4) & 0x0F)
                 if ((firstType < MqttWireMessage.MESSAGE_TYPE_CONNECT) || (firstType > MqttWireMessage.
                     MESSAGE_TYPE_DISCONNECT)) {
@@ -95,7 +95,7 @@ public class MqttInputStream <: InputStream {
                 log.trace(CLASS_NAME, methodName, "301", [message])
                 log.trace(CLASS_NAME, methodName, "got msg ${header}")
             }
-        } catch (_: SocketException) {
+        } catch (_: SocketTimeoutException) {
             // ignore socket read timeout
         }
         return message
@@ -121,7 +121,7 @@ public class MqttInputStream <: InputStream {
             if (count < 0) {
                 throw IllegalStateException("EOF")
             }
-            //clientState?.notifyReceivedBytes(count)
+            clientState?.notifyReceivedBytes(count)
             n += count
         }
     }
@@ -130,7 +130,7 @@ public class MqttInputStream <: InputStream {
 /**
  * MqttOutputStream
  */
-public class MqttOutputStream <: OutputStream {
+class MqttOutputStream <: OutputStream {
     private static let CLASS_NAME: String = "MqttOutputStream"
     private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private var clientState: ?ClientState
@@ -147,7 +147,7 @@ public class MqttOutputStream <: OutputStream {
 
     public func write(b: Array<UInt8>): Unit {
         outStream.write(b)
-        //clientState?.notifySentBytes(b.size)
+        clientState?.notifySentBytes(b.size)
     }
 
     public func write(message: MqttWireMessage): Unit {
@@ -155,7 +155,7 @@ public class MqttOutputStream <: OutputStream {
         var bytes: Array<UInt8> = message.getHeader()
         var pl: Array<UInt8> = message.getPayload()
         outStream.write(bytes)
-        //clientState?.notifySentBytes(bytes.size)
+        clientState?.notifySentBytes(bytes.size)
 
         var offset: Int64 = 0
         var chunckSize: Int64 = 1024
@@ -163,7 +163,7 @@ public class MqttOutputStream <: OutputStream {
             var length: Int64 = math.min(chunckSize, pl.size - offset)
             outStream.write(pl[offset..offset + length])
             offset += chunckSize
-            //clientState?.notifySentBytes(length)
+            clientState?.notifySentBytes(length)
         }
 
         // @TRACE 529= sent {0}
@@ -226,7 +226,6 @@ class ArrayInputStream <: InputStream {
 class PipedStream <: IOStream & Resource {
     let fromSocket = ByteArrayStream()
     let toClient = ByteArrayStream()
-    let semaphore = Semaphore(0)
     let lock = Monitor()
     var closed = false
     public func read(buf: Array<Byte>): Int64 {
@@ -252,13 +251,13 @@ class PipedStream <: IOStream & Resource {
         synchronized(lock) {
             fromSocket.copyTo(toClient)
             fromSocket.clear()
-            lock.notify()
+            lock.notifyAll()
         }
     }
     public func close() {
         synchronized(lock) {
             closed = true
-            lock.notify()
+            lock.notifyAll()
         }
     }
     public func isClosed(): Bool {

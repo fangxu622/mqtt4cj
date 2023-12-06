@@ -38,7 +38,7 @@ public class ScheduledExecutorPingSender <: MqttPingSender {
 
     public func initialize(comms: ClientComms): Unit {
         this.comms = comms
-        clientid = "comms.getClient().getClientId()"
+        clientid = comms.getClient().getClientId()
     }
 
     public func start(): Unit {
@@ -89,7 +89,7 @@ public class TimerPingSender <: MqttPingSender {
 
     public func initialize(comms: ClientComms): Unit {
         this.comms = comms
-        this.clientid = "comms.getClient().getClientId()"
+        this.clientid = comms.getClient().getClientId()
         log.setResourceName(clientid())
     }
 

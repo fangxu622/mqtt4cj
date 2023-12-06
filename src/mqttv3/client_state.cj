@@ -6,7 +6,7 @@ package mqttv3
 /**
  * countingInputStream
  */
-public class ClientState {
+class ClientState {
     private static let CLASS_NAME: String = "ClientState"
     private var log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private static let PERSISTENCE_SENT_PREFIX: String = "s-"
@@ -63,7 +63,7 @@ public class ClientState {
         pingSender: MqttPingSender,
         highResolutionTimer: HighResolutionTimer
     ) {
-        //log.setResourceName(clientComms.getClient().getClientId())
+        log.setResourceName(clientComms.getClient().getClientId())
         log.trace(CLASS_NAME, "<Init>", "")
 
         inUseMsgIds = ConcurrentHashMap<Int64, Int64>()
@@ -288,7 +288,7 @@ public class ClientState {
                     }
                 }
                 let tok: MqttDeliveryToken = tokenStore.restoreToken(sendMessage)
-                //tok.internalTok.setClient(clientComms.getClient())
+                tok.internalTok.setClient(clientComms.getClient())
                 inUseMsgIds.put(sendMessage.getMessageId(), sendMessage.getMessageId())
             } else if (key.startsWith(PERSISTENCE_SENT_BUFFERED_PREFIX)) {
 
@@ -313,7 +313,7 @@ public class ClientState {
                 }
 
                 let tok: MqttDeliveryToken = tokenStore.restoreToken(sendMessage)
-                //tok.internalTok.setClient(clientComms.getClient())
+                tok.internalTok.setClient(clientComms.getClient())
                 inUseMsgIds.put(sendMessage.getMessageId(), sendMessage.getMessageId())
             } else if (key.startsWith(PERSISTENCE_CONFIRMED_PREFIX)) {
                 var pubRelMessage: MqttPubRel = (message as MqttPubRel).getOrThrow()
@@ -466,7 +466,7 @@ public class ClientState {
             } catch (mpe: MqttPersistenceException) {
                 // @TRACE 515=Could not Persist, attempting to Re-Open Persistence Store
                 log.trace(CLASS_NAME, methodName, "515")
-                persistence.open("this.clientComms.getClient().getClientId()", "this.clientComms.getClient().getServerURI()"
+                persistence.open(this.clientComms.getClient().getClientId(), this.clientComms.getClient().getServerURI()
                 )
                 persistence.put(key, (message as MqttPublish).getOrThrow())
             }
@@ -624,7 +624,7 @@ public class ClientState {
                         [this.keepAliveNanos, lastOutboundActivity, lastInboundActivity]
                     )
 
-                    //token = MqttToken(clientComms.getClient().getClientId())
+                    token = MqttToken(clientComms.getClient().getClientId())
                     if (pingCallback.isSome()) {
                         token.getOrThrow().setActionCallback(pingCallback.getOrThrow())
                     }
@@ -1001,7 +1001,7 @@ public class ClientState {
         }
     }
 
-    public func connected() {
+    public func connected(): Unit {
         let methodName = "connected"
         // @TRACE 631=connected
         log.trace(CLASS_NAME, methodName, "631")

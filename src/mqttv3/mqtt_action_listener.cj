@@ -41,7 +41,7 @@ public interface IMqttActionListener {
  */
 public class ConnectActionListener <: IMqttActionListener {
     private let persistence: MqttClientPersistence
-    //private let client: MqttAsyncClient
+    private let client: MqttAsyncClient
     private let comms: ClientComms
     private let options: MqttConnectOptions
     private let userToken: MqttToken
@@ -62,7 +62,7 @@ public class ConnectActionListener <: IMqttActionListener {
      * @param reconnect    If true, this is a reconnect attempt
      */
     public init(
-        //client: MqttAsyncClient,
+        client: MqttAsyncClient,
         persistence: MqttClientPersistence,
         comms: ClientComms,
         options: MqttConnectOptions,
@@ -72,7 +72,7 @@ public class ConnectActionListener <: IMqttActionListener {
         reconnect: Bool
     ) {
         this.persistence = persistence
-        //this.client = client
+        this.client = client
         this.comms = comms
         this.options = options
         this.userToken = userToken
@@ -93,7 +93,7 @@ public class ConnectActionListener <: IMqttActionListener {
         }
         userToken.internalTok.markComplete(token.getResponse()(), None)
         userToken.internalTok.notifyComplete()
-        //userToken.internalTok.setClient(this.client)
+        userToken.internalTok.setClient(this.client)
 
         comms.notifyConnect()
 
@@ -143,7 +143,7 @@ public class ConnectActionListener <: IMqttActionListener {
             let ex: MqttException = (exception as MqttException).getOrDefault { => MqttException(exception)}
             userToken.internalTok.markComplete(None, ex)
             userToken.internalTok.notifyComplete()
-            //userToken.internalTok.setClient(this.client)
+            userToken.internalTok.setClient(this.client)
 
             if (let Some(v) <- userCallback) {
                 userToken.setUserContext(userContext)
@@ -158,11 +158,11 @@ public class ConnectActionListener <: IMqttActionListener {
      * @throws MqttPersistenceException if an error is thrown whilst setting up persistence
      */
     public func connect(): Unit {
-        let token = MqttToken("client.getClientId()")
+        let token = MqttToken(client.getClientId())
         token.setActionCallback(this)
         token.setUserContext(this)
 
-        //persistence.open("client.getClientId()", client.getServerURI())
+        persistence.open(client.getClientId(), client.getServerURI())
 
         if (options.isCleanSession()) {
             persistence.clear()

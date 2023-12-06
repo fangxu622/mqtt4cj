@@ -3,7 +3,7 @@
  */
 package mqttv3
 
-public open class MqttMessage {
+public open class MqttMessage <: ToString {
     private var mutable: Bool = true
 
     private var payload: Array<UInt8>

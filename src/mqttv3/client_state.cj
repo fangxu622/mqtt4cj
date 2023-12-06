@@ -10,4 +10,8 @@ public class ClientState {
     protected func get(): ?MqttWireMessage {
         return None
     }
+
+    protected func checkQuiesceLock(): Bool { return false }
+
+    protected func notifyComplete(token: MqttToken): Unit {}
 }

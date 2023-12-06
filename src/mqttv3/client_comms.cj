@@ -20,4 +20,26 @@ public class ClientComms {
     public func isDisconnecting(): Bool {
         return false
     }
+    
+    public func notifyConnect(): Unit {}
+
+    func internalSend(_: MqttWireMessage, _: MqttToken): Unit {}
+
+    protected func deliveryComplete(msg: MqttPublish): Unit {}
+
+    protected func deliveryComplete(messageId: Int64): Unit {}
+
+    public func setNetworkModuleIndex(index: Int64): Unit {}
+
+    public func getNetworkModuleIndex(): Int64 { return 0 }
+
+    public func getKeepAlive(): Duration { return Duration.second }
+
+    public func checkForActivity(): ?MqttToken { return Option<MqttToken>.None}
+
+    public func connect(_: MqttConnectOptions, _: MqttToken): Unit {}
+
+    public func getNetworkModules(): Array<NetworkModule> {return Array<NetworkModule>()}
+
+    public func sendNoWait(message: MqttWireMessage, token: MqttToken): Unit {}
 }

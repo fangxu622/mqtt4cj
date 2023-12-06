@@ -305,6 +305,12 @@ public class MqttSecurityException <: MqttException {
     }
 }
 
+public class HandshakeFailedException <: Exception {
+    public func toString(): String {
+        "HandshakeFailedException"
+    }
+}
+
 /**
  * Utility class to help create exceptions of the correct type.
  */

@@ -370,7 +370,7 @@ public open class CommsTokenStore <: ToString {
             if (closedResponse.isNone()) {
                 let key: String = message.getKey()
                 // @TRACE 300=key={0} message={1}
-                log.trace(CLASS_NAME, methodName, "300", [key, message])
+                log.trace(CLASS_NAME, methodName, "300", [key])
                 saveToken(token, key)
             } else {
                 throw closedResponse()

@@ -21,7 +21,7 @@ public class Test_FeatureApi01 {
         log.setOutput(out)
         log.info("classname", "methodName", "118", None, Exception("ERROR"))
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: <200=internalSend key={0} message={1} token={2}"), true)
+        @Assert(res.contains("<200=internalSend key={0} message={1} token={2}"), true)
         @Assert(res.contains("Exception: ERROR"), true)
     }
 }

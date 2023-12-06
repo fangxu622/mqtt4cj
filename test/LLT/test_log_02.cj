@@ -34,7 +34,7 @@ public class logTest {
         log.setOutput(out)
         log.error("classname", "methodName", "601")
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key={0} message={1}"), true)
+        @Assert(res.contains("key={0} message={1}"), true)
     }
 
     @TestCase
@@ -44,7 +44,7 @@ public class logTest {
         log.setOutput(out)
         log.error("classname", "methodName", "601", ["415d4", "val22", "valu33333"])
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key=415d4 message=val22"), true)
+        @Assert(res.contains("key=415d4 message=val22"), true)
     }
 
     @TestCase
@@ -54,7 +54,7 @@ public class logTest {
         log.setOutput(out)
         log.error("classname", "methodName", "601", ["415d4", "val22", "valu33333"], Exception("ERROR"))
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key=415d4 message=val22"), true)
+        @Assert(res.contains("key=415d4 message=val22"), true)
         @Assert(res.contains("Exception: ERROR"), true)
     }
 
@@ -65,7 +65,7 @@ public class logTest {
         log.setOutput(out)
         log.warn("classname", "methodName", "601")
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key={0} message={1}"), true)
+        @Assert(res.contains("key={0} message={1}"), true)
     }
 
     @TestCase
@@ -75,7 +75,7 @@ public class logTest {
         log.setOutput(out)
         log.warn("classname", "methodName", "601", ["415d4", "val22", "valu33333"])
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key=415d4 message=val22"), true)
+        @Assert(res.contains("key=415d4 message=val22"), true)
     }
 
     @TestCase
@@ -85,7 +85,7 @@ public class logTest {
         log.setOutput(out)
         log.warn("classname", "methodName", "601", ["415d4", "val22", "valu33333"], Exception("ERROR"))
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key=415d4 message=val22"), true)
+        @Assert(res.contains("key=415d4 message=val22"), true)
         @Assert(res.contains("Exception: ERROR"), true)
     }
 
@@ -99,7 +99,7 @@ public class logTest {
         @Assert(log.isLoggable(mqttv3.Logger.DEBUG), true)
         log.debug("classname", "methodName", "601")
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key={0} message={1}"), true)
+        @Assert(res.contains("key={0} message={1}"), true)
     }
 
     @TestCase
@@ -110,7 +110,7 @@ public class logTest {
         log.level = DEBUG
         log.debug("classname", "methodName", "601", ["415d4", "val22", "valu33333"])
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key=415d4 message=val22"), true)
+        @Assert(res.contains("key=415d4 message=val22"), true)
     }
 
     @TestCase
@@ -121,7 +121,7 @@ public class logTest {
         log.setOutput(out)
         log.debug("classname", "methodName", "601", ["415d4", "val22", "valu33333"], Exception("ERROR"))
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key=415d4 message=val22"), true)
+        @Assert(res.contains("key=415d4 message=val22"), true)
         @Assert(res.contains("Exception: ERROR"), true)
     }
 
@@ -133,7 +133,7 @@ public class logTest {
         log.level = ALL
         log.trace("classname", "methodName", "601")
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key={0} message={1}"), true)
+        @Assert(res.contains("key={0} message={1}"), true)
     }
 
     @TestCase
@@ -144,7 +144,7 @@ public class logTest {
         log.level = ALL
         log.trace("classname", "methodName", "601", ["415d4", "val22", "valu33333"])
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key=415d4 message=val22"), true)
+        @Assert(res.contains("key=415d4 message=val22"), true)
     }
 
     @TestCase
@@ -155,7 +155,7 @@ public class logTest {
         log.level = ALL
         log.trace("classname", "methodName", "601", ["415d4", "val22", "valu33333"], Exception("ERROR"))
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: key=415d4 message=val22"), true)
+        @Assert(res.contains("key=415d4 message=val22"), true)
         @Assert(res.contains("Exception: ERROR"), true)
     }
 

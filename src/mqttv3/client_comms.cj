@@ -676,10 +676,6 @@ public class ClientComms {
         return this.clientState.getKeepAlive()
     }
 
-    public func getClientState(): ClientState {
-        return clientState
-    }
-
     public func getConOptions(): MqttConnectOptions {
         return conOptions
     }

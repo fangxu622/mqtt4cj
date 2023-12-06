@@ -78,7 +78,7 @@ public class MqttPublish <: MqttPersistableWireMessage {
         }
         let payload: Array<UInt8> = Array<UInt8>(input.remainLength, item: 0)
         input.readFully(payload)
-        LOGGER.debug("MqttPublish", "init", "${input.remainLength} ${payload}")
+        LOGGER.debug("MqttPublish", "init", "${input.remainLength} ${payload.size}")
         this.message.setPayload(payload)
     }
 
@@ -93,7 +93,9 @@ public class MqttPublish <: MqttPersistableWireMessage {
         // but never-the-less we attempt to do this as it is often useful
         let string = try {
             String.fromUtf8(payload[..limit])
-        } catch (e: Exception) {"?"}
+        } catch (e: Exception) {
+            "?"
+        }
 
         let sb = StringBuilder()
         sb.append(super.toString())
@@ -137,7 +139,7 @@ public class MqttPublish <: MqttPersistableWireMessage {
 
     public func getPayload(): Array<UInt8> {
         if (encodedPayload.isNone()) {
-            LOGGER.debug("MqttPublish", "getPayload", "${message.getPayload()}")
+            LOGGER.debug("MqttPublish", "getPayload", "${message.getPayload().size}")
             encodedPayload = encodePayload(message)
         }
         return encodedPayload.getOrThrow()

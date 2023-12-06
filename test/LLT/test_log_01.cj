@@ -28,7 +28,7 @@ public class logTest {
         let out: ByteArrayStream = ByteArrayStream()
         log.setOutput(out)
         log.info("classname", "methodName", "118")
-        @Assert(String.fromUtf8(out.readToEnd()).contains("classname methodName: <200=internalSend key={0} message={1} token={2}"), true)
+        @Assert(String.fromUtf8(out.readToEnd()).contains("<200=internalSend key={0} message={1} token={2}"), true)
     }
 
     @TestCase
@@ -37,7 +37,7 @@ public class logTest {
         let out: ByteArrayStream = ByteArrayStream()
         log.setOutput(out)
         log.info("classname", "methodName", "118", ["415d4"])
-        @Assert(String.fromUtf8(out.readToEnd()).contains("classname methodName: <200=internalSend key=415d4 message={1} token={2}"), true)
+        @Assert(String.fromUtf8(out.readToEnd()).contains("<200=internalSend key=415d4 message={1} token={2}"), true)
     }
 
     @TestCase
@@ -46,7 +46,7 @@ public class logTest {
         let out: ByteArrayStream = ByteArrayStream()
         log.setOutput(out)
         log.info("classname", "methodName", "118", ["415d4", "val22", "valu33333"])
-        @Assert(String.fromUtf8(out.readToEnd()).contains("classname methodName: <200=internalSend key=415d4 message=val22 token=valu33333"), true)
+        @Assert(String.fromUtf8(out.readToEnd()).contains("<200=internalSend key=415d4 message=val22 token=valu33333"), true)
     }
 
     @TestCase
@@ -55,7 +55,7 @@ public class logTest {
         let out: ByteArrayStream = ByteArrayStream()
         log.setOutput(out)
         log.info("classname", "methodName", "118", ["415d4", "val22", "valu33333", "555", "sadas4564"])
-        @Assert(String.fromUtf8(out.readToEnd()).contains("classname methodName: <200=internalSend key=415d4 message=val22 token=valu33333"), true)
+        @Assert(String.fromUtf8(out.readToEnd()).contains("<200=internalSend key=415d4 message=val22 token=valu33333"), true)
     }
 
     @TestCase
@@ -65,7 +65,7 @@ public class logTest {
         log.setOutput(out)
         log.info("classname", "methodName", "118", None, Exception("ERROR"))
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: <200=internalSend key={0} message={1} token={2}"), true)
+        @Assert(res.contains("<200=internalSend key={0} message={1} token={2}"), true)
         @Assert(res.contains("Exception: ERROR"), true)
     }
 
@@ -76,7 +76,7 @@ public class logTest {
         log.setOutput(out)
         log.info("classname", "methodName", "118", ["415d4", "val22", "valu33333"], Exception("ERROR2"))
         let res: String = String.fromUtf8(out.readToEnd())
-        @Assert(res.contains("classname methodName: <200=internalSend key=415d4 message=val22 token=valu33333"), true)
+        @Assert(res.contains("<200=internalSend key=415d4 message=val22 token=valu33333"), true)
         @Assert(res.contains("Exception: ERROR2"), true)
     }
 

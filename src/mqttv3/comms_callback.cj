@@ -9,7 +9,7 @@ package mqttv3
  * and then converts the comms-centric MQTT message objects
  * Int64o ones understood by the external API.
  */
-public class CommsCallback {
+class CommsCallback {
     private static let CLASS_NAME: String = "CommsCallback"
     private static let INBOUND_QUEUE_SIZE: Int64 = 10
     private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)

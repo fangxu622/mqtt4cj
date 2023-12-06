@@ -3,7 +3,7 @@
  */
 package mqttv3
 
-public class CommsSender {
+class CommsSender {
     private static let CLASS_NAME: String = "CommsSender"
 
     private var log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)

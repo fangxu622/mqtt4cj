@@ -72,7 +72,15 @@ public class TestConnectOption {
     @TestCase
     public func test07(): Unit {
         var conn = MqttConnectOptions()
-        var topic = "top"
+        var mp = MemoryPersistence()
+        mp.open("", "")
+        var comm = ClientComms.build(
+            MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", ""),
+            mp,
+            ScheduledExecutorPingSender(),
+            SystemHighResolutionTimer()
+        )
+        var topic = MqttTopic("top", comm)
         var res = conn.setWill(topic, [2, 2, 0, 0], 1, false)
     }
 

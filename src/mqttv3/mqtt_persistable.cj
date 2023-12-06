@@ -534,20 +534,20 @@ class FileLock {
     private let lockFile: Path
     public init(dir: Path, lockFileName: String) {
         this.lockFile = dir.join(lockFileName)
-        LOGGER.debug("FileLock", "FileLock", "${lockFile} ${File.exists(lockFile)}")
         try {
+            LOGGER.debug("FileLock", "FileLock", "${lockFile} ${File.exists(lockFile)}")
             File.create(lockFile).close()
         } catch (e: Exception) {
-            LOGGER.trace("FileLock", "FileLock", "Exception", None, e)
+            LOGGER.trace("FileLock", "FileLock", "Exception ${lockFile}", None, e)
             throw Exception("Problem obtaining file lock")
         }
     }
     public func release(): Unit {
         try {
-            File.delete(lockFile)
             LOGGER.debug("FileLock", "release", "${lockFile} ${File.exists(lockFile)}")
+            File.delete(lockFile)
         } catch (e: Exception) {
-            LOGGER.trace("FileLock", "release", "Exception", None, e)
+            LOGGER.trace("FileLock", "release", "${lockFile} ${e}")
         }
     }
     public func isClosed(): Bool {

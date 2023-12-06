@@ -290,13 +290,12 @@ public class MqttLogger <: Logger {
         inserts: ?Array<ToString>,
         thrown: ?Exception
     ): Unit {
-        var julLevel: LogLevel = mapJULLevel(level)
+        let julLevel: LogLevel = mapJULLevel(level)
         if (isLoggable(level)) {
             logToMqtt(
                 julLevel,
                 sourceClass,
                 sourceMethod,
-                this.catalogID,
                 this.traceMessageCatalog,
                 msg,
                 inserts,
@@ -309,7 +308,6 @@ public class MqttLogger <: Logger {
         julLevel: LogLevel,
         sourceClass: String,
         sourceMethod: String,
-        catalogName: String,
         messageCatalog: HashMap<String, String>,
         msg: String,
         inserts: ?Array<ToString>,
@@ -321,9 +319,18 @@ public class MqttLogger <: Logger {
         }
         var logRecord: String = ""
         var exception: String = getStackTrace(thrown)
-        logRecord = resourceName + ": " + catalogName + ": " + sourceClass + " " + sourceMethod + ": " +
-            formattedWithArgs + exception
-        julLogger.log(julLevel, logRecord)
+        //INFO	 23-11-23  16:56:56.0036 	sourceClass 	 sourceMethod           	1	resourceName : formattedWithArgs
+        logRecord = "${sourceClass}  ${sourceMethod}  ${Thread.currentThread.id}  ${resourceName}  ${formattedWithArgs}${exception}"
+        try {
+            julLogger.log(julLevel, logRecord)
+        } catch (_) {
+            try {
+                julLogger.flush()
+                julLogger.log(julLevel, logRecord)
+            } catch (_) {
+                println(logRecord)
+            }
+        }
     }
 
     private func getStackTrace(thrown: ?Exception): String {
@@ -334,8 +341,7 @@ public class MqttLogger <: Logger {
                 res = "\n${v.toString()}\n"
                 var arr = v.getStackTrace()
                 for (line in arr) {
-                    res = res + "      at " + line.declaringClass + "." + line.methodName + "(" + line.fileName +
-                        ":${line.lineNumber}" + ")\n"
+                    res += "      at ${line.declaringClass}.${line.methodName}(${line.fileName}:${line.lineNumber})\n"
                 }
                 return res
         }
@@ -374,24 +380,33 @@ public class MqttLogger <: Logger {
     }
 }
 
+let LOG_LEVEL = {
+     => try {
+        MqttLogger.mapJULLevel(Int64.parse(getEnv("LOGLEVEL") ?? "4"))
+    } catch (_) {
+        INFO
+    }
+}()
+
 public class LoggerFactory {
     private static let CLASS_NAME: String = "LoggerFactory"
     private static var overrideloggerClassName: String = ""
     private static var MqttLoggerClassName: String = "MqttLogger"
 
     public static func getLogger(messageCatalogName: HashMap<String, String>, loggerID: String): Logger {
-        var logger: Logger = getLogger(messageCatalogName, loggerID, "")
+        var logger: Logger = getLogger(messageCatalogName, loggerID, "None")
         return logger
     }
 
-    private static func getLogger(messageCatalog: HashMap<String, String>, loggerID: String, resourceName: String): Logger {
-        var logger: Logger
-        var logClass: MqttLogger = MqttLogger()
-        logger = logClass
+    private static func getLogger(
+        messageCatalog: HashMap<String, String>,
+        loggerID: String,
+        resourceName: String,
+        level!: LogLevel = LOG_LEVEL
+    ): Logger {
+        let logger: Logger = MqttLogger()
         logger.initialise(messageCatalog, loggerID, resourceName)
-        try {
-            logger.level = MqttLogger.mapJULLevel(Int64.parse(getEnv("LOGLEVEL") ?? "4"))
-        } catch (_) {}
+        logger.level = level
         return logger
     }
 }

@@ -37,7 +37,7 @@ public class MqttTopic {
     }
 
     public func publish(message: MqttMessage): MqttDeliveryToken {
-        var token = MqttDeliveryToken("comms.getClient().getClientId()")
+        var token = MqttDeliveryToken(comms.getClient().getClientId())
         token.setMessage(message)
         comms.sendNoWait(createPublish(message), token)
         token.internalTok.waitUntilSent()

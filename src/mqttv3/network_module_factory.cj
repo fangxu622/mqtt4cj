@@ -130,10 +130,14 @@ public class WebSocketNetworkModuleFactory <: NetworkModuleFactory {
         } catch (_) {
             80
         }
-        brokerUri.replacePort(port.toString())
-
+        let url = brokerUri.replacePort(port.toString())
+        var ws_path: String = "/mqtt"
+        if (!url.rawPath.isEmpty()) {
+            ws_path = url.rawPath
+        }
+        let ws_url = url.replacePath(ws_path)
         let netModule: WebSocketNetworkModule = WebSocketNetworkModule(
-            brokerUri,
+            ws_url,
             clientId,
             factory: options.getSocketFactory(),
             customWebsocketHeaders: options.getCustomWebSocketHeaders(),
@@ -164,10 +168,15 @@ public class WebSocketSecureNetworkModuleFactory <: NetworkModuleFactory {
         } catch (_) {
             443
         }
-        brokerUri.replacePort(port.toString())
+        let url = brokerUri.replacePort(port.toString())
+        var ws_path: String = "/mqtt"
+        if (!url.rawPath.isEmpty()) {
+            ws_path = url.rawPath
+        }
+        let ws_url = url.replacePath(ws_path)
 
         let netModule: WebSocketSecureNetworkModule = WebSocketSecureNetworkModule(
-            brokerUri,
+            ws_url,
             clientId,
             factory: options.getSocketFactory(),
             cfg: options.getTlsClientConfig() ?? DEFAULT_TLS_CLIENT_CONFIG,

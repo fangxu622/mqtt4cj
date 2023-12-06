@@ -108,10 +108,10 @@ public class TCPNetworkModule <: NetworkModule {
         let methodName: String = "start"
         try {
             // @TRACE 252=connect to host {0} port {1} timeout {2}
-            log.trace(CLASS_NAME, methodName, "252", [brokerUrl.hostName, brokerUrl.port, connTimeout * 1000])
+            log.trace(CLASS_NAME, methodName, "252", [brokerUrl.hostName, brokerUrl.port, connTimeout])
             this.socket = this.factory(this.getServerURI())
-            this.socket?.connect(timeout: connTimeout * 1000)
-            this.socket?.readTimeout = connTimeout
+            this.socket?.connect(timeout: connTimeout)
+            this.socket?.readTimeout = Duration.second
         } catch (ex: SocketException | SocketTimeoutException | IllegalArgumentException) {
             // @TRACE 250=Failed to create TCP socket
             log.trace(CLASS_NAME, methodName, "250", None, ex)
@@ -164,8 +164,8 @@ public class TLSNetworkModule <: NetworkModule {
         this.socket = this.factory(this.getServerURI())
         this.socket?.connect(timeout: connTimeout)
         this.tlsSocket = TlsSocket.client(socket(), clientConfig: cfg)
-        this.tlsSocket?.handshake(timeout: connTimeout * 1000)
-        this.tlsSocket?.readTimeout = connTimeout
+        this.tlsSocket?.handshake(timeout: connTimeout)
+        this.tlsSocket?.readTimeout = Duration.second
     }
     public func getInputStream(): InputStream {
         this.tlsSocket()
@@ -214,9 +214,7 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
         if (this.factory.isSome()) {
             clientBuilder.connector(this.factory())
         }
-        // if (this.connTimeout.isSome()) {
-        //     clientBuilder.readTimeout(this.connTimeout())
-        // }
+        clientBuilder.readTimeout(Duration.second)
         let client = clientBuilder.build()
         let httpHeaders = HttpHeaders()
         if (let Some(map) <- customWebsocketHeaders) {
@@ -286,9 +284,7 @@ public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
         if (this.factory.isSome()) {
             clientBuilder.connector(this.factory())
         }
-        if (this.connTimeout.isSome()) {
-            clientBuilder.readTimeout(this.connTimeout())
-        }
+        clientBuilder.readTimeout(Duration.second)
         let client = clientBuilder.tlsConfig(cfg).build()
         let httpHeaders = HttpHeaders()
         if (let Some(map) <- customWebsocketHeaders) {

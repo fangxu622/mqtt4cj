@@ -33,7 +33,7 @@ public interface IMqttActionListener {
 
 /**
  * This class handles the connection of the AsyncClient to one of the available URLs.
- * The URLs are supplied as either the singleton when the client is created, or as a list in the connect options.
+ * The URLs are supplied as either the singleton when the client is created, or as a list in the connect connOptions.
  * This class uses its own onSuccess and onFailure callbacks in preference to the user supplied callbacks.
  * An attempt is made to connect to each URL in the list until either a connection attempt succeeds or all the URLs have been tried
  * If a connection succeeds then the users token is notified and the users onSuccess callback is called.
@@ -43,7 +43,7 @@ public class ConnectActionListener <: IMqttActionListener {
     private let persistence: MqttClientPersistence
     private let client: MqttAsyncClient
     private let comms: ClientComms
-    private let options: MqttConnectOptions
+    private let connOptions: MqttConnectOptions
     private let userToken: MqttToken
     private let userContext: ?Any
     private let originalMqttVersion: Int64
@@ -55,7 +55,7 @@ public class ConnectActionListener <: IMqttActionListener {
      * @param persistence  The MqttClientPersistence layer
      * @param client       the MqttAsyncClient
      * @param comms        ClientComms
-     * @param options      the MqttConnectOptions
+     * @param connOptions      the MqttConnectOptions
      * @param userToken    the MqttToken
      * @param userContext  the User Context Object
      * @param userCallback the IMqttActionListener as the callback for the user
@@ -63,33 +63,33 @@ public class ConnectActionListener <: IMqttActionListener {
      */
     public init(
         client: MqttAsyncClient,
-        persistence: MqttClientPersistence,
+        persistences: MqttClientPersistence,
         comms: ClientComms,
-        options: MqttConnectOptions,
-        userToken: MqttToken,
+        connOptions: MqttConnectOptions,
+        userTokens: MqttToken,
         userContext: ?Any,
         userCallback: ?IMqttActionListener,
-        reconnect: Bool
+        reconnects: Bool
     ) {
-        this.persistence = persistence
+        this.persistence = persistences
         this.client = client
         this.comms = comms
-        this.options = options
-        this.userToken = userToken
+        this.connOptions = connOptions
+        this.userToken = userTokens
         this.userContext = userContext
         this.userCallback = userCallback
-        this.originalMqttVersion = options.getMqttVersion()
-        this.reconnect = reconnect
+        this.originalMqttVersion = connOptions.getMqttVersion()
+        this.reconnect = reconnects
     }
 
     /**
-     * If the connect succeeded then call the users onSuccess callback
+     * Call the users onSuccess callback if the connect succeeded
      *
      * @param token the IMqttToken from the successful connection
      */
     public func onSuccess(token: IMqttToken): Unit {
         if (originalMqttVersion == MqttConnectOptions.MQTT_VERSION_DEFAULT) {
-            options.setMqttVersion(MqttConnectOptions.MQTT_VERSION_DEFAULT)
+            connOptions.setMqttVersion(MqttConnectOptions.MQTT_VERSION_DEFAULT)
         }
         userToken.internalTok.markComplete(token.getResponse()(), None)
         userToken.internalTok.notifyComplete()
@@ -120,25 +120,25 @@ public class ConnectActionListener <: IMqttActionListener {
         let index = comms.getNetworkModuleIndex()
 
         if ((index + 1) < numberOfURIs || (originalMqttVersion == MqttConnectOptions.MQTT_VERSION_DEFAULT &&
-            options.getMqttVersion() == MqttConnectOptions.MQTT_VERSION_3_1_1)) {
+            connOptions.getMqttVersion() == MqttConnectOptions.MQTT_VERSION_3_1_1)) {
             if (originalMqttVersion == MqttConnectOptions.MQTT_VERSION_DEFAULT) {
-                if (options.getMqttVersion() == MqttConnectOptions.MQTT_VERSION_3_1_1) {
-                    options.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1)
+                if (connOptions.getMqttVersion() == MqttConnectOptions.MQTT_VERSION_3_1_1) {
+                    connOptions.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1)
                 } else {
-                    options.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1_1)
+                    connOptions.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1_1)
                     comms.setNetworkModuleIndex(index + 1)
                 }
             } else {
                 comms.setNetworkModuleIndex(index + 1)
             }
             try {
-                connect()
+                this.connect()
             } catch (e: MqttPersistenceException) {
                 onFailure(token, e) // try the next URI in the list
             }
         } else {
             if (originalMqttVersion == MqttConnectOptions.MQTT_VERSION_DEFAULT) {
-                options.setMqttVersion(MqttConnectOptions.MQTT_VERSION_DEFAULT)
+                connOptions.setMqttVersion(MqttConnectOptions.MQTT_VERSION_DEFAULT)
             }
             let ex: MqttException = (exception as MqttException).getOrDefault { => MqttException(exception)}
             userToken.internalTok.markComplete(None, ex)
@@ -164,16 +164,16 @@ public class ConnectActionListener <: IMqttActionListener {
 
         persistence.open(client.getClientId(), client.getServerURI())
 
-        if (options.isCleanSession()) {
+        if (connOptions.isCleanSession()) {
             persistence.clear()
         }
 
-        if (options.getMqttVersion() == MqttConnectOptions.MQTT_VERSION_DEFAULT) {
-            options.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1_1)
+        if (connOptions.getMqttVersion() == MqttConnectOptions.MQTT_VERSION_DEFAULT) {
+            connOptions.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1_1)
         }
 
         try {
-            comms.connect(options, token)
+            comms.connect(connOptions, token)
         } catch (e: MqttException) {
             onFailure(token, e)
         }

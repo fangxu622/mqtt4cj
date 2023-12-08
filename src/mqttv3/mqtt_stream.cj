@@ -6,7 +6,7 @@ package mqttv3
 /**
  * countingInputStream
  */
-public class CountingInputStream <: InputStream {
+class CountingInputStream <: InputStream {
     private let input: InputStream
 
     private var counter: Int64

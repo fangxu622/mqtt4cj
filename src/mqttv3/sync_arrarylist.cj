@@ -7,11 +7,6 @@ public class SyncList<T> <: Collection<T> {
     private let lock = ReentrantMutex()
     private let list: ArrayList<T>
 
-    public init() {
-        synchronized(lock) {
-            this.list = ArrayList<T>()
-        }
-    }
     public init(capacity: Int64) {
         synchronized(lock) {
             this.list = ArrayList<T>(capacity)
@@ -22,16 +17,7 @@ public class SyncList<T> <: Collection<T> {
             this.list = ArrayList<T>(elements)
         }
     }
-    public init(elements: Collection<T>) {
-        synchronized(lock) {
-            this.list = ArrayList<T>(elements)
-        }
-    }
-    public init(size: Int64, initElement: (Int64) -> T) {
-        synchronized(lock) {
-            this.list = ArrayList<T>(size, initElement)
-        }
-    }
+
     public func isEmpty(): Bool {
         synchronized(lock) {
             this.list.isEmpty()

@@ -77,7 +77,7 @@ public class TestConnectOption {
         var comm = ClientComms.build(
             MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", ""),
             mp,
-            ScheduledExecutorPingSender(),
+            TimerPingSender(),
             SystemHighResolutionTimer()
         )
         var topic = MqttTopic("top", comm)

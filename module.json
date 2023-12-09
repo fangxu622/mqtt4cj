@@ -3,7 +3,7 @@
     "organization": "cangjie",
     "name": "mqtt4cj",
     "description": "mqtt4cj",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "requires": {},
     "dev_requires": {},
     "package_requires": {

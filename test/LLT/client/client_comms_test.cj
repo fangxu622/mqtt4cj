@@ -36,7 +36,7 @@ public class Tester {
         let token: MqttToken = MqttToken(client.getClientId())
         // token.setActionCallback(connCallback)
 
-        let comms = ClientComms.build(client, mem, ScheduledExecutorPingSender(), SystemHighResolutionTimer())
+        let comms = ClientComms.build(client, mem, TimerPingSender(), SystemHighResolutionTimer())
         comms.setCallback(connCallback)
         // comms.checkForActivity(pingCallback)
         comms.setNetworkModules([netModule])

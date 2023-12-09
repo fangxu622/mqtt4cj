@@ -260,9 +260,11 @@ public class ClientComms {
 
                     if (isConnecting()) {
                         throw MqttException(MqttException.REASON_CODE_CONNECT_IN_PROGRESS)
-                    } else if (isConnected()) {
+                    } 
+                    if (isConnected()) {
                         throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_CLIENT_CONNECTED)
-                    } else if (isDisconnecting()) {
+                    }
+                    if (isDisconnecting()) {
                         closePending = true
                         return
                     }
@@ -360,11 +362,8 @@ public class ClientComms {
     }
 
     /**
-     * Shuts down the connection to the server.
-     * This may have been invoked as a result of a user calling disconnect or
-     * an abnormal disconnection.  The method may be invoked multiple times
-     * in parallel as each thread when it receives an error uses this method
-     * to ensure that shutdown completes successfully.
+     * Shuts down the connection to the server. This may have been invoked as a result of a user calling disconnect or
+     * an abnormal disconnection. The method may be invoked multiple times in parallel as each thread when it receives an error uses this method to ensure that shutdown completes successfully.
      *
      * @param token  the MqttToken To track closing the connection
      * @param reason the MqttException thrown requiring the connection to be shut down.
@@ -460,12 +459,11 @@ public class ClientComms {
         }
 
         if (wasConnected && _callback.isSome()) {
-            // Let the user know client has disconnected either normally or abnormally
-            callback.connectionLost(reason)
+            callback.connectionLost(reason) // Let the user know client has disconnected either normally or abnormally
         }
 
-        // While disconnecting, close may have been requested - try it now
         synchronized(conLock) {
+            // While disconnecting, close may have been requested - try it now
             if (closePending) {
                 try {
                     close(true)
@@ -496,12 +494,9 @@ public class ClientComms {
             let toksToNot: SyncList<MqttToken> = clientState.resolveOldTokens(reason)
             for (tok in toksToNot) {
                 if (tok.internalTok.getKey() == MqttDisconnect.KEY || tok.internalTok.getKey() == MqttConnect.KEY) {
-                    // Its con or discon so remember and notify @ end of disc routine
-                    tokToNotifyLater = tok
+                    tokToNotifyLater = tok // Its con or discon so remember and notify @ end of disc routine
                 } else {
-                    // notify waiters and callbacks of outstanding tokens
-                    // that a problem has occurred and disconnect is in
-                    // progress
+                    // notify waiters and callbacks of outstanding tokens that a problem has occurred and disconnect is in progress
                     callback.asyncOperationComplete(tok)
                 }
             }

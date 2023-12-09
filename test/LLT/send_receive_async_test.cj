@@ -277,7 +277,7 @@ public class Tester {
             var myCallback: MyCallback = MyCallback()
             mqttClient.setCallback(myCallback)
             var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
-            mqttConnectOptions.setCleanSession(false)
+            mqttConnectOptions.setCleanSession(true)
             connectToken = mqttClient.connect(mqttConnectOptions, None, None)
             info1("Connecting...(serverURI: ${serverURI}, ClientId:${methodName}, cleanSession: false")
             connectToken.waitForCompletion()

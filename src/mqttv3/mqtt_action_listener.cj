@@ -39,7 +39,7 @@ public interface IMqttActionListener {
  * If a connection succeeds then the users token is notified and the users onSuccess callback is called.
  * If a connection fails then another URL in the list is attempted, otherwise the users token is notified and the users onFailure callback is called
  */
-public class ConnectActionListener <: IMqttActionListener {
+class ConnectActionListener <: IMqttActionListener {
     private let persistence: MqttClientPersistence
     private let client: MqttAsyncClient
     private let comms: ClientComms

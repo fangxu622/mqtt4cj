@@ -28,49 +28,6 @@ public interface MqttPingSender {
     func schedule(delay: Duration): Unit
 }
 
-public class ScheduledExecutorPingSender <: MqttPingSender {
-    private static let CLASS_NAME: String = "ScheduledExecutorPingSender"
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
-
-    private var comms: ?ClientComms = None
-    private var timer: ?Timer = None
-    private var clientid: String = ""
-
-    public func initialize(comms: ClientComms): Unit {
-        this.comms = comms
-        clientid = comms.getClient().getClientId()
-    }
-
-    public func start(): Unit {
-        let methodName: String = "start"
-
-        // @Trace 659=start timer for client:{0}
-        log.trace(CLASS_NAME, methodName, "659", [clientid])
-        // Check ping after first keep alive interval.
-        schedule(comms.getOrThrow().getKeepAlive())
-    }
-
-    public func stop(): Unit {
-        let methodName: String = "stop"
-        // @Trace 661=stop
-        log.trace(CLASS_NAME, methodName, "661")
-        timer?.cancel()
-    }
-
-    public func schedule(delay: Duration): Unit {
-        this.timer = Timer(start: delay, task: this.run)
-    }
-
-    func run() {
-        let originalThreadName = Thread.currentThread.name
-        Thread.currentThread.name = "MQTT Ping: " + clientid
-        // @Trace 660=Check schedule at {0}
-        log.trace(CLASS_NAME, "PingTask.run", "660", [DateTime.now()])
-        comms().checkForActivity()
-        Thread.currentThread.name = originalThreadName
-    }
-}
-
 /**
  * Default ping sender implementation
  *

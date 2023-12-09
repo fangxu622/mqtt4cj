@@ -193,9 +193,10 @@ public class Tester {
             println("data5 size: ${data.size}")
             println(data)  // [112, 2, 0, 2]
             println("last item: ${String.fromUtf8(data)}")
-
+            sleep(Duration.second * 1)
             // 关
             websocket.writeCloseFrame(status: 1000)
+            sleep(Duration.second * 1)
             let websocketFrame = websocket.read()
             println("close frame type: ${websocketFrame.frameType}") // CloseWebFrame
             println("close frame payload: ${websocketFrame.payload}") // 3, 232

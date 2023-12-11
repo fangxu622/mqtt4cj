@@ -156,7 +156,7 @@ public class DisconnectedBufferOptions {
      *   Once the buffer is full, old messages are not deleted
      * More information about these values can be found in the setter methods.
      */
-    public DisconnectedBufferOptions() {
+    public init() {
         // Do Nothing.
     }
 
@@ -205,7 +205,7 @@ public class BufferedMessage {
     private let message: MqttWireMessage
     private let token: MqttToken
 
-    public BufferedMessage(message: MqttWireMessage, token: MqttToken) {
+    public init(message: MqttWireMessage, token: MqttToken) {
         this.message = message
         this.token = token
     }

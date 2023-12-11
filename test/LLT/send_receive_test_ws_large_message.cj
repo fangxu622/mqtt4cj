@@ -182,7 +182,7 @@ public class Tester {
             // 读取
             data = readData(websocket)
             println("data4 size: ${data.size}") // 37
-            println(data)  // [32, 2, 0, 0]
+            // println(data)  // [32, 2, 0, 0]
             
             let buf5: Array<Byte> = [224, 0]
             websocket.write(WebSocketFrameType.BinaryWebFrame, buf5)

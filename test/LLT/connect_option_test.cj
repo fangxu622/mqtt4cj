@@ -379,3 +379,8 @@ public class TestConnectOption {
         @Assert(val2.toString(), "TlsClientConfig")
     }
 }
+class SystemHighResolutionTimer <: HighResolutionTimer {
+    public func duration(): Duration {
+        return DateTime.now().toUnixTimeStamp()
+    }
+}

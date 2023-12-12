@@ -3098,7 +3098,7 @@ public interface IMqttAsyncClient <: Resource {
 public class MqttAsyncClient <: IMqttAsyncClient {
     /*
      * 构建MqttAsyncClient对象
-     * 参数 serverURI - 服务端RUI地址
+     * 参数 serverURI - 服务端URI地址
      * 参数 clientId - 客户端id
      * 参数 ?persistence - 持久化对象 --默认值 ?MqttDefaultFilePersistence()
      * 参数 pingSender - pingSender对象
@@ -3859,7 +3859,7 @@ public interface IMqttClient <: Resource {
 public class MqttClient <: IMqttClient {
     /*
      * 构建MqttClient对象
-     * 参数 serverURI - 服务端RUI地址
+     * 参数 serverURI - 服务端URI地址
      * 参数 clientId - 客户端id
 	 * @throws IllegalArgumentException
 	 * @throws MqttException
@@ -3868,7 +3868,7 @@ public class MqttClient <: IMqttClient {
 
     /*
      * 构建MqttClient对象
-     * 参数 serverURI - 服务端RUI地址
+     * 参数 serverURI - 服务端URI地址
      * 参数 clientId - 客户端id
      * 参数 persistence - 持久化对象MqttClientPersistence
 	 * @throws IllegalArgumentException

@@ -93,3 +93,8 @@ class MyListener <: IMqttActionListener {
         println("onFailure")
     }
 }
+class SystemHighResolutionTimer <: HighResolutionTimer {
+    public func duration(): Duration {
+        return DateTime.now().toUnixTimeStamp()
+    }
+}

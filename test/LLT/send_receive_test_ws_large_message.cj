@@ -40,69 +40,88 @@ public class Tester {
 
         client.close()
 
-        // 写 connect
+        // 写 CONNECT
         let buf: Array<Byte> = [16, 32, 0, 4, 77, 81, 84, 84, 4, 2, 0, 30, 0, 20, 116, 101, 115, 116, 86, 101, 114, 121, 76,
         97, 114, 103, 101, 77, 101, 115, 115, 97, 103, 101]
+        let send1 = MqttWireMessage.createWireMessage(buf)
+        println(send1.toString())
+
         websocket.write(WebSocketFrameType.BinaryWebFrame, buf)
 
         sleep(Duration.second * 2)
-        // 读取
+        // 读取 CONNACK
         var data = readData(websocket)
+        let recive1 = MqttWireMessage.createWireMessage(data)
+        println(recive1.toString())
         println("data1 size: ${data.size}")
         println(data)  // [32, 2, 0, 0]
 
-
-        // 写 subscribe
+        // 写 SUBSCRIBE
         let buf2: Array<Byte> = [130, 18, 0, 1, 0, 13, 105, 100, 95, 56, 57, 95, 54, 51, 54, 49, 48, 57, 49, 0]
+        let send2 = MqttWireMessage.createWireMessage(buf2)
+        println(send2.toString())
+        
         websocket.write(WebSocketFrameType.BinaryWebFrame, buf2)
 
         sleep(Duration.second * 2)
-        // 读取
+        // 读取 SUBACK
         data = readData(websocket)
+        let recive2 = MqttWireMessage.createWireMessage(data)
+        println(recive2.toString())
         println("data2 size: ${data.size}")
-        println(data)  // [144, 3, 0, 1, 0]
+        println(data)
 
-        // 写 publish
         // 20个s
         // let buf3: Array<Byte> = [52, 37, 0, 13, 105, 100, 95, 56, 57, 95, 54, 51, 54, 49, 48, 57, 49, 0, 2, 115, 115, 115,
         // 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115]
         // 200个s
         // let buf3: Array<Byte> = [52, 217, 1, 0, 13, 105, 100, 95, 56, 57, 95, 54, 51, 54, 49, 48, 57, 49, 0, 2, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115]
         
-        // 2000个s
+        // 2000个s 写 publish
         let head: Array<Byte> = [52, 225, 15, 0, 13, 105, 100, 95, 56, 57, 95, 54, 51, 54, 49, 48, 57, 49, 0, 2]
         let paylod: Array<Byte> = Array<Byte>(2000, item: 115)
         var buf3: Array<Byte> = Array<Byte>(2020, item: 0)
         buf3[..head.size] = head
         buf3[head.size..] = paylod
-
+        let send3 = MqttWireMessage.createWireMessage(buf3)
+        println(send3.toString())
         websocket.write(WebSocketFrameType.BinaryWebFrame, buf3)
 
         sleep(Duration.second * 2)
-        // 读取
+        // 读取 PUBREC
         data = readData(websocket)
+        let recive3 = MqttWireMessage.createWireMessage(data)
+        println(recive3.toString())
         println("data3 size: ${data.size}")
         println(data)  // [80, 2, 0, 2]
+        sleep(Duration.second * 2)
 
+        // 读取 订阅后收到PUBLISH的内容
+        data = readData(websocket)
+        let recive4 = MqttWireMessage.createWireMessage(data)
+        println(recive4.toString())
+        println("data4 size: ${data.size}")
+        
+        // 通过发送 PUBREL 报文，客户端告知服务端已经准备好释放之前发布的消息，以便服务端可以将该消息从发布队列中移除
         let buf4: Array<Byte> = [98, 2, 0, 2]
+        let send4 = MqttWireMessage.createWireMessage(buf4)
+        println(send4.toString())
         websocket.write(WebSocketFrameType.BinaryWebFrame, buf4)
 
         sleep(Duration.second * 2)
-        // 读取
+        // 读取 PUBCOMP
         data = readData(websocket)
-        println("data4 size: ${data.size}") // 37
-        // println(data)  // [48, 35, 0, 13, 105, 100, 95, 56, 57, 95, 54, 51, 54, 49, 48, 57, 49, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115]
-        
-        let buf5: Array<Byte> = [224, 0]
-        websocket.write(WebSocketFrameType.BinaryWebFrame, buf5)
-        
-        sleep(Duration.second * 2)
-        // 读取
-        data = readData(websocket)
+        let recive5 = MqttWireMessage.createWireMessage(data)
+        println(recive5.toString())
         println("data5 size: ${data.size}")
         // println(data)  // [112, 2, 0, 2]
         println("last item: ${String.fromUtf8(data)}")
 
+        // 发送 DISCONNECT
+        let buf5: Array<Byte> = [224, 0]
+        let send5 = MqttWireMessage.createWireMessage(buf5)
+        println(send5.toString())
+        websocket.write(WebSocketFrameType.BinaryWebFrame, buf5)
         // 关
         websocket.writeCloseFrame(status: 1000)
         let websocketFrame = websocket.read()

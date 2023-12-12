@@ -21,7 +21,7 @@ public interface HighResolutionTimer {
     func duration(): Duration
 }
 
-public class SystemHighResolutionTimer <: HighResolutionTimer {
+class SystemHighResolutionTimer <: HighResolutionTimer {
     public func duration(): Duration {
         return DateTime.now().toUnixTimeStamp()
     }

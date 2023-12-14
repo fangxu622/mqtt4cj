@@ -5,7 +5,7 @@ class TlsTester {
         let certPem = String.fromUtf8(File("./selfsign.crt", OpenOption.Open(true, false)).readToEnd())
         let certificate = X509Certificate.decodeFromPem(certPem)
         let keyPem = String.fromUtf8(File("./private.pem", OpenOption.Open(true, false)).readToEnd())
-        let privateKey = PrivateKey.decodeFromPem(keyPem, password: "12345678")
+        let privateKey = PrivateKey.decodeFromPem(keyPem)
         var cfg = TlsClientConfig()
         cfg.verifyMode = CustomCA(certificate)
 

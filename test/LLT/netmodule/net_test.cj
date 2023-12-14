@@ -44,4 +44,5 @@ main(): Int64 {
 
     info1.errorCount + info1.failedCount + info2.errorCount + info2.failedCount + info3.errorCount + info3.failedCount +
         info4.errorCount + info4.failedCount
+    return 0
 }

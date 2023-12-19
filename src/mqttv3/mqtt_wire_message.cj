@@ -484,7 +484,7 @@ public class MqttConnect <: MqttWireMessage {
                 }
             }
 
-            if (willMessage.isSome()) {
+            if (userName.isSome()) {
                 connectFlags |= 0x80
                 if (userpass.isSome()) {
                     connectFlags |= 0x40

@@ -398,6 +398,7 @@ public class SendReceiveTest {
                 } // for subscribers...
                 iMessage++
             } // for messages...
+            sleep(Duration.second * 2)
         } catch (e: Exception) {
             throw e
         } finally {
@@ -406,6 +407,7 @@ public class SendReceiveTest {
                 info1("Disconnecting...MultiPub${i}")
                 mqttPublisher[i].getOrThrow().disconnect()
                 info1("Close...")
+                sleep(Duration.second * 2)
                 mqttPublisher[i].getOrThrow().close()
                 i++
             }
@@ -414,6 +416,7 @@ public class SendReceiveTest {
                 info1("Disconnecting...MultiSubscriber${i}")
                 mqttSubscriber[i].getOrThrow().disconnect()
                 info1("Close...")
+                sleep(Duration.second * 2)
                 mqttSubscriber[i].getOrThrow().close()
                 i++
             }

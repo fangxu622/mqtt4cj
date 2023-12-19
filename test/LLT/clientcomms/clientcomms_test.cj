@@ -225,3 +225,8 @@ public class TestClientComms {
         @Assert(flag, true)
     }
 }
+class SystemHighResolutionTimer <: HighResolutionTimer {
+    public func duration(): Duration {
+        return DateTime.now().toUnixTimeStamp()
+    }
+}

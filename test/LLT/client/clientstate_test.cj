@@ -354,3 +354,8 @@ public class ReceivedMessage {
         this.message = message
     }
 }
+class SystemHighResolutionTimer <: HighResolutionTimer {
+    public func duration(): Duration {
+        return DateTime.now().toUnixTimeStamp()
+    }
+}

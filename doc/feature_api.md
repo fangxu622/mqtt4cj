@@ -678,21 +678,21 @@ public interface MqttPersistable {
     /**
      * 返回数组中的头字节。字节以getHeaderOffset()开始，长度为getHeaderLength()。
      * @return 头字节
-     * @throws MqttPersistenceException 如果失败
+     * @throws MqttPersistenceException 如果获取失败
      */
     func getHeaderBytes(): Array<UInt8>
 
     /**
      * 返回header长度
      * @return header长度
-     * @throws MqttPersistenceException 如果失败
+     * @throws MqttPersistenceException 如果获取失败
      */
     func getHeaderLength(): Int64
 
     /**
      * 返回 getHeaderBytes()返回的字节数组中header起始偏移量
      * @return header的偏移量
-     * @throws MqttPersistenceException 如果失败
+     * @throws MqttPersistenceException 如果获取失败
      *
      */
     func getHeaderOffset(): Int64
@@ -700,21 +700,21 @@ public interface MqttPersistable {
     /**
      * 返回数组中的有效负载字节。字节以getPayloadOffset()开始，长度为getPayloadLlength()。
      * @return the payload bytes.
-     * @throws MqttPersistenceException 如果失败
+     * @throws MqttPersistenceException 如果获取失败
      */
     func getPayloadBytes(): Array<UInt8>
 
     /**
      * 返回payload长度
      * @return payload长度
-     * @throws MqttPersistenceException 如果失败
+     * @throws MqttPersistenceException 如果获取失败
      */
     func getPayloadLength(): Int64
 
     /**
      * 返回 getPayloadBytes()返回的字节数组中payload起始偏移量
      * @return payload起始offset.
-     * @throws MqttPersistenceException 如果失败
+     * @throws MqttPersistenceException 如果获取失败
      */
     func getPayloadOffset(): Int64
 }
@@ -2826,11 +2826,11 @@ public interface IMqttAsyncClient <: Resource {
      * 发布信息
      * 参数 topic - 发布主题
      * 参数 payload - 发布正文数组
-     * 参数 qos - 要发布消息的服务质量（0、1或2
+     * 参数 qos - 要发布消息的服务质量（0、1或2）
      * 参数 retained - 消息是否应该被保留
      * 返回值 IMqttDeliveryToken - IMqttDeliveryToken对象
-	 * @throws MqttPersistenceException
-	 * @throws IllegalArgumentException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
+	 * @throws IllegalArgumentException qos不是（0、1或2）
 	 * @throws MqttException
      */
     func publish(topic: String, payload: Array<Byte>, qos: Int64, retained: Bool): IMqttDeliveryToken
@@ -2844,8 +2844,8 @@ public interface IMqttAsyncClient <: Resource {
      * 参数 userContext - 用户上下文
      * 参数 callback - 回调监听
      * 返回值 IMqttDeliveryToken - IMqttDeliveryToken对象
-	 * @throws MqttPersistenceException
-	 * @throws IllegalArgumentException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
+	 * @throws IllegalArgumentException qos不是（0、1或2）
 	 * @throws MqttException
      */
     func publish(
@@ -2862,8 +2862,8 @@ public interface IMqttAsyncClient <: Resource {
      * 参数 topic - 发布主题
      * 参数 message - MqttMessage对象
      * 返回值 IMqttDeliveryToken - IMqttDeliveryToken对象
-	 * @throws MqttPersistenceException
-	 * @throws IllegalArgumentException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
+	 * @throws IllegalArgumentException qos不是（0、1或2）
 	 * @throws MqttException
      */
     func publish(topic: String, message: MqttMessage): IMqttDeliveryToken
@@ -2875,8 +2875,8 @@ public interface IMqttAsyncClient <: Resource {
      * 参数 userContext - 用户上下文
      * 参数 callback - 回调监听    
      * 返回值 IMqttDeliveryToken - IMqttDeliveryToken对象
-	 * @throws MqttPersistenceException
-	 * @throws IllegalArgumentException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
+	 * @throws IllegalArgumentException qos不是（0、1或2）
 	 * @throws MqttException
      */
     func publish(topic: String, message: MqttMessage, userContext: ?Any, callback: ?IMqttActionListener): IMqttDeliveryToken
@@ -3104,7 +3104,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * 参数 pingSender - pingSender对象
      * 参数 highResolutionTimer - 高精时间戳 -- 默认值 SystemHighResolutionTimer()
      * 返回值 MqttAsyncClient - 生成的客户端对象
-     * @throws IllegalArgumentException
+     * @throws IllegalArgumentException URI不符合规范 比如 "tcp://", "ssl://" or "local://"
      * @throws MqttException
      */
     public static func build(
@@ -3120,7 +3120,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * 参数 userContext - 用户上下文
      * 参数 callback - 监听回调
      * 返回值 IMqttToken - IMqttToken接口对象
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     public func connect(userContext: ?Any, callback: ?IMqttActionListener): IMqttToken
@@ -3128,7 +3128,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
     /*
      * 连接
      * 返回值 IMqttToken - IMqttToken接口对象
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     public func connect(): IMqttToken
@@ -3137,7 +3137,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * 连接
      * 参数 options - 连接配置对象
      * 返回值 IMqttToken - IMqttToken接口对象
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     public func connect(options: MqttConnectOptions): IMqttToken
@@ -3148,7 +3148,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * 参数 userContext - 用户上下文
      * 参数 callback - 监听回调
      * 返回值 IMqttToken - IMqttToken接口对象
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     public func connect(options: MqttConnectOptions, userContext: ?Any, callback: ?IMqttActionListener): IMqttToken
@@ -3444,8 +3444,8 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * 参数 userContext - 用户上下文
      * 参数 callback - 回调监听
      * 返回值 IMqttDeliveryToken - IMqttDeliveryToken对象
-	 * @throws MqttPersistenceException
-	 * @throws IllegalArgumentException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
+	 * @throws IllegalArgumentException qos不是（0、1或2）
 	 * @throws MqttException
      */
     public func publish(
@@ -3464,8 +3464,8 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * 参数 qos - 要发布消息的服务质量（0、1或2
      * 参数 retained - 消息是否应该被保留
      * 返回值 IMqttDeliveryToken - IMqttDeliveryToken对象
-	 * @throws MqttPersistenceException
-	 * @throws IllegalArgumentException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
+	 * @throws IllegalArgumentException qos不是（0、1或2）
 	 * @throws MqttException
      */
     public func publish(topic: String, payload: Array<Byte>, qos: Int64, retained: Bool): IMqttDeliveryToken
@@ -3475,8 +3475,8 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * 参数 topic - 发布主题
      * 参数 message - MqttMessage对象
      * 返回值 IMqttDeliveryToken - IMqttDeliveryToken对象
-	 * @throws MqttPersistenceException
-	 * @throws IllegalArgumentException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
+	 * @throws IllegalArgumentException qos不是（0、1或2）
 	 * @throws MqttException
      */
     public func publish(topic: String, message: MqttMessage): IMqttDeliveryToken
@@ -3488,8 +3488,8 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * 参数 userContext - 用户上下文
      * 参数 callback - 回调监听    
      * 返回值 IMqttDeliveryToken - IMqttDeliveryToken对象
-	 * @throws MqttPersistenceException
-	 * @throws IllegalArgumentException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
+	 * @throws IllegalArgumentException qos不是（0、1或2）
 	 * @throws MqttException
      */
     public func publish(topic: String, message: MqttMessage, userContext: ?Any, callback: ?IMqttActionListener): IMqttDeliveryToken
@@ -3552,7 +3552,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
 public interface IMqttClient <: Resource {
     /*
      * 连接
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     func connect(): Unit
@@ -3560,7 +3560,7 @@ public interface IMqttClient <: Resource {
     /*
      * 连接
      * 参数 options - 连接配置对象
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     func connect(options: MqttConnectOptions): Unit
@@ -3569,7 +3569,7 @@ public interface IMqttClient <: Resource {
      * 连接
      * 参数 options - 连接配置对象
      * 返回值 IMqttToken - IMqttToken接口对象
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     func connectWithResult(options: MqttConnectOptions): IMqttToken
@@ -3612,7 +3612,7 @@ public interface IMqttClient <: Resource {
      * 订阅主题
      * 参数 topicFilter - 主题
 	 * @throws MqttException
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
      */
     func subscribe(topicFilter: String): Unit
 
@@ -3636,7 +3636,7 @@ public interface IMqttClient <: Resource {
      * 参数 topicFilters - 主题
      * 参数 qos - 订阅级别
 	 * @throws MqttException
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topicFilters的长度和qos的长度不一样
      */
     func subscribe(topicFilters: Array<String>, qos: Array<Int64>): Unit
 
@@ -3645,7 +3645,7 @@ public interface IMqttClient <: Resource {
      * 参数 topicFilter - 主题
      * 参数 messageListener - 消息监听
 	 * @throws MqttException
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
      */
     func subscribe(topicFilter: String, messageListener: ?IMqttMessageListener): Unit
 
@@ -3672,7 +3672,7 @@ public interface IMqttClient <: Resource {
      * 参数 qos - 订阅级别
      * 参数 messageListeners - 消息监听
 	 * @throws MqttException
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topicFilters的长度和qos的长度不一样
      */
     func subscribe(topicFilters: Array<String>, qos: Array<Int64>, messageListeners: ?Array<?IMqttMessageListener>): Unit
 
@@ -3735,7 +3735,7 @@ public interface IMqttClient <: Resource {
      * 参数 qos - 订阅级别
      * 返回值 IMqttToken - IMqttToken对象
 	 * @throws MqttException
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topicFilters的长度和qos的长度不一样
      */
     func subscribeWithResponse(topicFilters: Array<String>, qos: Array<Int64>): IMqttToken
 
@@ -3746,7 +3746,7 @@ public interface IMqttClient <: Resource {
      * 参数 messageListeners - 消息监听
      * 返回值 IMqttToken - IMqttToken对象
 	 * @throws MqttException
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topicFilters的长度和qos的长度不一样
      */
     func subscribeWithResponse(
         topicFilters: Array<String>,
@@ -3774,8 +3774,8 @@ public interface IMqttClient <: Resource {
      * 参数 payload - 发布正文数组
      * 参数 qos - 要发布消息的服务质量（0、1或2
      * 参数 retained - 消息是否应该被保留
-	 * @throws MqttPersistenceException
-	 * @throws IllegalArgumentException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
+	 * @throws IllegalArgumentException qos不是（0、1或2）
 	 * @throws MqttException
      */
     func publish(topic: String, payload: Array<Byte>, qos: Int64, retained: Bool): Unit
@@ -3784,7 +3784,7 @@ public interface IMqttClient <: Resource {
      * 发布信息
      * 参数 topic - 发布主题
      * 参数 message - MqttMessage对象
-	 * @throws MqttPersistenceException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
 	 * @throws MqttException
      */
     func publish(topic: String, message: MqttMessage): Unit
@@ -3799,7 +3799,7 @@ public interface IMqttClient <: Resource {
      * 获取消息主题
      * 参数 topic - 主题名称
      * 返回值 MqttTopic - MqttTopic对象
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topic 包含一个 '+' or '#'
      */
     func getTopic(topic: String): MqttTopic
 
@@ -3861,7 +3861,7 @@ public class MqttClient <: IMqttClient {
      * 构建MqttClient对象
      * 参数 serverURI - 服务端URI地址
      * 参数 clientId - 客户端id
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException URI不符合规范 比如 "tcp://", "ssl://" or "local://"
 	 * @throws MqttException
      */
     public init(serverURI: String, clientId: String)
@@ -3871,7 +3871,7 @@ public class MqttClient <: IMqttClient {
      * 参数 serverURI - 服务端URI地址
      * 参数 clientId - 客户端id
      * 参数 persistence - 持久化对象MqttClientPersistence
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException URI不符合规范 比如 "tcp://", "ssl://" or "local://"
 	 * @throws MqttException
      */
     public init(serverURI: String, clientId: String, persistence: MqttClientPersistence)
@@ -3884,7 +3884,7 @@ public class MqttClient <: IMqttClient {
 
     /*
      * 连接
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     public func connect(): Unit
@@ -3892,7 +3892,7 @@ public class MqttClient <: IMqttClient {
     /*
      * 连接
      * 参数 options - 连接配置对象
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     public func connect(options: MqttConnectOptions): Unit
@@ -3901,7 +3901,7 @@ public class MqttClient <: IMqttClient {
      * 连接
      * 参数 options - 连接配置对象
      * 返回值 IMqttToken - IMqttToken接口对象
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
 	 * @throws MqttException
      */
     public func connectWithResult(options: MqttConnectOptions): IMqttToken
@@ -3976,7 +3976,7 @@ public class MqttClient <: IMqttClient {
      * 参数 topicFilters - 主题
      * 参数 qos - 订阅级别
 	 * @throws MqttException
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topicFilters的长度和qos的长度不一样
      */
     public func subscribe(topicFilters: Array<String>, qos: Array<Int64>): Unit
 
@@ -3985,7 +3985,7 @@ public class MqttClient <: IMqttClient {
      * 参数 topicFilter - 主题
      * 参数 messageListener - 消息监听
 	 * @throws MqttException
-	 * @throws MqttSecurityException
+	 * @throws MqttSecurityException 安全相关问题
      */
     public func subscribe(topicFilter: String, messageListener: ?IMqttMessageListener): Unit
 
@@ -4012,7 +4012,7 @@ public class MqttClient <: IMqttClient {
      * 参数 qos - 订阅级别
      * 参数 messageListeners - 消息监听
 	 * @throws MqttException
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topicFilters的长度和qos的长度不一样
      */
     public func subscribe(topicFilters: Array<String>, qos: Array<Int64>, messageListeners: ?Array<?IMqttMessageListener>): Unit
 
@@ -4075,7 +4075,7 @@ public class MqttClient <: IMqttClient {
      * 参数 qos - 订阅级别
      * 返回值 IMqttToken - IMqttToken对象
 	 * @throws MqttException
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topicFilters的长度和qos的长度不一样
      */
     public func subscribeWithResponse(topicFilters: Array<String>, qos: Array<Int64>): IMqttToken
 
@@ -4086,7 +4086,7 @@ public class MqttClient <: IMqttClient {
      * 参数 messageListeners - 消息监听
      * 返回值 IMqttToken - IMqttToken对象
 	 * @throws MqttException
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topicFilters的长度和qos的长度不一样
      */
     public func subscribeWithResponse(
         topicFilters: Array<String>,
@@ -4114,7 +4114,7 @@ public class MqttClient <: IMqttClient {
      * 参数 payload - 发布正文数组
      * 参数 qos - 要发布消息的服务质量（0、1或2
      * 参数 retained - 消息是否应该被保留
-	 * @throws MqttPersistenceException
+	 * @throws MqttPersistenceException 生成MqttPublish对象出错
 	 * @throws IllegalArgumentException - if value of QoS is not 0, 1 or 2.
 	 * @throws MqttException
      */
@@ -4124,7 +4124,7 @@ public class MqttClient <: IMqttClient {
      * 发布信息
      * 参数 topic - 发布主题
      * 参数 message - MqttMessage对象
- 	 * @throws MqttPersistenceException
+ 	 * @throws MqttPersistenceException 生成MqttPublish对象出错
 	 * @throws MqttException
      */
     public func publish(topic: String, message: MqttMessage): Unit
@@ -4138,7 +4138,7 @@ public class MqttClient <: IMqttClient {
     /*
      * 设置等待时间
      * 参数 timeToWaitInMillis - 时间间隔
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException timeToWaitInMillis是非法的
      */
     public func setTimeToWait(timeToWaitInMillis: Duration): Unit
 
@@ -4189,7 +4189,7 @@ public class MqttClient <: IMqttClient {
      * 获取消息主题
      * 参数 topic - 主题名称
      * 返回值 MqttTopic - MqttTopic对象
-	 * @throws IllegalArgumentException
+	 * @throws IllegalArgumentException topic 包含一个 '+' or '#'
      */
     public func getTopic(topic: String): MqttTopic
 

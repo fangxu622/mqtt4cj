@@ -30,7 +30,7 @@ public class TestPingsender {
             TimerPingSender(),
             SystemHighResolutionTimer()
         )
-        let ping = ScheduledExecutorPingSender()
+        let ping = TimerPingSender()
         try {
             ping.initialize(comm)
         } catch (e: Exception) {
@@ -50,7 +50,7 @@ public class TestPingsender {
             TimerPingSender(),
             SystemHighResolutionTimer()
         )
-        let ping = ScheduledExecutorPingSender()
+        let ping = TimerPingSender()
         try {
             ping.initialize(comm)
             ping.start()
@@ -71,7 +71,7 @@ public class TestPingsender {
             TimerPingSender(),
             SystemHighResolutionTimer()
         )
-        let ping = ScheduledExecutorPingSender()
+        let ping = TimerPingSender()
         try {
             ping.initialize(comm)
             ping.stop()
@@ -100,5 +100,10 @@ public class TestPingsender {
             flag = false
         }
         @Assert(flag, true)
+    }
+}
+class SystemHighResolutionTimer <: HighResolutionTimer {
+    public func duration(): Duration {
+        return DateTime.now().toUnixTimeStamp()
     }
 }

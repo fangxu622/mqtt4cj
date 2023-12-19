@@ -212,7 +212,6 @@ public class Tester {
             for (i in 0..mqttSubscriber.size) {
                 info1("Assigning callback...")
                 mqttSubscriber[i].setCallback(myCallbackList[i])
-
                 connectToken = mqttSubscriber[i].connect(None, None)
                 info1("Connecting...(serverURI: ${serverURI}, ClientId: MultiSubscriber ${i})")
                 connectToken.waitForCompletion()
@@ -220,7 +219,7 @@ public class Tester {
                 info1("Subscribing to...${topicFilter}")
                 subToken.waitForCompletion()
             }
-
+            sleep(Duration.second * 2)
             for (i in 0..10) {
                 let payload = ("my data" + i.toString())
                 for (mqttPublish in mqttPublisher) {
@@ -230,19 +229,20 @@ public class Tester {
                 }
             }
 
-            sleep(Duration.second * 2)
+            sleep(Duration.second * 4)
             for (ii in 0..mqttSubscriber.size) { // 10
                 let sb = StringBuilder()
                 for (receivedMessage in myCallbackList[ii].getReceivedMessage()) {
                     sb.append(receivedMessage.getMessage().toString() + " ")
                 }
-                // println(sb.toString())
+                println(sb.toString())
                 for (i in 0..10) {
                     let payload = ("my data" + i.toString())
                     let count = sb.toString().count(payload)
                     @Assert(count, publishers)
                 }
             }
+            sleep(Duration.second * 2)
         } catch (exception: Exception) {
             info1("caught exception:${exception}")
             error1("exception=${exception}")

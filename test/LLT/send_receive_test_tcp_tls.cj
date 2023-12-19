@@ -480,6 +480,7 @@ public class SendReceiveTest {
                 } // for subscribers...
                 iMessage++
             } // for messages...
+            sleep(Duration.second * 2)
         } catch (e: Exception) {
             throw e
         } finally {

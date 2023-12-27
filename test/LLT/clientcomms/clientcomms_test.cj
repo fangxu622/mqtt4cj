@@ -106,7 +106,7 @@ public class TestClientComms {
         } catch (e: Exception) {
             flag = true
         }
-        @Assert(flag, true)
+        @Assert(flag, false)
     }
 
     @TestCase

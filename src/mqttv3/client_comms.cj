@@ -429,9 +429,13 @@ public class ClientComms {
             // Ignore as we are shutting down
         }
 
-        sender.stop()
+        if(_sender.isSome()){
+            sender.stop()
+        }
 
-        pingSender.stop()
+        if (_pingSender.isSome()) {
+            pingSender.stop()
+        }
 
         try {
             if (_disconnectedMessageBuffer.isNone() && _persistence.isSome()) {

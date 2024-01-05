@@ -35,16 +35,17 @@ main(): Int64 {
 }
 @Test
 public class Tester {
-    let serverURI = "tcp://11.22.33.44:8083"
-    // let serverURI = "tcp://broker.emqx.io:1883"
+    let tcpServerURI = "tcp://11.22.33.44:8083"
+    let wsServerURI = "ws://11.22.33.44:8083"
+    let wssServerURI = "wss://11.22.33.44:8083"
 
     @TestCase
     func t1(): Unit {
         try {
-            let mqttClient = MqttAsyncClient.build(serverURI, "Publish1")
+            let mqttClient = MqttAsyncClient.build(tcpServerURI, "Publish1")
             var options = MqttConnectOptions()
             options.setConnectionTimeout(Duration.second * 3)
-            var connectToken = mqttClient.connect(options, "111", MyActionListener())
+            var connectToken = mqttClient.connect(options, "111", TcpMyActionListener())
 
             connectToken.waitForCompletion()
             sleep(5 * Duration.second)
@@ -52,13 +53,63 @@ public class Tester {
             @Assert(e.toString().contains("SocketTimeoutException: Failed to connect"), true)
         }
     }
+
+    @TestCase
+    func t2(): Unit {
+        try {
+            let mqttClient = MqttAsyncClient.build(wsServerURI, "Publish1")
+            var options = MqttConnectOptions()
+            // options.setConnectionTimeout(Duration.second * 3)
+            var connectToken = mqttClient.connect(options, "111", WsMyActionListener())
+
+            connectToken.waitForCompletion()
+            sleep(5 * Duration.second)
+        } catch (e: MqttException) {
+            @Assert(e.toString().contains("Unable to connect to server"), true)
+        }
+    }
+
+    @TestCase
+    func t3(): Unit {
+        try {
+            let mqttClient = MqttAsyncClient.build(wssServerURI, "Publish1")
+            var options = MqttConnectOptions()
+            options.setConnectionTimeout(Duration.second * 4)
+            var connectToken = mqttClient.connect(options, "111", WssMyActionListener())
+
+            connectToken.waitForCompletion()
+            sleep(5 * Duration.second)
+        } catch (e: MqttException) {
+            @Assert(e.toString().contains("Unable to connect to server"), true)
+        }
+    }
 }
-class MyActionListener <: IMqttActionListener {
+class TcpMyActionListener <: IMqttActionListener {
     public func onSuccess(asyncActionToken: IMqttToken): Unit {
         println("onSuccess")
     }
     public func onFailure(asyncActionToken: IMqttToken, e: Exception): Unit {
         @Assert(asyncActionToken.getException().toString().contains("SocketTimeoutException: Failed to connect"), true)
-        println("onFailure")
+        println("tcpOnFailure")
+    }
+}
+
+class WsMyActionListener <: IMqttActionListener {
+    public func onSuccess(asyncActionToken: IMqttToken): Unit {
+        println("onSuccess")
+    }
+    public func onFailure(asyncActionToken: IMqttToken, e: Exception): Unit {
+        @Assert(e.toString().contains("Unable to connect to server"), true)
+        println("wsOnFailure")
+    }
+}
+
+class WssMyActionListener <: IMqttActionListener {
+    public func onSuccess(asyncActionToken: IMqttToken): Unit {
+        println("onSuccess")
+    }
+    public func onFailure(asyncActionToken: IMqttToken, e: Exception): Unit {
+        @Assert(e.toString().contains("Unable to connect to server"), true)
+        println("wssOnFailure")
     }
 }

@@ -222,14 +222,23 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
                 httpHeaders.set(k, v)
             }
         }
-        let (websocket, _) = WebSocket.upgradeFromClient(
-            client,
-            brokerUrl,
-            subProtocols: SUB_PROTOCOL,
-            headers: httpHeaders
-        )
-        this.websocket = websocket
-        this.webSocketReceiver = WebSocketReceiver(websocket, pipedStream)
+
+        let fut: Future<WebSocket> = spawn{
+            let (futWebsocket, _) = WebSocket.upgradeFromClient(
+                client,
+                brokerUrl,
+                subProtocols: SUB_PROTOCOL,
+                headers: httpHeaders
+            )
+            return futWebsocket
+        }
+
+        let futOp = fut.get(connTimeout().toNanoseconds())
+        if (futOp.isNone()) {
+            throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_SERVER_CONNECT_ERROR)
+        }
+        this.websocket = futOp
+        this.webSocketReceiver = WebSocketReceiver(websocket(), pipedStream)
         webSocketReceiver?.start("webSocketReceiver")
     }
     public func getInputStream(): InputStream {
@@ -292,14 +301,23 @@ public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
                 httpHeaders.set(k, v)
             }
         }
-        let (websocket, _) = WebSocket.upgradeFromClient(
-            client,
-            brokerUrl,
-            subProtocols: SUB_PROTOCOL,
-            headers: httpHeaders
-        )
-        this.websocket = websocket
-        this.webSocketReceiver = WebSocketReceiver(websocket, pipedStream)
+
+        let fut: Future<WebSocket> = spawn{
+            let (futWebsocket, _) = WebSocket.upgradeFromClient(
+                client,
+                brokerUrl,
+                subProtocols: SUB_PROTOCOL,
+                headers: httpHeaders
+            )
+            return futWebsocket
+        }
+        let futOp = fut.get(connTimeout().toNanoseconds())
+        if (futOp.isNone()) {
+            throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_SERVER_CONNECT_ERROR)
+        }
+
+        this.websocket = futOp
+        this.webSocketReceiver = WebSocketReceiver(websocket(), pipedStream)
         webSocketReceiver?.start("WssSocketReceiver")
     }
     public func getServerURI(): String {

@@ -17,28 +17,28 @@ from std import format.*
 main(): Int64 {
 
     let tester = Tester()
-    tester.connect()
-    tester.connack()
-    tester.publish()
-    tester.puback()
-    tester.pubrec()
-    tester.pubrel()
-    tester.pubcomp()
-    tester.subscribe()
-    tester.suback()
-    tester.unsubscribe()
-    tester.unsuback()
-    tester.pingreq()
-    tester.pingresp()
-    tester.disconnect()
+    tester.connect_test()
+    tester.connack_test()
+    tester.publish_test()
+    tester.puback_test()
+    tester.pubrec_test()
+    tester.pubrel_test()
+    tester.pubcomp_test()
+    tester.subscribe_test()
+    tester.suback_test()
+    tester.unsubscribe_test()
+    tester.unsuback_test()
+    tester.pingreq_test()
+    tester.pingresp_test()
+    tester.disconnect_test()
 	0
- 
+
 }
 
 @Test
 public class Tester {
     @TestCase
-    func connect(): Unit { // mqtt控制包 - 连接
+    func connect_test(): Unit { // mqtt控制包 - 连接
         let aArrays: Array<Byte> = [16, 32, 0, 4, 77, 81, 84, 84, 4, 2, 0, 30, 0, 20, 116, 101, 115, 116, 86, 101, 114, 121, 76,
         97, 114, 103, 101, 77, 101, 115, 115, 97, 103, 101]
         let mqttConnect2 = MqttWireMessage.createWireMessage(aArrays)
@@ -128,7 +128,7 @@ public class Tester {
     }
 
     @TestCase
-    func connack(): Unit { // mqtt控制包 - connack
+    func connack_test(): Unit { // mqtt控制包 - connack
         let aArrays: Array<Byte> = [32, 2, 0, 0]
 
         // 固定报头占两个字节 
@@ -151,7 +151,7 @@ public class Tester {
     }
 
     @TestCase
-    func publish(): Unit { // mqtt控制包 - publish
+    func publish_test(): Unit { // mqtt控制包 - publish
         let aArrays: Array<Byte> = [52, 37, 0, 13, 105, 100, 95, 56, 57, 95, 54, 51, 54, 49, 48, 57, 49, 0, 2, 115, 115, 115,
         115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115]
 
@@ -190,7 +190,7 @@ public class Tester {
     }
 
     @TestCase
-    func puback(): Unit { // mqtt控制包 - puback
+    func puback_test(): Unit { // mqtt控制包 - puback
         // PUBACK报文是对QoS 1等级的PUBLISH报文的响应。
         let aArrays: Array<Byte> = [64, 2, 0, 1]
 
@@ -211,7 +211,7 @@ public class Tester {
     }
 
     @TestCase
-    func pubrec(): Unit { // mqtt控制包 - pubrec
+    func pubrec_test(): Unit { // mqtt控制包 - pubrec
         let aArrays: Array<Byte> = [80, 2, 0, 2]
 
         // PUBREC报文是对QoS等级2的PUBLISH报文的响应。它是QoS 2等级协议交换的第二个报文
@@ -234,7 +234,7 @@ public class Tester {
     }
 
     @TestCase
-    func pubrel(): Unit { // mqtt控制包 - pubrel
+    func pubrel_test(): Unit { // mqtt控制包 - pubrel
         let aArrays: Array<Byte> = [98, 2, 0, 2]
 
         // PUBREL报文是对PUBREC报文的响应。它是QoS 2等级协议交换的第三个报文。
@@ -256,7 +256,7 @@ public class Tester {
     }
 
     @TestCase
-    func pubcomp(): Unit { // mqtt控制包 - pubrel
+    func pubcomp_test(): Unit { // mqtt控制包 - pubrel
         let aArrays: Array<Byte> = [112, 2, 0, 2]
 
         // PUBCOMP报文是对PUBREL报文的响应。它是QoS 2等级协议交换的第四个也是最后一个报文。
@@ -278,7 +278,7 @@ public class Tester {
     }
 
     @TestCase
-    func subscribe(): Unit { // mqtt控制包 - SUBSCRIBE
+    func subscribe_test(): Unit { // mqtt控制包 - SUBSCRIBE
         let aArrays: Array<Byte> = [130, 18, 0, 1, 0, 13, 105, 100, 95, 56, 57, 95, 54, 51, 54, 49, 48, 57, 49, 0]
 
         // 客户端向服务端发送SUBSCRIBE报文用于创建一个或多个订阅
@@ -312,7 +312,7 @@ public class Tester {
     }
 
     @TestCase
-    func suback(): Unit { // mqtt控制包 - SUBACK
+    func suback_test(): Unit { // mqtt控制包 - SUBACK
         // 服务端发送SUBACK报文给客户端，用于确认它已收到并且正在处理SUBSCRIBE报文。
         // [144, 3, 0, 1, 0]
         let aArrays: Array<Byte> = [144, 3, 0, 1, 0]
@@ -344,7 +344,7 @@ public class Tester {
     }
 
     @TestCase
-    func unsubscribe(): Unit { // mqtt控制包 - UNSUBSCRIBE
+    func unsubscribe_test(): Unit { // mqtt控制包 - UNSUBSCRIBE
     
         let aArrays: Array<Byte> = [162, 2, 0, 1]
         // 固定报头占两个字节
@@ -365,7 +365,7 @@ public class Tester {
     }
 
     @TestCase
-    func unsuback(): Unit { // mqtt控制包 - unsuback
+    func unsuback_test(): Unit { // mqtt控制包 - unsuback
         // 服务端发送UNSUBACK报文给客户端用于确认收到UNSUBSCRIBE报文。
 
         let aArrays: Array<Byte> = [176, 2, 0, 1]
@@ -387,7 +387,7 @@ public class Tester {
     }
 
     @TestCase
-    func pingreq(): Unit { // mqtt控制包 - pingreq
+    func pingreq_test(): Unit { // mqtt控制包 - pingreq
         // 客户端发送PINGREQ报文给服务端的心跳包
 
         let aArrays: Array<Byte> = [192, 0]
@@ -404,7 +404,7 @@ public class Tester {
     }
 
     @TestCase
-    func pingresp(): Unit { // mqtt控制包 - pingresp
+    func pingresp_test(): Unit { // mqtt控制包 - pingresp
         // 服务端发送给客户端的心跳包 作为pingreq的回应 代表正常连接
 
         let aArrays: Array<Byte> = [208, 0]
@@ -421,7 +421,7 @@ public class Tester {
     }
 
     @TestCase
-    func disconnect(): Unit { // mqtt控制包 - DISCONNECT
+    func disconnect_test(): Unit { // mqtt控制包 - DISCONNECT
         // DISCONNECT报文是客户端发给服务端的最后一个控制报文。表示客户端正常断开连接
 
         let aArrays: Array<Byte> = [224, 0]

@@ -60,7 +60,7 @@ public class TCPNetworkModuleFactory <: NetworkModuleFactory {
         } catch (_) {
             1883
         }
-        let url = brokerUri.replacePort(port.toString())
+        let url = brokerUri.replace(port: port.toString())
 
         let networkModule: TCPNetworkModule = TCPNetworkModule(
             url,
@@ -97,7 +97,7 @@ public class TLSNetworkModuleFactory <: NetworkModuleFactory {
         } catch (_) {
             8883
         }
-        let url = brokerUri.replacePort(port.toString())
+        let url = brokerUri.replace(port: port.toString())
 
         let netModule: TLSNetworkModule = TLSNetworkModule(
             url,
@@ -130,12 +130,12 @@ public class WebSocketNetworkModuleFactory <: NetworkModuleFactory {
         } catch (_) {
             80
         }
-        let url = brokerUri.replacePort(port.toString())
+        let url = brokerUri.replace(port: port.toString())
         var ws_path: String = "/mqtt"
         if (!url.rawPath.isEmpty()) {
             ws_path = url.rawPath
         }
-        let ws_url = url.replacePath(ws_path)
+        let ws_url = url.replace(path: ws_path)
         let netModule: WebSocketNetworkModule = WebSocketNetworkModule(
             ws_url,
             clientId,
@@ -168,12 +168,12 @@ public class WebSocketSecureNetworkModuleFactory <: NetworkModuleFactory {
         } catch (_) {
             443
         }
-        let url = brokerUri.replacePort(port.toString())
+        let url = brokerUri.replace(port: port.toString())
         var ws_path: String = "/mqtt"
         if (!url.rawPath.isEmpty()) {
             ws_path = url.rawPath
         }
-        let ws_url = url.replacePath(ws_path)
+        let ws_url = url.replace(path: ws_path)
 
         let netModule: WebSocketSecureNetworkModule = WebSocketSecureNetworkModule(
             ws_url,

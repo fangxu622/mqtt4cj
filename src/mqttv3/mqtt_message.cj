@@ -18,7 +18,7 @@ public open class MqttMessage <: ToString {
 
     public static func validateQos(qos: Int64): Unit {
         if ((qos < 0) || (qos > 2)) {
-            throw IllegalArgumentException()
+            throw IllegalArgumentException("invalid qos: ${qos}, qos should be 0,1,2")
         }
     }
 

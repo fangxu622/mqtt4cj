@@ -328,7 +328,7 @@ public class MqttLogger <: Logger {
                 julLogger.flush()
                 julLogger.log(julLevel, logRecord)
             } catch (_) {
-                println(logRecord)
+                julLogger.error(logRecord)
             }
         }
     }

@@ -47,7 +47,7 @@ public class Tester {
 
     @TestCase
     public func t2(): Unit {
-        var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
+        var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083", "clientId_read_test")
 
         var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
         var duration = Duration.second * 30

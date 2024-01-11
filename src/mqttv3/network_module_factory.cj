@@ -203,10 +203,6 @@ public class NetworkModuleService {
     /**
      * Pattern to match URI authority parts: {@code authority = [userinfo"@"]host[":"port]}
      */
-    private static let AUTHORITY_PATTERN: String = "((.+)@)?([^:]*)(:(\\d+))?"
-    private static let AUTH_GROUP_USERINFO: Int64 = 2
-    private static let AUTH_GROUP_HOST: Int64 = 3
-    private static let AUTH_GROUP_PORT: Int64 = 5
     private static let LOG: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "NetworkModuleService")
 
     private init() {

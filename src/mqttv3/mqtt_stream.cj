@@ -23,10 +23,6 @@ class CountingInputStream <: InputStream {
     public func getCounter(): Int64 {
         return counter
     }
-
-    public func resetCounter(): Unit {
-        counter = 0
-    }
 }
 
 /**

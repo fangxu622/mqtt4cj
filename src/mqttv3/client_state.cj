@@ -1201,6 +1201,5 @@ class ClientState {
         inboundQoS2 = ConcurrentHashMap<Int64, MqttWireMessage>()
         tokenStore.clear()
         callback = None
-        // clientComms = ClientComms()
     }
 }

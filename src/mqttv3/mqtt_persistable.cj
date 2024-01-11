@@ -448,15 +448,10 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
         try {
             let path: Path = clientDir().join(key + MESSAGE_FILE_EXTENSION)
             let data: Array<Byte> = File.readFrom(path)
-            varifyBytes(data)
             return MqttPersistentData(key, data, 0, data.size, None, 0, 0)
         } catch (e: Exception) {
             throw MqttPersistenceException(e)
         }
-    }
-    private func varifyBytes(_: Array<Byte>): Unit {
-        // let str = String.fromUtf8(bytes)
-        // MqttWireMessage.validateUTF8String(str)
     }
 
     /**

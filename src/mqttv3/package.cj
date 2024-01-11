@@ -69,15 +69,6 @@ let LOGGER = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "Global")
 
 let EMPTY_BYTE_ARRAY: Array<Byte> = []
 
-extend Option<T> where T <: Duration {
-    operator func *(n: Int64): ?Duration {
-        match (this) {
-            case Some(v: Duration) => v * n
-            case _ => None
-        }
-    }
-}
-
 extend Thread {
     operator func ==(that: Thread): Bool {
         this.id == that.id

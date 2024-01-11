@@ -92,6 +92,15 @@ public class TCPNetworkModule <: NetworkModule {
     private let brokerUrl: URL
     private let connTimeout: ?Duration
 
+    /**
+     * Constructs a new TCPNetworkModule using the specified host and
+     * port.  The supplied SocketFactory is used to supply the network
+     * socket.
+     * @param brokerUrl - URL
+     * @param resourceContext - String
+     * @param factory - SocketFactory
+     * @param connTimeout - ?Duration
+     */
     public init(
         brokerUrl: URL,
         resourceContext: String,
@@ -104,6 +113,11 @@ public class TCPNetworkModule <: NetworkModule {
         this.connTimeout = connTimeout
     }
 
+    /**
+     * Starts the module, by creating a TCP socket to the server.
+     * @throws IOException if there is an error creating the socket
+     * @throws MqttException if there is an error connecting to the server
+     */
     public func start(): Unit {
         let methodName: String = "start"
         try {
@@ -119,18 +133,49 @@ public class TCPNetworkModule <: NetworkModule {
         }
     }
 
+    /**
+     * Returns the input stream to be used for receiving messages. This method is usually called once directly after
+     * {@link #start()}. The returned input stream will be used in the CommsReceiver of the client connection.
+     *
+     * @return the input stream to be used for receiving messages ({@code null} may be returned if {@link #start()} had
+     *         never been sucessfully called on this instance)
+     * @throws IOException if an I/O error occurs when creating the input stream or the broker connection is not
+     *         established
+     */
     public func getInputStream(): InputStream {
         return socket()
     }
 
+    /**
+     * Returns the output stream to be used for sending messages. This method is usually called once directly after
+     * {@link #start()}. The returned output stream will be used in the CommsSender of the client connection.
+     *
+     * @return output stream to be used for sending messages ({@code null} may be returned if {@link #start()} had never
+     *         been sucessfully called on this instance)
+     * @throws IOException if an I/O error occurs when creating the output stream or the broker connection is not
+     *         established
+     */
     public func getOutputStream(): OutputStream {
         return socket()
     }
 
+    /**
+     * Close the transport to the broker. The streams provided by {@link #getInputStream()} and
+     * {@link #getOutputStream()} should be closed after this method returns.
+     * <p>
+     * TODO: Check whether the input and output streams are to be closed as well?
+     *
+     * @throws IOException if an I/O error occurs when closing the transport
+     */
     public func stop(): Unit {
         socket?.close()
     }
 
+    /**
+     * Returns the URI of the broker which was used to create this NetworkModule.
+     *
+     * @return the URI of the broker
+     */
     public func getServerURI(): String {
         return "tcp://${brokerUrl.hostName}:${brokerUrl.port}"
     }

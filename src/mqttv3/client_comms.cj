@@ -133,6 +133,15 @@ public class ClientComms {
         this.pingSender = pingSender
     }
 
+    /*
+     * init
+     * @param client
+     * @param persistence
+     * @param pingSender
+     * @param highResolutionTimer
+     * @return ClientComms
+	 * @throws MqttException
+     */
     public static func build(
         client: IMqttAsyncClient,
         persistence: MqttClientPersistence,
@@ -342,6 +351,12 @@ public class ClientComms {
         }
     }
 
+    /*
+     * connect complete
+     * @param cack
+     * @param mex
+	 * @throws MqttException
+     */
     public func connectComplete(cack: MqttConnack, mex: ?MqttException): Unit {
         let methodName: String = "connectComplete"
         let rc: Int64 = cack.getReturnCode()
@@ -510,6 +525,13 @@ public class ClientComms {
         return tokToNotifyLater
     }
 
+    /*
+     * close
+     * @param disconnect
+     * @param quiesceTimeout
+     * @param token
+	 * @throws MqttException
+     */
     public func disconnect(disconnect: MqttDisconnect, quiesceTimeout: Duration, token: MqttToken): Unit {
         let methodName: String = "disconnect"
         synchronized(conLock) {
@@ -540,6 +562,12 @@ public class ClientComms {
         }
     }
 
+    /*
+     * close force
+     * @param quiesceTimeout
+     * @param disconnectTimeout
+	 * @throws MqttException
+     */
     public func disconnectForcibly(quiesceTimeout: Duration, disconnectTimeout: Duration): Unit {
         disconnectForcibly(quiesceTimeout, disconnectTimeout, true)
     }
@@ -575,62 +603,112 @@ public class ClientComms {
         }
     }
 
+    /*
+     * isConnected
+     * @return Bool
+     */
     public func isConnected(): Bool {
         synchronized(conLock) {
             return conState == CONNECTED
         }
     }
 
+    /*
+     * isConnecting
+     * @return Bool
+     */
     public func isConnecting(): Bool {
         synchronized(conLock) {
             return conState == CONNECTING
         }
     }
 
+    /*
+     * isDisconnected
+     * @return Bool
+     */
     public func isDisconnected(): Bool {
         synchronized(conLock) {
             return conState == DISCONNECTED
         }
     }
 
+    /*
+     * isDisconnecting
+     * @return Bool
+     */
     public func isDisconnecting(): Bool {
         synchronized(conLock) {
             return conState == DISCONNECTING
         }
     }
 
+    /*
+     * isClosed
+     * @return Bool
+     */
     public func isClosed(): Bool {
         synchronized(conLock) {
             return conState == CLOSED
         }
     }
 
+    /*
+     * isResting
+     * @return Bool
+     */
     public func isResting(): Bool {
         synchronized(conLock) {
             return resting
         }
     }
 
+    /*
+     * setCallback
+     * @param callback - MqttCallback
+     */
     public func setCallback(mqttCallback: MqttCallback): Unit {
         this.callback.setCallback(mqttCallback)
     }
 
+    /*
+     * setReconnectCallback
+     * @param callback - MqttCallbackExtended
+     */
     public func setReconnectCallback(callback: MqttCallbackExtended): Unit {
         this.callback.setReconnectCallback(callback)
     }
 
+    /*
+     * setManualAcks
+     * @param manualAcks - Bool
+     */
     public func setManualAcks(manualAcks: Bool): Unit {
         this.callback.setManualAcks(manualAcks)
     }
 
+    /*
+     * messageArrivedComplete
+     * @param messageId - id
+     * @param qos - qos
+     */
     public func messageArrivedComplete(messageId: Int64, qos: Int64): Unit {
         this.callback.messageArrivedComplete(messageId, qos)
     }
 
+    /*
+     * setMessageListener
+     * @param topicFilter - String
+     * @param messageListener - IMqttMessageListener
+     */
     public func setMessageListener(topicFilter: String, messageListener: IMqttMessageListener): Unit {
         this.callback.setMessageListener(topicFilter, messageListener)
     }
 
+    /*
+     * removeMessageListener
+     * @param topicFilter - String
+     */
     public func removeMessageListener(topicFilter: String): Unit {
         this.callback.removeMessageListener(topicFilter)
     }
@@ -639,22 +717,42 @@ public class ClientComms {
         return MqttTopic(topic, this)
     }
 
+    /*
+     * getNetworkModuleIndex
+     * @return Int64 - ModuleIndex
+     */
     public func getNetworkModuleIndex(): Int64 {
         return networkModuleIndex
     }
 
+    /*
+     * setNetworkModuleIndex
+     * @param index - Int64
+     */
     public func setNetworkModuleIndex(index: Int64): Unit {
         this.networkModuleIndex = index
     }
 
+    /*
+     * getNetworkModules
+     * @return Array<NetworkModule> - Modules
+     */
     public func getNetworkModules(): Array<NetworkModule> {
         return networkModules
     }
 
+    /*
+     * setNetworkModules
+     * @param networkModules - Array<NetworkModule>
+     */
     public func setNetworkModules(networkModules: Array<NetworkModule>): Unit {
         this.networkModules = networkModules.clone()
     }
 
+    /*
+     * getPendingDeliveryTokens
+     * @return Array<NetworkModule>
+     */
     public func getPendingDeliveryTokens(): Array<MqttDeliveryToken> {
         return tokenStore.getOutstandingDelTokens()
     }
@@ -667,18 +765,34 @@ public class ClientComms {
         this.clientState.deliveryComplete(messageId)
     }
 
+    /*
+     * getClient
+     * @return IMqttAsyncClient - IMqttAsyncClient
+     */
     public func getClient(): IMqttAsyncClient {
         return client
     }
 
+    /*
+     * getKeepAlive
+     * @return Duration
+     */
     public func getKeepAlive(): Duration {
         return this.clientState.getKeepAlive()
     }
 
+    /*
+     * getConOptions
+     * @return MqttConnectOptions
+     */
     public func getConOptions(): MqttConnectOptions {
         return conOptions
     }
 
+    /*
+     * getDebug
+     * @return HashMap<String, ToString>
+     */
     public func getDebug(): HashMap<String, ToString> {
         let props: HashMap<String, ToString> = HashMap()
         props.put("conState", conState)
@@ -734,19 +848,36 @@ public class ClientComms {
         this.resting = resting
     }
 
+    /*
+     * setDisconnectedMessageBuffer
+     * @param disconnectedMessageBuffer - DisconnectedMessageBuffer
+     */
     public func setDisconnectedMessageBuffer(disconnectedMessageBuffer: DisconnectedMessageBuffer): Unit {
         this.disconnectedMessageBuffer = disconnectedMessageBuffer
     }
 
+    /*
+     * getBufferedMessageCount
+     * @return Int64
+     */
     public func getBufferedMessageCount(): Int64 {
         return this.disconnectedMessageBuffer.getMessageCount()
     }
 
+    /*
+     * getBufferedMessage
+     * @param bufferIndex - id
+     * @return MqttMessage - MqttMessage
+     */
     public func getBufferedMessage(bufferIndex: Int64): MqttMessage {
         let send: ?MqttPublish = this.disconnectedMessageBuffer.getMessage(bufferIndex).getMessage() as MqttPublish
         return send().getMessage()
     }
 
+    /*
+     * deleteBufferedMessage
+     * @param bufferIndex - id
+     */
     public func deleteBufferedMessage(bufferIndex: Int64): Unit {
         this.disconnectedMessageBuffer.deleteMessage(bufferIndex)
     }
@@ -769,6 +900,10 @@ public class ClientComms {
         }
     }
 
+    /*
+     * getActualInFlight
+     * @return Int64
+     */
     public func getActualInFlight(): Int64 {
         return this.clientState.getActualInFlight()
     }

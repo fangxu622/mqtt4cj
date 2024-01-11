@@ -318,18 +318,55 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         return netModule
     }
 
+    /**
+     * Connects to an MQTT server using the default options.
+     * <p>The default options are specified in {@link MqttConnectOptions} class.
+     * </p>
+     *
+     * @param userContext optional object used to pass context to the callback. Use
+     * null if not required.
+     * @param callback optional listener that will be notified when the connect completes. Use
+     * null if not required.
+     * @throws MqttSecurityException  for security related problems
+     * @throws MqttException  for non security related problems
+     * @return token used to track and wait for the connect to complete. The token
+     * will be passed to any callback that has been set.
+     * @see #connect(MqttConnectOptions, Object, IMqttActionListener)
+     */
     public func connect(userContext: ?Any, callback: ?IMqttActionListener): IMqttToken {
         return this.connect(MqttConnectOptions(), userContext, callback)
     }
 
+    /*
+     * Connect
+     * @return IMqttToken - IMqttToken
+     * @throws MqttSecurityException
+     * @throws MqttException
+     */
     public func connect(): IMqttToken {
         return this.connect(None, None)
     }
 
+    /*
+     * Connect
+     * @param options - MqttConnectOptions
+     * @return IMqttToken - IMqttToken
+     * @throws MqttSecurityException
+     * @throws MqttException
+     */
     public func connect(options: MqttConnectOptions): IMqttToken {
         return this.connect(options, None, None)
     }
 
+    /*
+     * Connect
+     * @param options - MqttConnectOptions
+     * @param userContext - ?Any
+     * @param callback - ?IMqttActionListener
+     * @return IMqttToken - IMqttToken
+     * @throws MqttSecurityException
+     * @throws MqttException
+     */
     public func connect(options: MqttConnectOptions, userContext: ?Any, callback: ?IMqttActionListener): IMqttToken {
         let methodName: String = "connect"
         if (comms.isConnected()) {
@@ -394,18 +431,44 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         return userToken
     }
 
+    /*
+     * disconnect
+     * @param userContext - ?Any
+     * @param callback -  ?IMqttActionListener
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func disconnect(userContext: ?Any, callback: ?IMqttActionListener): IMqttToken {
         return this.disconnect(QUIESCE_TIMEOUT, userContext, callback)
     }
 
+    /*
+     * disconnect
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func disconnect(): IMqttToken {
         return this.disconnect(None, None)
     }
 
+    /*
+     * disconnect
+     * @param quiesceTimeout - Duration
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func disconnect(quiesceTimeout: Duration): IMqttToken {
         return this.disconnect(quiesceTimeout, None, None)
     }
 
+    /*
+     * disconnect
+     * @param quiesceTimeout - Duration
+     * @param userContext - ?Any
+     * @param callback - ?IMqttActionListener
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func disconnect(quiesceTimeout: Duration, userContext: ?Any, callback: ?IMqttActionListener): IMqttToken {
         let methodName: String = "disconnect"
         // @TRACE 104=> quiesceTimeout={0} userContext={1} callback={2}
@@ -438,34 +501,72 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         return token
     }
 
+    /*
+     * disconnectForcibly
+     * @throws MqttException
+     */
     public func disconnectForcibly(): Unit {
         disconnectForcibly(QUIESCE_TIMEOUT, DISCONNECT_TIMEOUT)
     }
 
+    /*
+     * disconnectForcibly
+     * @param disconnectTimeout - Duration
+     * @throws MqttException
+     */
     public func disconnectForcibly(disconnectTimeout: Duration): Unit {
         disconnectForcibly(QUIESCE_TIMEOUT, disconnectTimeout)
     }
 
+    /*
+     * disconnectForcibly
+     * @param quiesceTimeout - Duration
+     * @param disconnectTimeout - Duration
+     * @throws MqttException
+     */
     public func disconnectForcibly(quiesceTimeout: Duration, disconnectTimeout: Duration): Unit {
         comms.disconnectForcibly(quiesceTimeout, disconnectTimeout)
     }
 
+    /*
+     * disconnectForcibly
+     * @param quiesceTimeout - Duration
+     * @param disconnectTimeout - Duration
+     * @param sendDisconnectPacket - Bool
+     * @throws MqttException
+     */
     public func disconnectForcibly(quiesceTimeout: Duration, disconnectTimeout: Duration, sendDisconnectPacket: Bool): Unit {
         comms.disconnectForcibly(quiesceTimeout, disconnectTimeout, sendDisconnectPacket)
     }
 
+    /*
+     * isConnected
+     * @return Bool
+     */
     public func isConnected(): Bool {
         return comms.isConnected()
     }
 
+    /*
+     * isConnecting
+     * @return Bool
+     */
     public func isConnecting(): Bool {
         return comms.isConnecting()
     }
 
+    /*
+     * getClientId
+     * @return String
+     */
     public func getClientId(): String {
         return clientId
     }
 
+    /*
+     * getServerURI
+     * @return String
+     */
     public func getServerURI(): String {
         return serverURI
     }
@@ -523,18 +624,50 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         }
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - String
+     * @param qos - Int64
+     * @param userContext - ?Any
+     * @param callback - ?IMqttActionListener  
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */  
     public func subscribe(topicFilter: String, qos: Int64, userContext: ?Any, callback: ?IMqttActionListener): IMqttToken {
         return this.subscribe([topicFilter], [qos], userContext, callback)
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - String
+     * @param qos - Int64
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */  
     public func subscribe(topicFilter: String, qos: Int64): IMqttToken {
         return this.subscribe([topicFilter], [qos], None, None)
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - String
+     * @param qos - Array<Int64>
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */  
     public func subscribe(topicFilters: Array<String>, qos: Array<Int64>): IMqttToken {
         return this.subscribe(topicFilters, qos, None, None)
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - String
+     * @param qos - Array<Int64>
+     * @param userContext - ?Any
+     * @param callback - ?IMqttActionListener  
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */  
     public func subscribe(
         topicFilters: Array<String>,
         qos: Array<Int64>,
@@ -596,6 +729,16 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         return token
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - String
+     * @param qos - Int64
+     * @param userContext - ?Any
+     * @param callback - ?IMqttActionListener
+     * @param messageListener - ?IMqttMessageListener
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */  
     public func subscribe(
         topicFilter: String,
         qos: Int64,
@@ -612,6 +755,14 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         )
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - String
+     * @param qos - Int64
+     * @param messageListener - ?IMqttMessageListener
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */  
     public func subscribe(topicFilter: String, qos: Int64, messageListener: ?IMqttMessageListener): IMqttToken {
         return this.subscribe(
             [topicFilter],
@@ -622,10 +773,28 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         )
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - Array<String>
+     * @param qos - Array<Int64>
+     * @param messageListener - ?Array<?IMqttMessageListener>
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */  
     public func subscribe(topicFilters: Array<String>, qos: Array<Int64>, messageListeners: ?Array<?IMqttMessageListener>): IMqttToken {
         return this.subscribe(topicFilters, qos, None, None, messageListeners)
     }
 
+    /*
+     * subscribe
+     * @param topicFilter -  Array<String>
+     * @param qos - Array<Int64>
+     * @param userContext - ?Any
+     * @param callback - ?IMqttActionListener
+     * @param messageListeners - ?Array<?IMqttMessageListener>
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */  
     public func subscribe(
         topicFilters: Array<String>,
         qos: Array<Int64>,
@@ -660,18 +829,46 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         return token
     }
 
+    /*
+     * unsubscribe
+     * @param topicFilter - String
+     * @param userContext - ?Any
+     * @param callback - ?IMqttActionListener
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func unsubscribe(topicFilter: String, userContext: ?Any, callback: ?IMqttActionListener): IMqttToken {
         return unsubscribe([topicFilter], userContext, callback)
     }
 
+    /*
+     * unsubscribe
+     * @param topicFilter - String
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func unsubscribe(topicFilter: String): IMqttToken {
         return unsubscribe([topicFilter], None, None)
     }
 
+    /*
+     * unsubscribe
+     * @param topicFilters - Array<String>
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func unsubscribe(topicFilters: Array<String>): IMqttToken {
         return unsubscribe(topicFilters, None, None)
     }
 
+    /*
+     * unsubscribe
+     * @param topicFilters - Array<String>
+     * @param userContext - ?Any
+     * @param callback - ?IMqttActionListener
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func unsubscribe(topicFilters: Array<String>, userContext: ?Any, callback: ?IMqttActionListener): IMqttToken {
         let methodName: String = "unsubscribe"
 
@@ -722,19 +919,39 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         return token
     }
 
+    /*
+     * removeMessage
+     * @param token - IMqttDeliveryToken
+     * @return Bool
+     * @throws MqttException
+     */
     public func removeMessage(token: IMqttDeliveryToken): Bool {
         return comms.removeMessage(token)
     }
 
+    /*
+     * setCallback
+     * @param callback - MqttCallback
+     */
     public func setCallback(callback: MqttCallback): Unit {
         this.mqttCallback = callback
         comms.setCallback(callback)
     }
 
+    /*
+     * setCallback
+     * @param manualAcks - Bool
+     */
     public func setManualAcks(manualAcks: Bool): Unit {
         comms.setManualAcks(manualAcks)
     }
 
+    /*
+     * messageArrivedComplete
+     * @param messageId - Int64
+     * @param qos - Int64
+     * @throws MqttException
+     */
     public func messageArrivedComplete(messageId: Int64, qos: Int64): Unit {
         comms.messageArrivedComplete(messageId, qos)
     }
@@ -755,11 +972,28 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         return CLIENT_ID_PREFIX + DateTime.now().toUnixTimeStamp().toNanoseconds().format("x")
     }
 
+    /*
+     * getPendingDeliveryTokens
+     * @return Array<IMqttDeliveryToken>
+     */
     public func getPendingDeliveryTokens(): Array<IMqttDeliveryToken> {
         return comms.getPendingDeliveryTokens() |>
             map<MqttDeliveryToken, IMqttDeliveryToken> {v => (v as IMqttDeliveryToken)()} |> collectArray
     }
 
+    /*
+     * publish
+     * @param topic - String
+     * @param payload - Array<Byte>
+     * @param qos - Int64
+     * @param retained - Bool
+     * @param userContext - ?Any
+     * @param callback - ?IMqttActionListener
+     * @return IMqttDeliveryToken - IMqttDeliveryToken
+     * @throws MqttPersistenceException
+     * @throws IllegalArgumentException
+     * @throws MqttException
+     */
     public func publish(
         topic: String,
         payload: Array<Byte>,
@@ -774,14 +1008,45 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         return this.publish(topic, message, userContext, callback)
     }
 
+    /*
+     * publish
+     * @param topic - String
+     * @param payload - Array<Byte>
+     * @param qos - Int64
+     * @param retained - Bool
+     * @return IMqttDeliveryToken - IMqttDeliveryToken
+     * @throws MqttPersistenceException
+     * @throws IllegalArgumentException
+     * @throws MqttException
+     */
     public func publish(topic: String, payload: Array<Byte>, qos: Int64, retained: Bool): IMqttDeliveryToken {
         return this.publish(topic, payload, qos, retained, None, None)
     }
 
+    /*
+     * publish
+     * @param topic - String
+     * @param message - MqttMessage
+     * @return IMqttDeliveryToken - IMqttDeliveryToken
+     * @throws MqttPersistenceException
+     * @throws IllegalArgumentException
+     * @throws MqttException
+     */
     public func publish(topic: String, message: MqttMessage): IMqttDeliveryToken {
         return this.publish(topic, message, None, None)
     }
 
+    /*
+     * publish
+     * @param topic - String
+     * @param message - MqttMessage
+     * @param userContext - ?Any,
+     * @param callback - ?IMqttActionListener
+     * @return IMqttDeliveryToken - IMqttDeliveryToken
+     * @throws MqttPersistenceException
+     * @throws IllegalArgumentException
+     * @throws MqttException
+     */
     public func publish(topic: String, message: MqttMessage, userContext: ?Any, callback: ?IMqttActionListener): IMqttDeliveryToken {
         let methodName: String = "publish"
         // @TRACE 111=< topic={0} message={1}userContext={1} callback={2}
@@ -936,10 +1201,17 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         return this.comms.getActualInFlight()
     }
 
+    /*
+     * close
+     */
     public func close(): Unit {
         close(false)
     }
 
+    /*
+     * close
+     * @param force - Bool
+     */
     public func close(force: Bool): Unit {
         let methodName: String = "close"
         // @TRACE 113=<
@@ -948,6 +1220,11 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         // @TRACE 114=>
         log.trace(CLASS_NAME, methodName, "114")
     }
+
+    /*
+     * isClosed
+     * @return Bool
+     */
     public func isClosed(): Bool {
         comms.isClosed()
     }

@@ -121,6 +121,12 @@ public class MqttLogger <: Logger {
         julLogger.setOutput(output)
     }
 
+    /**
+     * 
+     * @param logMsgCatalog  The resource bundle associated with this logger
+     * @param loggerID            The suffix for the loggerName (will be appeneded to org.eclipse.paho.client.mqttv3
+     * @param resourceContext    A context for the logger e.g. clientID or appName...
+     */
     public func initialise(logMsgCatalog: HashMap<String, String>, loggerID: String, resourceContext: String): Unit {
         this.traceMessageCatalog = logMessageCatalog
         this.resourceName = resourceContext
@@ -130,10 +136,24 @@ public class MqttLogger <: Logger {
         this.catalogID = logMessageCatalog.get("0").getOrThrow()
     }
 
+    /**
+     * Set a name that can be used to provide context with each log record.
+     * This overrides the value passed in on initialise
+     * @param logContext The Log context name
+     */
     public func setResourceName(logContext: String): Unit {
         this.resourceName = logContext
     }
 
+    /**
+     * Check if a message of the given level would actually be logged by this
+     * logger. This check is based on the Loggers effective level, which may be
+     * inherited from its parent.
+     * 
+     * @param level
+     *            a message logging level.
+     * @return true if the given message level is currently being logged.
+     */
     public func isLoggable(level: Int64): Bool {
         return julLogger.level >= mapJULLevel(level)
     }
@@ -156,14 +176,35 @@ public class MqttLogger <: Logger {
         return julLevel
     }
 
+    /*
+     * off log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     */
     public func off(sourceClass: String, sourceMethod: String, msg: String): Unit {
         log(OFF, sourceClass, sourceMethod, msg, None, None)
     }
 
+    /*
+     * off log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     */
     public func off(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
         log(OFF, sourceClass, sourceMethod, msg, inserts, None)
     }
 
+    /*
+     * off log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     * @param thrown - Exception
+     */
     public func off(
         sourceClass: String,
         sourceMethod: String,
@@ -174,14 +215,35 @@ public class MqttLogger <: Logger {
         log(OFF, sourceClass, sourceMethod, msg, inserts, thrown)
     }
 
+    /*
+     * error log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     */
     public func error(sourceClass: String, sourceMethod: String, msg: String): Unit {
         log(ERROR, sourceClass, sourceMethod, msg, None, None)
     }
 
+    /*
+     * error log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     */
     public func error(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
         log(ERROR, sourceClass, sourceMethod, msg, inserts, None)
     }
 
+    /*
+     * error log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     * @param thrown - Exception
+     */
     public func error(
         sourceClass: String,
         sourceMethod: String,
@@ -192,14 +254,35 @@ public class MqttLogger <: Logger {
         log(ERROR, sourceClass, sourceMethod, msg, inserts, thrown)
     }
 
+    /*
+     * warn log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     */
     public func warn(sourceClass: String, sourceMethod: String, msg: String): Unit {
         log(WARN, sourceClass, sourceMethod, msg, None, None)
     }
 
+    /*
+     * warn log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     */
     public func warn(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
         log(WARN, sourceClass, sourceMethod, msg, inserts, None)
     }
 
+    /*
+     * warn log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     * @param thrown - Exception
+     */
     public func warn(
         sourceClass: String,
         sourceMethod: String,
@@ -210,14 +293,35 @@ public class MqttLogger <: Logger {
         log(WARN, sourceClass, sourceMethod, msg, inserts, thrown)
     }
 
+    /*
+     * info log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     */
     public func info(sourceClass: String, sourceMethod: String, msg: String): Unit {
         log(INFO, sourceClass, sourceMethod, msg, None, None)
     }
 
+    /*
+     * info log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     */
     public func info(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
         log(INFO, sourceClass, sourceMethod, msg, inserts, None)
     }
 
+    /*
+     * info log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     * @param thrown - Exception
+     */
     public func info(
         sourceClass: String,
         sourceMethod: String,
@@ -228,14 +332,35 @@ public class MqttLogger <: Logger {
         log(INFO, sourceClass, sourceMethod, msg, inserts, thrown)
     }
 
+    /*
+     * debug log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     */
     public func debug(sourceClass: String, sourceMethod: String, msg: String) {
         log(DEBUG, sourceClass, sourceMethod, msg, None, None)
     }
 
+    /*
+     * debug log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     */
     public func debug(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
         log(DEBUG, sourceClass, sourceMethod, msg, inserts, None)
     }
 
+    /*
+     * debug log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     * @param thrown - Exception
+     */
     public func debug(
         sourceClass: String,
         sourceMethod: String,
@@ -246,14 +371,35 @@ public class MqttLogger <: Logger {
         log(DEBUG, sourceClass, sourceMethod, msg, inserts, thrown)
     }
 
+    /*
+     * trace log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     */
     public func trace(sourceClass: String, sourceMethod: String, msg: String) {
         log(TRACE, sourceClass, sourceMethod, msg, None, None)
     }
 
+    /*
+     * trace log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     */
     public func trace(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
         log(TRACE, sourceClass, sourceMethod, msg, inserts, None)
     }
 
+    /*
+     * trace log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     * @param thrown - Exception
+     */
     public func trace(
         sourceClass: String,
         sourceMethod: String,
@@ -264,14 +410,35 @@ public class MqttLogger <: Logger {
         log(TRACE, sourceClass, sourceMethod, msg, inserts, thrown)
     }
 
+    /*
+     * all log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     */
     public func all(sourceClass: String, sourceMethod: String, msg: String) {
         log(ALL, sourceClass, sourceMethod, msg, None, None)
     }
 
+    /*
+     * all log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     */
     public func all(sourceClass: String, sourceMethod: String, msg: String, inserts: ?Array<ToString>): Unit {
         log(ALL, sourceClass, sourceMethod, msg, inserts, None)
     }
 
+    /*
+     * all log
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     * @param thrown - Exception
+     */
     public func all(
         sourceClass: String,
         sourceMethod: String,
@@ -282,6 +449,17 @@ public class MqttLogger <: Logger {
         log(ALL, sourceClass, sourceMethod, msg, inserts, thrown)
     }
 
+    /*
+     * Log a message, specifying source class and method, with an array of
+     * object arguments and a throwable, if the logger is currently enabled for
+     * the given message level.
+     * @param level - Int64
+     * @param sourceClass - String
+     * @param sourceMethod - String
+     * @param msg - String
+     * @param inserts - ?Array<ToString>
+     * @param thrown - ?Exception
+     */
     public func log(
         level: Int64,
         sourceClass: String,
@@ -319,7 +497,7 @@ public class MqttLogger <: Logger {
         }
         var logRecord: String = ""
         var exception: String = getStackTrace(thrown)
-        //INFO	 23-11-23  16:56:56.0036 	sourceClass 	 sourceMethod           	1	resourceName : formattedWithArgs
+        //INFO     23-11-23  16:56:56.0036     sourceClass      sourceMethod               1    resourceName : formattedWithArgs
         logRecord = "${sourceClass}  ${sourceMethod}  ${Thread.currentThread.id}  ${resourceName}  ${formattedWithArgs}${exception}"
         try {
             julLogger.log(julLevel, logRecord)
@@ -369,6 +547,21 @@ public class MqttLogger <: Logger {
         return messageCatalog.get(msg) ?? msg
     }
 
+    /**
+     * Format a log message without causing it to be written to the log.
+     * 
+     * @param msg
+     *            The key in the message localization catalog for the message or
+     *            the actual message itself. During formatting, if the logger
+     *            has a mapping for the msg string, then the msg string is
+     *            replaced by the localized value. Otherwise the original msg
+     *            string is used. The formatter uses java.text.MessageFormat
+     *            style formatting to format parameters, so for example a format
+     *            string "{0} {1}" would format two inserts into the message.
+     * @param inserts
+     *            Array of parameters to the message.
+     * @return The formatted message for the current locale.
+     */
     public func formatMessage(msg: String, _: ?Array<ToString>): String {
         var formatString: String
         try {
@@ -393,6 +586,16 @@ public class LoggerFactory {
     private static var overrideloggerClassName: String = ""
     private static var MqttLoggerClassName: String = "MqttLogger"
 
+    /**
+     * Find or create a logger for a named package/class. 
+     * If a logger has already been created with the given name 
+     * it is returned. Otherwise a new logger is created. By default a logger
+     * that uses java.util.logging will be returned.
+     * 
+     * @param messageCatalogName the resource bundle containing the logging messages.
+     * @param loggerID  unique name to identify this logger.
+     * @return a suitable Logger.
+     */
     public static func getLogger(messageCatalogName: HashMap<String, String>, loggerID: String): Logger {
         var logger: Logger = getLogger(messageCatalogName, loggerID, "None")
         return logger

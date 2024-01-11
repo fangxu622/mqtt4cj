@@ -12,6 +12,10 @@ public class DisconnectedMessageBuffer {
     private var callback: ?IDisconnectedBufferCallback = None
     private var messageDiscardedCallBack: ?IDiscardedBufferMessageCallback = None
 
+    /*
+     * init
+     * @param options - DisconnectedBufferOptions
+     */
     public init(options: DisconnectedBufferOptions) {
         this.bufferOpts = options
         buffer = ArrayList<BufferedMessage>()
@@ -116,14 +120,26 @@ public class DisconnectedMessageBuffer {
         }
     }
 
+    /*
+     * setPublishCallback
+     * @param callback - IDisconnectedBufferCallback
+     */
     public func setPublishCallback(callback: IDisconnectedBufferCallback): Unit {
         this.callback = callback
     }
 
+    /*
+     * isPersistBuffer
+     * @param Bool
+     */
     public func isPersistBuffer(): Bool {
         return bufferOpts.isPersistBuffer()
     }
 
+    /*
+     * setMessageDiscardedCallBack
+     * @param callback - IDiscardedBufferMessageCallback
+     */
     public func setMessageDiscardedCallBack(callback: IDiscardedBufferMessageCallback): Unit {
         this.messageDiscardedCallBack = callback
     }
@@ -160,10 +176,18 @@ public class DisconnectedBufferOptions {
         // Do Nothing.
     }
 
+    /*
+     * getBufferSize
+     * @param Int64
+     */
     public func getBufferSize(): Int64 {
         return bufferSize
     }
 
+    /*
+     * setBufferSize
+     * @param bufferSize - Int64
+     */
     public func setBufferSize(bufferSize: Int64): Unit {
         if (bufferSize < 1) {
             throw IllegalArgumentException()
@@ -171,26 +195,50 @@ public class DisconnectedBufferOptions {
         this.bufferSize = bufferSize
     }
 
+    /*
+     * isBufferEnabled
+     * @return Bool
+     */
     public func isBufferEnabled(): Bool {
         return bufferEnabled
     }
 
+    /*
+     * setBufferEnabled
+     * @param bufferEnabled - Bool
+     */
     public func setBufferEnabled(bufferEnabled: Bool): Unit {
         this.bufferEnabled = bufferEnabled
     }
 
+    /*
+     * isPersistBuffer
+     * @return Bool
+     */
     public func isPersistBuffer(): Bool {
         return persistBuffer
     }
 
+    /*
+     * setPersistBuffer
+     * @param persistBuffer - Bool
+     */
     public func setPersistBuffer(persistBuffer: Bool): Unit {
         this.persistBuffer = persistBuffer
     }
 
+    /*
+     * isDeleteOldestMessages
+     * @return Bool
+     */
     public func isDeleteOldestMessages(): Bool {
         return deleteOldestMessages
     }
 
+    /*
+     * setDeleteOldestMessages
+     * @param deleteOldestMessages - Bool
+     */
     public func setDeleteOldestMessages(deleteOldestMessages: Bool): Unit {
         this.deleteOldestMessages = deleteOldestMessages
     }
@@ -205,15 +253,28 @@ public class BufferedMessage {
     private let message: MqttWireMessage
     private let token: MqttToken
 
+    /*
+     * init
+     * @param message - MqttWireMessage
+     * @param token - MqttToken
+     */
     public init(message: MqttWireMessage, token: MqttToken) {
         this.message = message
         this.token = token
     }
 
+    /*
+     * getMessage
+     * @return MqttWireMessage - MqttWireMessage
+     */
     public func getMessage(): MqttWireMessage {
         return message
     }
 
+    /*
+     * getToken
+     * @return MqttToken - MqttToken
+     */
     public func getToken(): MqttToken {
         return token
     }

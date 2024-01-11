@@ -7,6 +7,10 @@ package mqttv3
  * Abstract super-class of all acknowledgement messages.
  */
 public abstract class MqttAck <: MqttWireMessage {
+    /*
+     * init
+     * @param ackType - UInt8
+     */
     public init(ackType: UInt8) {
         super(ackType)
     }
@@ -15,6 +19,10 @@ public abstract class MqttAck <: MqttWireMessage {
         return 0
     }
 
+    /*
+     * toString
+     * @return String - toString
+     */
     public open func toString(): String {
         return super.toString() + " msgId ${msgId}"
     }
@@ -30,6 +38,10 @@ public class MqttConnack <: MqttAck {
 
     private var sessionPresent: Bool
 
+    /*
+     * init
+     * @param variableHeader - Array<UInt8>
+     */
     public init(variableHeader: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_CONNACK)
         if (variableHeader.size < 2) {
@@ -39,6 +51,10 @@ public class MqttConnack <: MqttAck {
         returnCode = Int64(variableHeader[1])
     }
 
+    /*
+     * getReturnCode
+     * @return Int64
+     */
     public func getReturnCode(): Int64 {
         return returnCode
     }
@@ -48,19 +64,37 @@ public class MqttConnack <: MqttAck {
         return EMPTY_BYTE_ARRAY
     }
 
+    /**
+     * Returns whether or not this message needs to include a message ID.
+     */
     public func isMessageIdRequired(): Bool {
         return false
     }
 
+    /**
+     * Returns a key associated with the message. For most message types this will
+     * be unique. For connect, disconnect and ping only one message of this type is
+     * allowed so a fixed key will be returned
+     * 
+     * @return key a key associated with the message
+     */
     public func getKey(): String {
         return KEY
     }
 
+    /*
+     * toString
+     * @return String - toString
+     */
     public func toString(): String {
         return super.toString() + " session present:" + sessionPresent.toString() + " return code: " +
             returnCode.toString()
     }
 
+    /*
+     * getSessionPresent
+     * @return Bool
+     */
     public func getSessionPresent(): Bool {
         return sessionPresent
     }
@@ -72,6 +106,9 @@ public class MqttConnack <: MqttAck {
 public class MqttPingResp <: MqttAck {
     public static let KEY: String = "Ping"
 
+    /*
+     * init
+     */
     public init() {
         super(MqttWireMessage.MESSAGE_TYPE_PINGRESP)
     }
@@ -80,10 +117,20 @@ public class MqttPingResp <: MqttAck {
         return EMPTY_BYTE_ARRAY
     }
 
+    /**
+     * Returns whether or not this message needs to include a message ID.
+     */
     public func isMessageIdRequired(): Bool {
         return false
     }
 
+    /**
+     * Returns a key associated with the message. For most message types this will
+     * be unique. For connect, disconnect and ping only one message of this type is
+     * allowed so a fixed key will be returned
+     * 
+     * @return key a key associated with the message
+     */
     public func getKey(): String {
         return KEY
     }
@@ -93,16 +140,28 @@ public class MqttPingResp <: MqttAck {
  * MqttPubAck
  */
 public class MqttPubAck <: MqttAck {
+    /*
+     * init
+     * @param data - Array<UInt8>
+     */
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_PUBACK)
         msgId = read2Bytes(data)
     }
 
+    /*
+     * init
+     * @param publish - MqttPublish
+     */
     public init(publish: MqttPublish) {
         super(MqttWireMessage.MESSAGE_TYPE_PUBACK)
         this.msgId = publish.getMessageId()
     }
 
+    /*
+     * init
+     * @param messageId - Int64
+     */
     public init(messageId: Int64) {
         super(MqttWireMessage.MESSAGE_TYPE_PUBACK)
         this.msgId = messageId
@@ -117,16 +176,28 @@ public class MqttPubAck <: MqttAck {
  * MqttPubComp
  */
 public class MqttPubComp <: MqttAck {
+    /*
+     * init
+     * @param data - Array<UInt8>
+     */
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_PUBCOMP)
         msgId = read2Bytes(data)
     }
 
+    /*
+     * init
+     * @param publish - MqttPublish
+     */
     public init(publish: MqttPublish) {
         super(MqttWireMessage.MESSAGE_TYPE_PUBCOMP)
         this.msgId = publish.getMessageId()
     }
 
+    /*
+     * init
+     * @param msgId - Int64
+     */
     public init(msgId: Int64) {
         super(MqttWireMessage.MESSAGE_TYPE_PUBCOMP)
         this.msgId = msgId
@@ -141,11 +212,19 @@ public class MqttPubComp <: MqttAck {
  * MqttPubRec
  */
 public class MqttPubRec <: MqttAck {
+    /*
+     * init
+     * @param data - Array<UInt8>
+     */
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_PUBREC)
         msgId = read2Bytes(data)
     }
 
+    /*
+     * init
+     * @param publish - MqttPublish
+     */
     public init(publish: MqttPublish) {
         super(MqttWireMessage.MESSAGE_TYPE_PUBREC)
         this.msgId = publish.getMessageId()
@@ -162,6 +241,10 @@ public class MqttPubRec <: MqttAck {
 public class MqttSuback <: MqttAck {
     private var grantedQos: Array<Int64> = []
 
+    /*
+     * init
+     * @param data - Array<UInt8>
+     */
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_SUBACK)
         msgId = read2Bytes(data)
@@ -174,6 +257,10 @@ public class MqttSuback <: MqttAck {
         return EMPTY_BYTE_ARRAY
     }
 
+    /*
+     * toString
+     * @return String - toString
+     */
     public func toString(): String {
         let sb: StringBuilder = StringBuilder()
         sb.append(super.toString())
@@ -185,6 +272,10 @@ public class MqttSuback <: MqttAck {
         return sb.toString()
     }
 
+    /*
+     * get Qos level
+     * @return Array<Int64> - Qos level
+     */
     public func getGrantedQos(): Array<Int64> {
         return grantedQos
     }
@@ -194,6 +285,10 @@ public class MqttSuback <: MqttAck {
  * MqttUnsubAck
  */
 public class MqttUnsubAck <: MqttAck {
+    /*
+     * init
+     * @param data - Array<UInt8>
+     */
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_UNSUBACK)
         msgId = read2Bytes(data)

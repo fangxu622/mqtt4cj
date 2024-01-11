@@ -156,36 +156,77 @@ public class MqttClient <: IMqttClient {
         return MqttAsyncClient.generateClientId()
     }
 
+    /*
+     * Connect
+     * @throws MqttException
+     */
     public func connect(): Unit {
         this.connect(MqttConnectOptions())
     }
 
+    /*
+     * Connect
+     * @param options - MqttConnectOptions
+     * @throws MqttSecurityException
+     * @throws MqttException
+     */
     public func connect(options: MqttConnectOptions): Unit {
         aClient.connect(options, None, None).waitForCompletion(getTimeToWait())
     }
 
+    /*
+     * connectWithResult
+     * @param options - MqttConnectOptions
+     * @return IMqttToken - IMqttToken
+     * @throws MqttSecurityException
+     * @throws MqttException
+     */
     public func connectWithResult(options: MqttConnectOptions): IMqttToken {
         let tok: IMqttToken = aClient.connect(options, None, None)
         tok.waitForCompletion(getTimeToWait())
         return tok
     }
 
+    /*
+     * disconnect
+     * @throws MqttException
+     */
     public func disconnect(): Unit {
         aClient.disconnect().waitForCompletion()
     }
 
+    /*
+     * disconnect
+     * @param quiesceTimeout - Duration
+     * @throws MqttException
+     */
     public func disconnect(quiesceTimeout: Duration): Unit {
         aClient.disconnect(quiesceTimeout, None, None).waitForCompletion()
     }
 
+    /*
+     * disconnectForcibly
+     * @throws MqttException
+     */
     public func disconnectForcibly(): Unit {
         aClient.disconnectForcibly()
     }
 
+    /*
+     * disconnectForcibly
+     * @param disconnectTimeout - Duration
+     * @throws MqttException
+     */
     public func disconnectForcibly(disconnectTimeout: Duration): Unit {
         aClient.disconnectForcibly(disconnectTimeout)
     }
 
+    /*
+     * disconnectForcibly
+     * @param quiesceTimeout - Duration
+     * @param disconnectTimeout - Duration
+     * @throws MqttException
+     */
     public func disconnectForcibly(quiesceTimeout: Duration, disconnectTimeout: Duration): Unit {
         aClient.disconnectForcibly(quiesceTimeout, disconnectTimeout)
     }
@@ -206,23 +247,51 @@ public class MqttClient <: IMqttClient {
         aClient.disconnectForcibly(quiesceTimeout, disconnectTimeout, sendDisconnectPacket)
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - String
+     * @throws MqttException
+     */
     public func subscribe(topicFilter: String): Unit {
         this.subscribe([topicFilter], [1])
     }
 
+    /*
+     * subscribe
+     * @param topicFilters - Array<String>
+     * @throws MqttException
+     */
     public func subscribe(topicFilters: Array<String>): Unit {
         let qos = Array<Int64>(topicFilters.size, item: 1)
         this.subscribe(topicFilters, qos)
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - String
+     * @param qos - Int64
+     * @throws MqttException
+     */
     public func subscribe(topicFilter: String, qos: Int64): Unit {
         this.subscribe([topicFilter], [qos])
     }
 
+    /*
+     * subscribe
+     * @param topicFilters - Array<String>
+     * @param qos - Array<Int64>
+     * @throws MqttException
+     */
     public func subscribe(topicFilters: Array<String>, qos: Array<Int64>): Unit {
         this.subscribe(topicFilters, qos, None)
     }
 
+    /*
+     * subscribe
+     * @param topicFilter - String
+     * @param messageListener - ?IMqttMessageListener
+     * @throws MqttException
+     */
     public func subscribe(topicFilter: String, messageListener: ?IMqttMessageListener): Unit {
         if (messageListener.isNone()) {
             this.subscribe([topicFilter], [1], None)
@@ -230,15 +299,35 @@ public class MqttClient <: IMqttClient {
         this.subscribe([topicFilter], [1], [messageListener])
     }
 
+    /*
+     * subscribe
+     * @param topicFilters - Array<String>
+     * @param messageListeners - ?Array<?IMqttMessageListener>
+     * @throws MqttException
+     */
     public func subscribe(topicFilters: Array<String>, messageListeners: ?Array<?IMqttMessageListener>): Unit {
         let qos = Array<Int64>(topicFilters.size, item: 1)
         this.subscribe(topicFilters, qos, messageListeners)
     }
 
+    /*
+     * subscribe
+     * @param topicFilters - Array<String>
+     * @param qos - Int64
+     * @param messageListeners - ?IMqttMessageListener
+     * @throws MqttException
+     */
     public func subscribe(topicFilter: String, qos: Int64, messageListener: ?IMqttMessageListener): Unit {
         this.subscribe([topicFilter], [qos], [messageListener])
     }
 
+    /*
+     * subscribe
+     * @param topicFilters - Array<String>
+     * @param qos - Array<Int64>
+     * @param messageListeners - ?Array<?IMqttMessageListener>
+     * @throws MqttException
+     */
     public func subscribe(topicFilters: Array<String>, qos: Array<Int64>, messageListeners: ?Array<?IMqttMessageListener>): Unit {
         let tok: IMqttToken = aClient.subscribe(topicFilters, qos, None, None, messageListeners)
         tok.waitForCompletion(getTimeToWait())
@@ -249,36 +338,92 @@ public class MqttClient <: IMqttClient {
         }
     }
 
+    /*
+     * subscribeWithResponse
+     * @param topicFilter - String
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func subscribeWithResponse(topicFilter: String): IMqttToken {
         return this.subscribeWithResponse([topicFilter], [1])
     }
 
+    /*
+     * subscribeWithResponse
+     * @param topicFilter - String
+     * @param messageListener - ?IMqttMessageListener
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func subscribeWithResponse(topicFilter: String, messageListener: ?IMqttMessageListener): IMqttToken {
         return this.subscribeWithResponse([topicFilter], [1], [messageListener])
     }
 
+    /*
+     * subscribeWithResponse
+     * @param topicFilter - String
+     * @param qos - Array<Int64>
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func subscribeWithResponse(topicFilter: String, qos: Int64): IMqttToken {
         return this.subscribeWithResponse([topicFilter], [qos])
     }
 
+    /*
+     * subscribeWithResponse
+     * @param topicFilter - String
+     * @param qos - Array<Int64>
+     * @param messageListener - ?IMqttMessageListener
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func subscribeWithResponse(topicFilter: String, qos: Int64, messageListener: ?IMqttMessageListener): IMqttToken {
         return this.subscribeWithResponse([topicFilter], [qos], [messageListener])
     }
 
+    /*
+     * subscribeWithResponse
+     * @param topicFilters - Array<String>
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func subscribeWithResponse(topicFilters: Array<String>): IMqttToken {
         let qos = Array<Int64>(topicFilters.size, item: 1)
         return this.subscribeWithResponse(topicFilters, qos)
     }
 
+    /*
+     * subscribeWithResponse
+     * @param topicFilters - Array<String>
+     * @param messageListener - Array<?IMqttMessageListener>
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func subscribeWithResponse(topicFilters: Array<String>, messageListeners: Array<?IMqttMessageListener>): IMqttToken {
         let qos = Array<Int64>(topicFilters.size, item: 1)
         return this.subscribeWithResponse(topicFilters, qos, messageListeners)
     }
 
+    /*
+     * subscribeWithResponse
+     * @param topicFilters - Array<String>
+     * @param qos - Array<Int64>
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func subscribeWithResponse(topicFilters: Array<String>, qos: Array<Int64>): IMqttToken {
         return this.subscribeWithResponse(topicFilters, qos, None)
     }
 
+    /*
+     * subscribeWithResponse
+     * @param topicFilters - Array<String>
+     * @param qos - Array<Int64>
+     * @param messageListener - Array<?IMqttMessageListener>
+     * @return IMqttToken - IMqttToken
+     * @throws MqttException
+     */
     public func subscribeWithResponse(
         topicFilters: Array<String>,
         qos: Array<Int64>,
@@ -289,15 +434,33 @@ public class MqttClient <: IMqttClient {
         return tok
     }
 
+    /*
+     * unsubscribe
+     * @param topicFilter - String
+     * @throws MqttException
+     */
     public func unsubscribe(topicFilter: String): Unit {
         unsubscribe([topicFilter])
     }
 
+    /*
+     * unsubscribe
+     * @param topicFilters - Array<String>
+     * @throws MqttException
+     */
     public func unsubscribe(topicFilters: Array<String>): Unit {
         // message handlers removed in the async client unsubscribe below
         aClient.unsubscribe(topicFilters, None, None).waitForCompletion(getTimeToWait())
     }
 
+    /*
+     * publish
+     * @param topic - String
+     * @param payload - Array<Byte>
+     * @param qos - Int64
+     * @param retained - Bool
+     * @throws MqttException
+     */
     public func publish(topic: String, payload: Array<Byte>, qos: Int64, retained: Bool): Unit {
         let message: MqttMessage = MqttMessage(payload)
         message.setQos(qos)
@@ -305,6 +468,12 @@ public class MqttClient <: IMqttClient {
         this.publish(topic, message)
     }
 
+    /*
+     * publish
+     * @param topic - String
+     * @param message - MqttMessage
+     * @throws MqttException
+     */
     public func publish(topic: String, message: MqttMessage): Unit {
         aClient.publish(topic, message, None, None).waitForCompletion(getTimeToWait())
     }
@@ -338,26 +507,49 @@ public class MqttClient <: IMqttClient {
         this.timeToWait = timeToWaitInMillis
     }
 
+    /*
+     * close
+     */
     public func close(): Unit {
         aClient.close(false)
     }
 
+    /*
+     * close
+     * @param force - Bool
+     */
     public func close(force: Bool): Unit {
         aClient.close(force)
     }
 
+    /*
+     * isClosed
+     * @return Bool
+     */
     public func isClosed(): Bool {
         return aClient.isClosed()
     }
 
+    /*
+     * getClientId
+     * @return String
+     */
     public func getClientId(): String {
         return aClient.getClientId()
     }
 
+    /*
+     * getPendingDeliveryTokens
+     * @return Array<IMqttDeliveryToken>
+     */
     public func getPendingDeliveryTokens(): Array<IMqttDeliveryToken> {
         return aClient.getPendingDeliveryTokens()
     }
 
+    /*
+     * getServerURI
+     * @return String
+     */
     public func getServerURI(): String {
         return aClient.getServerURI()
     }
@@ -375,26 +567,53 @@ public class MqttClient <: IMqttClient {
         return aClient.getCurrentServerURI()
     }
 
+    /*
+     * getServerURI
+     * @param topic - String
+     * @return MqttTopic
+     */
     public func getTopic(topic: String): MqttTopic {
         return aClient.getTopic(topic)
     }
 
+    /*
+     * isConnected
+     * @return Bool
+     */
     public func isConnected(): Bool {
         return aClient.isConnected()
     }
 
+    /*
+     * isConnecting
+     * @return Bool
+     */
     public func isConnecting(): Bool {
         return aClient.isConnecting()
     }
 
+    /*
+     * setCallback
+     * @param callback - MqttCallback
+     */
     public func setCallback(callback: MqttCallback): Unit {
         aClient.setCallback(callback)
     }
 
+    /*
+     * setCallback
+     * @param manualAcks - Bool
+     */
     public func setManualAcks(manualAcks: Bool): Unit {
         aClient.setManualAcks(manualAcks)
     }
 
+    /*
+     * messageArrivedComplete
+     * @param messageId - Int64
+     * @param qos - Int64
+     * @throws MqttException
+     */
     public func messageArrivedComplete(messageId: Int64, qos: Int64): Unit {
         aClient.messageArrivedComplete(messageId, qos)
     }

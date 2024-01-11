@@ -38,6 +38,13 @@ public interface NetworkModuleFactory {
 
 public class TCPNetworkModuleFactory <: NetworkModuleFactory {
     private var SupportedUriSchemes: ?HashSet<String> = None
+
+    /**
+     * Returns all URI schemes that are supported by the NetworkModules created from this factory.
+     *
+     * @return an unmodifiable set of all supported URI schemes (lower case letters)
+     * @see URI#getScheme()
+     */
     public func getSupportedUriSchemes(): HashSet<String> {
         if (SupportedUriSchemes.isNone()) {
             SupportedUriSchemes = HashSet<String>(["tcp"])
@@ -45,12 +52,29 @@ public class TCPNetworkModuleFactory <: NetworkModuleFactory {
         return SupportedUriSchemes()
     }
 
+    /**
+     * This method validates the {@link URI#getSchemeSpecificPart() scheme specific part} of all by this factory
+     * supported URI schemes. If the provided URI does not fulfill the scheme requirements an
+     * {@link IllegalArgumentException} must be thrown with explanatory a message.
+     *
+     * @param brokerUri to be validated
+     * @throws IllegalArgumentException to signal an invalid URI; the exception transports the cause
+     */
     public func validateURI(brokerUri: URL): Unit {
         if (brokerUri.path.size != 0) {
             throw IllegalArgumentException("URI path must be empty \"${brokerUri}\"")
         }
     }
 
+    /**
+     * Creates a NetworkModule instance.
+     *
+     * @param brokerUri used to connect to the broker
+     * @param options used for the connection
+     * @param clientId a client identifier that is unique on the server being connected to
+     * @return a NetworkModule instance
+     * @throws MqttException in case of any error during instance creation
+     */
     public func createNetworkModule(brokerUri: URL, options: MqttConnectOptions, clientId: String): NetworkModule {
         if (brokerUri.path.size != 0) {
             throw IllegalArgumentException(brokerUri.toString())
@@ -75,6 +99,13 @@ public class TCPNetworkModuleFactory <: NetworkModuleFactory {
 
 public class TLSNetworkModuleFactory <: NetworkModuleFactory {
     private var SupportedUriSchemes: ?HashSet<String> = None
+
+    /**
+     * Returns all URI schemes that are supported by the NetworkModules created from this factory.
+     *
+     * @return an unmodifiable set of all supported URI schemes (lower case letters)
+     * @see URI#getScheme()
+     */
     public func getSupportedUriSchemes(): HashSet<String> {
         if (SupportedUriSchemes.isNone()) {
             SupportedUriSchemes = HashSet<String>(["ssl"])
@@ -82,12 +113,29 @@ public class TLSNetworkModuleFactory <: NetworkModuleFactory {
         return SupportedUriSchemes()
     }
 
+    /**
+     * This method validates the {@link URI#getSchemeSpecificPart() scheme specific part} of all by this factory
+     * supported URI schemes. If the provided URI does not fulfill the scheme requirements an
+     * {@link IllegalArgumentException} must be thrown with explanatory a message.
+     *
+     * @param brokerUri to be validated
+     * @throws IllegalArgumentException to signal an invalid URI; the exception transports the cause
+     */
     public func validateURI(brokerUri: URL): Unit {
         if (brokerUri.path.size != 0) {
             throw IllegalArgumentException(brokerUri.toString())
         }
     }
 
+    /**
+     * Creates a NetworkModule instance.
+     *
+     * @param brokerUri used to connect to the broker
+     * @param options used for the connection
+     * @param clientId a client identifier that is unique on the server being connected to
+     * @return a NetworkModule instance
+     * @throws MqttException in case of any error during instance creation
+     */
     public func createNetworkModule(brokerUri: URL, options: MqttConnectOptions, clientId: String): NetworkModule {
         if (brokerUri.path.size != 0) {
             throw IllegalArgumentException(brokerUri.path)
@@ -113,6 +161,13 @@ public class TLSNetworkModuleFactory <: NetworkModuleFactory {
 
 public class WebSocketNetworkModuleFactory <: NetworkModuleFactory {
     private var SupportedUriSchemes: ?HashSet<String> = None
+
+    /**
+     * Returns all URI schemes that are supported by the NetworkModules created from this factory.
+     *
+     * @return an unmodifiable set of all supported URI schemes (lower case letters)
+     * @see URI#getScheme()
+     */
     public func getSupportedUriSchemes(): HashSet<String> {
         if (SupportedUriSchemes.isNone()) {
             SupportedUriSchemes = HashSet<String>(["ws"])
@@ -120,10 +175,27 @@ public class WebSocketNetworkModuleFactory <: NetworkModuleFactory {
         return SupportedUriSchemes()
     }
 
+    /**
+     * This method validates the {@link URI#getSchemeSpecificPart() scheme specific part} of all by this factory
+     * supported URI schemes. If the provided URI does not fulfill the scheme requirements an
+     * {@link IllegalArgumentException} must be thrown with explanatory a message.
+     *
+     * @param brokerUri to be validated
+     * @throws IllegalArgumentException to signal an invalid URI; the exception transports the cause
+     */
     public func validateURI(_: URL): Unit {
         // so specific requirements so far
     }
 
+    /**
+     * Creates a NetworkModule instance.
+     *
+     * @param brokerUri used to connect to the broker
+     * @param options used for the connection
+     * @param clientId a client identifier that is unique on the server being connected to
+     * @return a NetworkModule instance
+     * @throws MqttException in case of any error during instance creation
+     */
     public func createNetworkModule(brokerUri: URL, options: MqttConnectOptions, clientId: String): NetworkModule {
         let port: UInt16 = try {
             UInt16.parse(brokerUri.port)
@@ -151,6 +223,13 @@ public class WebSocketNetworkModuleFactory <: NetworkModuleFactory {
 
 public class WebSocketSecureNetworkModuleFactory <: NetworkModuleFactory {
     private var SupportedUriSchemes: ?HashSet<String> = None
+
+    /**
+     * Returns all URI schemes that are supported by the NetworkModules created from this factory.
+     *
+     * @return an unmodifiable set of all supported URI schemes (lower case letters)
+     * @see URI#getScheme()
+     */
     public func getSupportedUriSchemes(): HashSet<String> {
         if (SupportedUriSchemes.isNone()) {
             SupportedUriSchemes = HashSet<String>(["wss"])
@@ -158,10 +237,27 @@ public class WebSocketSecureNetworkModuleFactory <: NetworkModuleFactory {
         return SupportedUriSchemes()
     }
 
+    /**
+     * This method validates the {@link URI#getSchemeSpecificPart() scheme specific part} of all by this factory
+     * supported URI schemes. If the provided URI does not fulfill the scheme requirements an
+     * {@link IllegalArgumentException} must be thrown with explanatory a message.
+     *
+     * @param brokerUri to be validated
+     * @throws IllegalArgumentException to signal an invalid URI; the exception transports the cause
+     */
     public func validateURI(_: URL): Unit {
         // so specific requirements so far
     }
 
+    /**
+     * Creates a NetworkModule instance.
+     *
+     * @param brokerUri used to connect to the broker
+     * @param options used for the connection
+     * @param clientId a client identifier that is unique on the server being connected to
+     * @return a NetworkModule instance
+     * @throws MqttException in case of any error during instance creation
+     */
     public func createNetworkModule(brokerUri: URL, options: MqttConnectOptions, clientId: String): NetworkModule {
         let port: UInt16 = try {
             UInt16.parse(brokerUri.port)

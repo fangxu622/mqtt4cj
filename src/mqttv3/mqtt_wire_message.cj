@@ -69,6 +69,10 @@ public abstract class MqttWireMessage <: ToString {
 
     var token: ?MqttToken = None
 
+    /*
+     * init
+     * @param typeT - UInt8
+     */
     public init(typeT: UInt8) {
         this.typeT = typeT
         this.msgId = 0
@@ -76,26 +80,57 @@ public abstract class MqttWireMessage <: ToString {
 
     protected func getMessageInfo(): UInt8
 
+    /**
+     * supply the payload bytes.
+     * 
+     * @return The payload byte array
+     * @throws MqttException
+     *             if an exception occurs whilst getting the payload
+     */
     public open func getPayload(): Array<UInt8> {
         return EMPTY_BYTE_ARRAY
     }
 
+    /**
+     * @return the type of the message.
+     */
     public func getType(): UInt8 {
         return typeT
     }
 
+    /**
+     * @return the MQTT message ID.
+     */
     public func getMessageId(): Int64 {
         return msgId
     }
 
+    /**
+     * Sets the MQTT message ID.
+     * 
+     * @param msgId
+     *            the MQTT message ID
+     */
     public open func setMessageId(msgId: Int64): Unit {
         this.msgId = msgId
     }
 
+    /**
+     * Returns a key associated with the message. For most message types this will
+     * be unique. For connect, disconnect and ping only one message of this type is
+     * allowed so a fixed key will be returned
+     * 
+     * @return key a key associated with the message
+     */
     public open func getKey(): String {
         return getMessageId().toString()
     }
 
+    /**
+     * getHeader
+     * 
+     * @return Array<UInt8>
+     */
     public func getHeader(): Array<UInt8> {
         try {
             let first: UInt8 = ((getType() & 0x0f) << 4) ^ (getMessageInfo() & 0x0f)
@@ -115,10 +150,19 @@ public abstract class MqttWireMessage <: ToString {
 
     protected func getVariableHeader(): Array<UInt8>
 
+    /**
+     * @return whether or not this message needs to include a message ID.
+     */
     public open func isMessageIdRequired(): Bool {
         return true
     }
 
+    /**
+     * createWireMessage
+     *
+     * @param data = MqttPersistable
+     * @return MqttWireMessage
+     */
     public static func createWireMessage(data: MqttPersistable): MqttWireMessage {
         let payload: Array<UInt8> = data.getPayloadBytes()
         let mbais = ArrayInputStream(
@@ -128,6 +172,12 @@ public abstract class MqttWireMessage <: ToString {
         return createWireMessage(mbais)
     }
 
+    /**
+     * createWireMessage
+     *
+     * @param bytes = Array<UInt8>
+     * @return MqttWireMessage
+     */
     public static func createWireMessage(bytes: Array<UInt8>): MqttWireMessage {
         let bais: ByteArrayStream = ByteArrayStream(bytes.size)
         bais.write(bytes)
@@ -189,6 +239,12 @@ public abstract class MqttWireMessage <: ToString {
         }
     }
 
+    /**
+     * encodeMBI
+     *
+     * @param number = Int64
+     * @return Array<UInt8>
+     */
     public static func encodeMBI(number: Int64): Array<UInt8> {
         validateVariableByteInt(number)
         var numBytes: Int64 = 0
@@ -207,6 +263,15 @@ public abstract class MqttWireMessage <: ToString {
         return fArray.toArray()
     }
 
+    /**
+     * Decodes an MQTT Multi-Byte Integer from the given stream.
+     * 
+     * @param in
+     *            the input stream
+     * @return {@link MultiByteInteger}
+     * @throws IOException
+     *             if an exception occurs when reading the input stream
+     */
     public static func readMBI(inputStream: InputStream): MultiByteInteger {
         var digit: UInt8
         var msgLength: Int64 = 0
@@ -231,14 +296,38 @@ public abstract class MqttWireMessage <: ToString {
         return MultiByteInteger(msgLength, count)
     }
 
+    /*
+     * encodeMessageId
+     * @return Array<UInt8>
+     */
     protected func encodeMessageId(): Array<UInt8> {
         return toU16Bytes(msgId)
     }
 
+    /*
+     * setDuplicate
+     * @param duplicate - Bool
+     */
     public func setDuplicate(duplicate: Bool): Unit {
         this.duplicate = duplicate
     }
 
+    /**
+     * Encodes a String given into UTF-8, before writing this to the
+     * DataOutputStream the length of the encoded string is encoded into two bytes
+     * and then written to the
+     * DataOutputStream. @link{DataOutputStream#writeUFT(String)} should be no
+     * longer used. @link{DataOutputStream#writeUFT(String)} does not correctly
+     * encode UTF-16 surrogate characters.
+     * 
+     * @param dos
+     *            The stream to write the encoded UTF-8 String to.
+     * @param stringToEncode
+     *            The String to be encoded
+     * @throws MqttException
+     *             Thrown when an error occurs with either the encoding or writing
+     *             the data to the stream
+     */
     public static func encodeUTF8(outStream: ByteArrayStream, stringToEncode: String) {
         validateUTF8String(stringToEncode)
         try {
@@ -252,6 +341,19 @@ public abstract class MqttWireMessage <: ToString {
         }
     }
 
+    /**
+     * Decodes a UTF-8 string from the DataInputStream
+     * provided. @link(DataInoutStream#readUTF()) should be no longer used,
+     * because @link(DataInoutStream#readUTF()) does not decode UTF-16 surrogate
+     * characters correctly.
+     * 
+     * @param input
+     *            The input stream from which to read the encoded string
+     * @return a decoded String from the DataInputStream
+     * @throws MqttException
+     *             thrown when an error occurs with either reading from the stream
+     *             or decoding the encoded string.
+     */
     public static func decodeUTF8(input: ByteArrayStream): String {
         let encodedLength: Int64
         try {
@@ -315,20 +417,38 @@ public abstract class MqttWireMessage <: ToString {
         }
     }
 
+    /*
+     * validateVariableByteInt
+     * @param value = Int64
+     */
     public static func validateVariableByteInt(value: Int64): Unit {
         if (value < 0 || value > VARIABLE_BYTE_INT_MAX) {
             throw IllegalArgumentException("This property must be a number between 0 and ${VARIABLE_BYTE_INT_MAX}")
         }
     }
 
+    /**
+     * Get the token associated with the message.
+     *
+     * @return The token associated with the message.
+     */
     public func getToken(): ?MqttToken {
         return token
     }
 
+    /**
+     * Set the token associated with the message.
+     *
+     * @param token the token associated with the message.
+     */
     public func setToken(token: MqttToken): Unit {
         this.token = token
     }
 
+    /*
+     * toString
+     * @return String
+     */
     public open func toString(): String {
         return PACKET_NAMES[Int64(typeT)]
     }
@@ -340,6 +460,9 @@ public abstract class MqttWireMessage <: ToString {
 public class MqttDisconnect <: MqttWireMessage {
     public static let KEY: String = "Disc"
 
+    /**
+     * init
+     */
     public init() {
         super(MqttWireMessage.MESSAGE_TYPE_DISCONNECT)
     }
@@ -352,10 +475,17 @@ public class MqttDisconnect <: MqttWireMessage {
         return EMPTY_BYTE_ARRAY
     }
 
+    /**
+     * Returns whether or not this message needs to include a message ID.
+     */
     public func isMessageIdRequired(): Bool {
         return false
     }
 
+    /**
+     * getKey
+     * @return String
+     */
     public func getKey(): String {
         return KEY
     }
@@ -367,14 +497,24 @@ public class MqttDisconnect <: MqttWireMessage {
 public class MqttPingReq <: MqttWireMessage {
     public static let KEY: String = "Ping"
 
+    /**
+     * init
+     */
     public init() {
         super(MqttWireMessage.MESSAGE_TYPE_PINGREQ)
     }
 
+    /**
+     * Returns whether or not this message needs to include a message ID.
+     */
     public func isMessageIdRequired(): Bool {
         return false
     }
 
+    /**
+     * getVariableHeader
+     * @return Array<UInt8>
+     */
     protected func getVariableHeader(): Array<UInt8> {
         return EMPTY_BYTE_ARRAY
     }
@@ -383,6 +523,10 @@ public class MqttPingReq <: MqttWireMessage {
         return 0u8
     }
 
+    /**
+     * getKey
+     * @return String
+     */
     public func getKey(): String {
         return KEY
     }
@@ -407,6 +551,16 @@ public class MqttConnect <: MqttWireMessage {
 
     private var mqttVersion: Int64 = 0
 
+    /**
+     * Constructor for an on the wire MQTT connect message
+     *
+     * @param data
+     *            the data byte array
+     * @throws IOException
+     *             thrown if an exception occurs when reading the input streams
+     * @throws MqttException
+     *             thrown if an exception occurs when decoding UTF-8
+     */
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_CONNECT)
         let input = ArrayInputStream(data)
@@ -417,6 +571,17 @@ public class MqttConnect <: MqttWireMessage {
         clientId = decodeUTF8(input)
     }
 
+    /*
+     * init
+     * @param clientId - String
+     * @param mqttVersion - Int64
+     * @param cleanSession - Bool
+     * @param keepAlive - Duration
+     * @param userName - ?String
+     * @param password - ?Array<Rune>
+     * @param willMessage - ?MqttMessage
+     * @param willDestination - ?String
+     */
     public init(
         clientId: String,
         mqttVersion: Int64,
@@ -448,6 +613,10 @@ public class MqttConnect <: MqttWireMessage {
         this.mqttVersion = mqttVersion
     }
 
+    /*
+     * toString
+     * @return String
+     */
     public func toString(): String {
         let rc: String = super.toString()
         return rc + " clientId " + clientId + " keepAliveInterval " + keepAliveInterval.toString()
@@ -457,6 +626,10 @@ public class MqttConnect <: MqttWireMessage {
         return 0u8
     }
 
+    /*
+     * isCleanSession
+     * @return Bool
+     */
     public func isCleanSession(): Bool {
         return cleanSession
     }
@@ -500,6 +673,13 @@ public class MqttConnect <: MqttWireMessage {
         }
     }
 
+    /**
+     * supply the payload bytes.
+     * 
+     * @return The payload byte array
+     * @throws MqttException
+     *             if an exception occurs whilst getting the payload
+     */
     public func getPayload(): Array<UInt8> {
         try {
             let outStream: ByteArrayStream = ByteArrayStream()
@@ -526,10 +706,17 @@ public class MqttConnect <: MqttWireMessage {
         }
     }
 
+    /**
+     * Returns whether or not this message needs to include a message ID.
+     */
     public func isMessageIdRequired(): Bool {
         return false
     }
 
+    /**
+     * getKey
+     * @return String
+     */
     public func getKey(): String {
         return KEY
     }
@@ -539,11 +726,24 @@ public class MqttUnsubscribe <: MqttWireMessage {
     private var count: Int64
     private let names: Array<String>
 
+    /**
+     * Constructs an MqttUnsubscribe
+     * 
+     * @param names
+     *            The topics to unsubscribe from
+     */
     public init(names: Array<String>) {
         super(MqttWireMessage.MESSAGE_TYPE_UNSUBSCRIBE)
         this.names = names.clone()
         this.count = names.size
     }
+
+    /**
+     * Constructs an MqttUnsubscribe
+     * 
+     * @param data
+     *            Array<UInt8>
+     */
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_UNSUBSCRIBE)
         let input: ByteArrayStream = ByteArrayStream()
@@ -563,6 +763,10 @@ public class MqttUnsubscribe <: MqttWireMessage {
         LOGGER.debug("MqttUnsubscribe", "init", "${msgId} ${count} ${names}")
     }
 
+    /*
+     * toString
+     * @return String
+     */
     public func toString(): String {
         let sb: StringBuilder = StringBuilder()
         sb.append(super.toString())
@@ -596,6 +800,13 @@ public class MqttUnsubscribe <: MqttWireMessage {
         }
     }
 
+    /**
+     * supply the payload bytes.
+     * 
+     * @return The payload byte array
+     * @throws MqttException
+     *             if an exception occurs whilst getting the payload
+     */
     public func getPayload(): Array<UInt8> {
         try {
             let outStream: ByteArrayStream = ByteArrayStream()
@@ -615,6 +826,14 @@ public class MqttSubscribe <: MqttWireMessage {
     private var qos: Array<Int64>
     private var count: Int64
 
+    /**
+     * Constructor for an on the wire MQTT subscribe message
+     *
+     * @param data
+     *            the data byte array
+     * @throws IOException
+     *             if an exception occurs whilst reading the input stream
+     */
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_SUBSCRIBE)
         let input: ArrayInputStream = ArrayInputStream(data)
@@ -636,6 +855,14 @@ public class MqttSubscribe <: MqttWireMessage {
         LOGGER.debug("MqttSubscribe", "init", "${count} ${names} ${qos}")
     }
 
+    /**
+     * Constructor for an on the wire MQTT subscribe message
+     * 
+     * @param names
+     *            - one or more topics to subscribe to
+     * @param qos
+     *            - the max QoS that each each topic will be subscribed at
+     */
     public init(names: Array<String>, qos: Array<Int64>) {
         super(MqttWireMessage.MESSAGE_TYPE_SUBSCRIBE)
         if (names.size != qos.size) {
@@ -651,6 +878,10 @@ public class MqttSubscribe <: MqttWireMessage {
         }
     }
 
+    /*
+     * toString
+     * @return String
+     */
     public func toString(): String {
         let sb: StringBuilder = StringBuilder()
         sb.append(super.toString())
@@ -691,6 +922,13 @@ public class MqttSubscribe <: MqttWireMessage {
         }
     }
 
+    /**
+     * supply the payload bytes.
+     * 
+     * @return The payload byte array
+     * @throws MqttException
+     *             if an exception occurs whilst getting the payload
+     */
     public func getPayload(): Array<UInt8> {
         try {
             let outStream: ByteArrayStream = ByteArrayStream()

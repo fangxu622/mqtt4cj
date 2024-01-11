@@ -154,66 +154,167 @@ public open class MqttToken <: IMqttToken {
      */
     public let internalTok: Token
 
+    /*
+     * init
+     * @param logContext - String
+     */
     public init(logContext: String) {
         internalTok = Token(logContext)
     }
 
+    /**
+     * Returns an exception providing more detail if an operation failed.
+     * <p>While an action in in progress and when an action completes successfully
+     * null will be returned. Certain errors like timeout or shutting down will not
+     * set the exception as the action has not failed or completed at that time
+     * </p>
+     * @return exception may return an exception if the operation failed. Null will be
+     * returned while action is in progress and if action completes successfully.
+     */
     public func getException(): ?MqttException {
         return internalTok.getException()
     }
 
+    /**
+     * Returns whether or not the action has finished.
+     * <p>True will be returned both in the case where the action finished successfully
+     * and in the case where it failed. If the action failed {@link #getException()} will
+     * be non null.
+     * </p>
+     * @return whether or not the action has finished.
+     */
     public func isComplete(): Bool {
         return internalTok.isComplete()
     }
 
+    /**
+     * Return the async listener for this token.
+     * @return listener that is set on the token or null if a listener is not registered.
+     */
     public func getActionCallback(): ?IMqttActionListener {
         return internalTok.getActionCallback()
     }
 
+    /**
+     * Register a listener to be notified when an action completes.
+     * <p>Once a listener is registered it will be invoked when the action the token
+     * is associated with either succeeds or fails.
+     * </p>
+     * @param listener to be invoked once the action completes
+     */
     public func setActionCallback(listener: ?IMqttActionListener): Unit {
         internalTok.setActionCallback(listener)
     }
 
+    /**
+     * Blocks the current thread until the action this token is associated with has
+     * completed.
+     *
+     * @throws MqttException if there was a problem with the action associated with the token.
+     * @see #waitForCompletion(long)
+     */
     public func waitForCompletion(): Unit {
         internalTok.waitForCompletion(None)
     }
 
+    /**
+     * Blocks the current thread until the action this token is associated with has
+     * completed.
+     * <p>The timeout specifies the maximum time it will block for. If the action
+     * completes before the timeout then control returns immediately, if not
+     * it will block until the timeout expires. </p>
+     * <p>If the action being tracked fails or the timeout expires an exception will
+     * be thrown. In the event of a timeout the action may complete after timeout.
+     * </p>
+     *
+     * @param timeout the maximum amount of time to wait for, in milliseconds.
+     * @throws MqttException if there was a problem with the action associated with the token.
+     */
     public func waitForCompletion(timeout: ?Duration): Unit {
         internalTok.waitForCompletion(timeout)
     }
 
+    /**
+     * Returns the MQTT client that is responsible for processing the asynchronous
+     * action
+     * @return the client
+     */
     public func getClient(): ?IMqttAsyncClient {
         return internalTok.getClient()
     }
 
+    /**
+     * Returns the topic string(s) for the action being tracked by this
+     * token. If the action has not been initiated or the action has not
+     * topic associated with it such as connect then null will be returned.
+     *
+     * @return the topic string(s) for the subscribe being tracked by this token or null
+     */
     public func getTopics(): ?Array<String> {
         return internalTok.getTopics()
     }
 
+    /**
+     * Retrieve the context associated with an action.
+     * <p>Allows the ActionListener associated with an action to retrieve any context
+     * that was associated with the action when the action was invoked. If not
+     * context was provided null is returned. </p>
+
+     * @return Object context associated with an action or null if there is none.
+     */
     public func getUserContext(): ?Any {
         return internalTok.getUserContext()
     }
 
+    /**
+     * Store some context associated with an action.
+     * <p>Allows the caller of an action to store some context that can be
+     * accessed from within the ActionListener associated with the action. This
+     * can be useful when the same ActionListener is associated with multiple
+     * actions</p>
+     * @param userContext to associate with an action
+     */
     public func setUserContext(userContext: ?Any): Unit {
         internalTok.setUserContext(userContext)
     }
 
+    /**
+     * Returns the message ID of the message that is associated with the token.
+     * A message id of zero will be returned for tokens associated with
+     * connect, disconnect and ping operations as there can only ever
+     * be one of these outstanding at a time. For other operations
+     * the MQTT message id flowed over the network.
+     * @return the message ID of the message that is associated with the token
+     */
     public func getMessageId(): Int64 {
         return internalTok.getMessageID()
     }
 
+    /**
+     * @return the granted QoS list from a suback 
+     */
     public func getGrantedQos(): Array<Int64> {
         return internalTok.getGrantedQos()
     }
 
+    /**
+     * @return the session present flag from a connack 
+     */
     public func getSessionPresent(): Bool {
         return internalTok.getSessionPresent()
     }
 
+    /**
+     * @return the response wire message
+     */
     public func getResponse(): ?MqttWireMessage {
         return internalTok.getResponse()
     }
 
+    /**
+     * toString 
+     * @return String
+     */
     public func toString(): String {
         return "MqttToken"
     }
@@ -289,6 +390,10 @@ public open class CommsTokenStore <: ToString {
     private let logContext: String
     private var closedResponse: ?MqttException = None
 
+    /*
+     * init
+     * @param logContext - String
+     */
     public init(logContext: String) {
         let methodName: String = "<Init>"
         log.setResourceName(logContext)
@@ -310,10 +415,23 @@ public open class CommsTokenStore <: ToString {
         return tokens.get(key)
     }
 
+    /**
+     * Based on the message type that has just been received return the associated
+     * token from the token store or None if one does not exist.
+     *
+     * @param key - String
+     * @return token for the requested message
+     */
     public func getToken(key: String): ?MqttToken {
         return tokens.get(key)
     }
 
+    /**
+     * removeToken
+     *
+     * @param message - ?MqttWireMessage
+     * @return token tp remove
+     */
     public func removeToken(message: ?MqttWireMessage): ?MqttToken {
         if (message.isSome()) {
             return removeToken(message().getKey())
@@ -321,6 +439,12 @@ public open class CommsTokenStore <: ToString {
         return None
     }
 
+    /**
+     * removeToken
+     *
+     * @param key - ?String
+     * @return token tp remove
+     */
     public func removeToken(key: ?String): ?MqttToken {
         let methodName: String = "removeToken"
         // @TRACE 306=key={0}
@@ -398,6 +522,9 @@ public open class CommsTokenStore <: ToString {
         }
     }
 
+    /*
+     * open
+     */
     public func open(): Unit {
         let methodName: String = "open"
         synchronized(tokensLock) {
@@ -408,6 +535,10 @@ public open class CommsTokenStore <: ToString {
         }
     }
 
+    /*
+     * getOutstandingDelTokens
+     * @return Array<MqttDeliveryToken>
+     */
     public func getOutstandingDelTokens(): Array<MqttDeliveryToken> {
         let methodName: String = "getOutstandingDelTokens"
 
@@ -431,6 +562,10 @@ public open class CommsTokenStore <: ToString {
         }
     }
 
+    /*
+     * getOutstandingTokens
+     * @return SyncList<MqttToken>
+     */
     public func getOutstandingTokens(): SyncList<MqttToken> {
         let methodName: String = "getOutstandingTokens"
         synchronized(tokensLock) {
@@ -457,12 +592,20 @@ public open class CommsTokenStore <: ToString {
         }
     }
 
+    /*
+     * count
+     * @return Int64
+     */
     public func count(): Int64 {
         synchronized(tokensLock) {
             return tokens.size
         }
     }
 
+    /*
+     * toString
+     * @return toString
+     */
     public func toString(): String {
         let lineSep: String = "\n"
         let toks = StringBuilder()

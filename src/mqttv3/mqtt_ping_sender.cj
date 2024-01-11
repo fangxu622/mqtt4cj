@@ -44,12 +44,19 @@ public class TimerPingSender <: MqttPingSender {
     private var clientid: ?String = None
     private var timer: ?Timer = None
 
+    /**
+     * Initial method. Pass interal state of current client in.
+     * @param  comms The core of the client, which holds the state information for pending and in-flight messages.
+     */
     public func initialize(comms: ClientComms): Unit {
         this.comms = comms
         this.clientid = comms.getClient().getClientId()
         log.setResourceName(clientid())
     }
 
+    /**
+     * Start ping sender. It will be called after connection is success.
+     */
     public func start(): Unit {
         let methodName = "start"
 
@@ -60,6 +67,9 @@ public class TimerPingSender <: MqttPingSender {
         timer = Timer(start: comms().getKeepAlive(), task: { => run()})
     }
 
+    /**
+     * Stop ping sender. It is called if there is any errors or connection shutdowns.
+     */
     public func stop(): Unit {
         let methodName = "stop"
         // @Trace 661=stop
@@ -67,6 +77,10 @@ public class TimerPingSender <: MqttPingSender {
         timer?.cancel()
     }
 
+    /**
+     * Schedule next ping in certain delay.
+     * @param  delayInMilliseconds delay in milliseconds.
+     */
     public func schedule(delay: Duration): Unit {
         timer = Timer(start: delay, task: this.run)
     }

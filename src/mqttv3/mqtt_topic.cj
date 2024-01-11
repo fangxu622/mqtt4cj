@@ -24,11 +24,40 @@ public class MqttTopic {
 
     private let name: String
 
+    /**
+     * @param name
+     *            The Name of the topic
+     * @param comms
+     *            The ClientComms
+     */
     public init(name: String, comms: ClientComms) {
         this.comms = comms
         this.name = name
     }
 
+    /**
+     * Publishes a message on the topic. This is a convenience method, which will
+     * create a new {@link MqttMessage} object with a byte array payload and the
+     * specified QoS, and then publish it. All other values in the message will be
+     * set to the defaults.
+     * 
+     * @param payload
+     *            the byte array to use as the payload
+     * @param qos
+     *            the Quality of Service. Valid values are 0, 1 or 2.
+     * @param retained
+     *            whether or not this message should be retained by the server.
+     * @return {@link MqttDeliveryToken}
+     * @throws MqttException
+     *             If an error occurs publishing the message
+     * @throws MqttPersistenceException
+     *             If an error occurs persisting the message
+     * @throws IllegalArgumentException
+     *             if value of QoS is not 0, 1 or 2.
+     * @see #publish(MqttMessage)
+     * @see MqttMessage#setQos(int)
+     * @see MqttMessage#setRetained(boolean)
+     */
     public func publish(payload: Array<UInt8>, qos: Int64, retained: Bool): MqttDeliveryToken {
         var message = MqttMessage(payload)
         message.setQos(qos)
@@ -36,6 +65,22 @@ public class MqttTopic {
         return this.publish(message)
     }
 
+    /**
+     * Publishes the specified message to this topic, but does not wait for delivery
+     * of the message to complete. The returned {@link MqttDeliveryToken token} can
+     * be used to track the delivery status of the message. Once this method has
+     * returned cleanly, the message has been accepted for publication by the
+     * client. Message delivery will be completed in the background when a
+     * connection is available.
+     *
+     * @param message
+     *            the message to publish
+     * @return an MqttDeliveryToken for tracking the delivery of the message
+     * @throws MqttException
+     *             if an error occurs publishing the message
+     * @throws MqttPersistenceException
+     *             if an error occurs persisting the message
+     */
     public func publish(message: MqttMessage): MqttDeliveryToken {
         var token = MqttDeliveryToken(comms.getClient().getClientId())
         token.setMessage(message)
@@ -44,18 +89,41 @@ public class MqttTopic {
         return token
     }
 
+    /**
+     * Returns the name of the queue or topic.
+     *
+     * @return the name of this destination.
+     */
     public func getName(): String {
         return name
     }
 
+    /**
+     * Create a PUBLISH packet from the specified message.
+     */
     private func createPublish(message: MqttMessage): MqttPublish {
         return MqttPublish(this.getName(), message)
     }
 
+    /**
+     * Returns a string representation of this topic.
+     * 
+     * @return a string representation of this topic.
+     */
     public func toString(): String {
         return getName()
     }
 
+    /**
+     * Validate the topic name or topic filter
+     *
+     * @param topicString
+     *            topic name or filter
+     * @param wildcardAllowed
+     *            true if validate topic filter, false otherwise
+     * @throws IllegalArgumentException
+     *             if the topic is invalid
+     */
     public static func validate(topicString: String, wildcardAllowed: Bool): Unit {
         var topicLen = topicString.toArray().size
 
@@ -115,6 +183,17 @@ public class MqttTopic {
         }
     }
 
+    /**
+     * Check the supplied topic name and filter match
+     *
+     * @param topicFilter
+     *            topic filter: wildcards allowed
+     * @param topicName
+     *            topic name: wildcards not allowed
+     * @return true if the topic matches the filter
+     * @throws IllegalArgumentException
+     *             if the topic name or filter is invalid
+     */
     public static func isMatched(topicFilter: String, topicName: String): Bool {
         var topicPos: Int64 = 0
         var filterPos: Int64 = 0

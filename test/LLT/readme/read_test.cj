@@ -48,19 +48,25 @@ public class Tester {
     @TestCase
     public func t2(): Unit {
         var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083", "clientId_read_test")
+        try {
+            var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
+            var duration = Duration.second * 30
+            mqttConnectOptions.setKeepAliveInterval(duration)
 
-        var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
-        var duration = Duration.second * 30
-        mqttConnectOptions.setKeepAliveInterval(duration)
+            let connectToken = mqttClient.connect(mqttConnectOptions, None, onConnect())
+            connectToken.waitForCompletion()
 
-        let connectToken = mqttClient.connect(mqttConnectOptions, None, onConnect())
-        connectToken.waitForCompletion()
+            sleep(Duration.second * 2)
+            let disconnectToken = mqttClient.disconnect(None, None)
+            disconnectToken.waitForCompletion()
+            sleep(Duration.second * 2)
+            @Assert(isBool, true)
+        } catch (e: Exception) {
+            @Assert("",e.toString())
+        } finally {
+            mqttClient.close()
+        }
 
-        sleep(Duration.second * 2)
-        let disconnectToken = mqttClient.disconnect(None, None)
-        disconnectToken.waitForCompletion()
-        sleep(Duration.second * 2)
-        @Assert(isBool, true)
     }
 }
 class onConnect <: IMqttActionListener {

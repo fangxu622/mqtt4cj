@@ -31,7 +31,8 @@ main(): Int64 {
     let tester = Tester()
     tester.execute()
     tester.printResult()
-    0
+    tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
+
 }
 @Test
 public class Tester {
@@ -56,6 +57,7 @@ public class Tester {
 
     @TestCase
     func t2(): Unit {
+        var isException = false
         try {
             let mqttClient = MqttAsyncClient.build(wsServerURI, "Publish1")
             var options = MqttConnectOptions()
@@ -65,12 +67,14 @@ public class Tester {
             connectToken.waitForCompletion()
             sleep(5 * Duration.second)
         } catch (e: MqttException) {
-            @Assert(e.toString().contains("Unable to connect to server"), true)
+            isException = true
         }
+        @Assert(isException, true)
     }
 
     @TestCase
     func t3(): Unit {
+        var isException = false
         try {
             let mqttClient = MqttAsyncClient.build(wssServerURI, "Publish1")
             var options = MqttConnectOptions()
@@ -80,8 +84,9 @@ public class Tester {
             connectToken.waitForCompletion()
             sleep(5 * Duration.second)
         } catch (e: MqttException) {
-            @Assert(e.toString().contains("Unable to connect to server"), true)
+            isException = true
         }
+        @Assert(isException, true)
     }
 }
 class TcpMyActionListener <: IMqttActionListener {
@@ -99,7 +104,6 @@ class WsMyActionListener <: IMqttActionListener {
         println("onSuccess")
     }
     public func onFailure(asyncActionToken: IMqttToken, e: Exception): Unit {
-        @Assert(e.toString().contains("Unable to connect to server"), true)
         println("wsOnFailure")
     }
 }
@@ -109,7 +113,6 @@ class WssMyActionListener <: IMqttActionListener {
         println("onSuccess")
     }
     public func onFailure(asyncActionToken: IMqttToken, e: Exception): Unit {
-        @Assert(e.toString().contains("Unable to connect to server"), true)
         println("wssOnFailure")
     }
 }

@@ -281,6 +281,16 @@ public class LoggerFactory {
 }
 
 public class MqttLogger <: Logger {
+    /* 日志级别属性 */
+    public mut prop level: LogLevel
+
+    /*
+     * 日志等级映射
+     * 参数 level - 日志等级数字
+     * 返回值 LogLevel - 对应的 LogLevel 日志等级
+     */
+    public static func mapJULLevel(level: Int64): LogLevel {
+
     /*
      * 设置日志输出流
      * 参数 output - 输出流
@@ -4788,6 +4798,22 @@ public class ClientComms {
 #### 14.1 缓冲模块
 ##### 14.1.1 主要接口
 ```cangjie
+public interface IDiscardedBufferMessageCallback {
+    /*
+     * 设置信息舍弃回调
+     * 参数 callback - 回调
+     */
+    func messageDiscarded(message: MqttWireMessage): Unit
+}
+
+public interface IDisconnectedBufferCallback {
+    /*
+     * 发布缓冲的消息
+     * 参数 bufferedMessage - 缓冲的消息
+     */
+    func publishBufferedMessage(bufferedMessage: BufferedMessage): Unit
+}
+
 public class DisconnectedMessageBuffer {
     /*
      * 初始化

@@ -58,13 +58,15 @@ class ClientState {
     public init(
         persistence: MqttClientPersistence,
         tokenStore: CommsTokenStore,
-        callback: ?CommsCallback,
-        clientComms: ClientComms,
+        commsCallback: ?CommsCallback,
+        mqttClientComms: ClientComms,
         pingSender: MqttPingSender,
         highResolutionTimer: HighResolutionTimer
     ) {
-        log.setResourceName(clientComms.getClient().getClientId())
+        log.setResourceName(mqttClientComms.getClient().getClientId())
         log.trace(CLASS_NAME, "<Init>", "")
+        inFlightPubRels = 0
+        actualInFlight = 0
 
         inUseMsgIds = ConcurrentHashMap<Int64, Int64>()
         pendingFlows = SyncList<MqttWireMessage>()
@@ -73,13 +75,11 @@ class ClientState {
         outboundQoS0 = ConcurrentHashMap<Int64, MqttWireMessage>()
         inboundQoS2 = ConcurrentHashMap<Int64, MqttWireMessage>()
         pingCommand = MqttPingReq()
-        inFlightPubRels = 0
-        actualInFlight = 0
 
         this.persistence = persistence
-        this.callback = callback
+        this.callback = commsCallback
         this.tokenStore = tokenStore
-        this.clientComms = clientComms
+        this.clientComms = mqttClientComms
         this.pingSender = pingSender
         this.highResolutionTimer = highResolutionTimer
 
@@ -272,11 +272,11 @@ class ClientState {
                         log.trace(CLASS_NAME, methodName, "606", [key, message])
                     }
                 } else {
-                    // QoS 1 or 2, with no CONFIRM sent...
-                    // Put the SEND to the list of pending messages, ensuring message ID ordering...
+                    // QoS 1 or 2, with no CONFIRM sent..., Put the SEND to the list of pending messages
+                    // ensuring message ID ordering...
                     sendMessage.setDuplicate(true)
                     if (sendMessage.getMessage().getQos() == 2) {
-                        // @TRACE 607=outbound QoS 2 publish key={0} message={1}
+                        //log message: @TRACE 607=outbound QoS 2 publish key={0} message={1}
                         log.trace(CLASS_NAME, methodName, "607", [key, message])
 
                         outboundQoS2.put(sendMessage.getMessageId(), sendMessage)
@@ -507,9 +507,9 @@ class ClientState {
             persistence.remove(getSendPersistenceKey(message))
             tokenStore.removeToken(message)
             if (message.getMessage().getQos() > 0) {
-                // Free this message Id so it can be used again
+                // Will free this message Id, so it can be used again.
                 releaseMessageId(message.getMessageId())
-                // Set the messageId to 0 so if it's ever retried, it will get a new messageId
+                // Here set the messageId to 0, so if it's ever retried, it will get a new messageId.
                 message.setMessageId(0)
             }
 
@@ -599,20 +599,19 @@ class ClientState {
                         [this.keepAliveNanos, lastOutboundActivity, lastInboundActivity, time, lastPing]
                     )
 
-                    // A ping has not been sent but I am not progressing on the current write operation. 
-                    // At this point, assume that the broker has hung and the TCP layer hasn't noticed.                                                                                                                                                  
+                    // A ping has not been sent but I am not progressing on the current write operation. At this point, 
+                    // Assume that the broker has the hung and the TCP layer hasn't noticed.                                                                                                                                                  
                     throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_WRITE_TIMEOUT)
                 }
 
-                // 1. Is a ping required by the client to verify whether the broker is down?                                                                                                                                  
-                //    Condition: ((pingOutstanding == 0 && (time - lastInboundActivity >= keepAlive + delta)))                                                                                                                
-                //    In this case only one ping is sent. If not confirmed, client will assume a lost connection to the broker.                                                                                               
-                // 2. Is a ping required by the broker to keep the client alive?                                                                                                                                              
-                //    Condition: (time - lastOutboundActivity >= keepAlive - delta)                                                                                                                                           
-                //    In this case more than one ping outstanding may be necessary.                                                                                                                                           
-                //    This would be the case when receiving a large message                                                                                                                                                  
-                //    the broker needs to keep receiving a regular ping even if the ping response are queued after the long message                                                                                           
-                //    If lacking to do so, the broker will consider my connection lost and cut my socket.                                                                                                                     
+                // 1. Is a ping required by the client to verify whether the broker is down? Condition: ((pingOutstanding == 0 && (time - lastInboundActivity >= keepAlive + delta)))                                                                                                                
+                //    In this case only one ping is the sent. If not confirmed, 
+                //    This Client will assume a lost connection to the broker.                                                                                               
+                // 2. Is a ping required by the broker to keep the client alive? Condition: (time - lastOutboundActivity >= keepAlive - delta)                                                                                                                                           
+                //    In this case more than one ping outstanding maybe necessary.                                                                                                                                           
+                //    This would be the case when receiving a large message the broker needs to keep receiving a regular ping even if the ping response are queued after the long message                                                                                           
+                //    If lacking to do so, 
+                //    The broker will consider my connection lost and cut my socket.                                                                                                                     
                 if ((pingOutstanding == 0 && (time - lastInboundActivity >= keepAliveNanos - delta)) || (time -
                     lastOutboundActivity >= keepAliveNanos - delta)) {
 
@@ -707,11 +706,9 @@ class ClientState {
                     checkQuiesceLock()
                 } else if (!pendingMessages.isEmpty()) {
 
-                    // If the inflight window is full then messages are not 
-                    // processed until the inflight window has space. 
+                    // If the inflight window is full then messages are not the processed until the inflight window has space. 
                     if (actualInFlight < this.maxInflight) {
-                        // The in flight window is not full so process the 
-                        // first message in the queue
+                        // In flight window is not full so process the first message in the queue
                         result = pendingMessages.get(0).getOrThrow()
                         pendingMessages.remove(0)
                         actualInFlight++
@@ -845,8 +842,8 @@ class ClientState {
             // QoS 1 & 2 notify users of result before removing from
             // persistence
             notifyResult(ack, token.getOrThrow(), mex)
-            // Do not remove publish / delivery token at this stage
-            // do this when the persistence is removed later 
+        // Do not remove publish / delivery token at this stage
+        // do this when the persistence is removed later 
         } else if (ack is MqttPingResp) {
             synchronized(pingOutstandingLock) {
                 pingOutstanding = max(0, pingOutstanding - 1)
@@ -863,8 +860,7 @@ class ClientState {
                 synchronized(queueLock) {
                     if (cleanSession) {
                         clearState()
-                        // Add the connect token back in so that users can be  
-                        // notified when connect completes.
+                        // Add the connect token back in. So that users can be notified when connect is completes.
                         tokenStore.saveToken(token(), ack)
                     }
                     inFlightPubRels = 0
@@ -977,10 +973,15 @@ class ClientState {
                 tokenStore.removeToken(message)
 
                 // @TRACE 645=removed QoS 2 publish/pubrel. key={0}, -1 inFlightPubRels={1}
-                log.trace(CLASS_NAME, methodName, "645", [
-                    ack.getMessageId(),
-                    inFlightPubRels
-                ])
+                log.trace(
+                    CLASS_NAME,
+                    methodName,
+                    "645",
+                    [
+                        ack.getMessageId(),
+                        inFlightPubRels
+                    ]
+                )
             }
 
             checkQuiesceLock()
@@ -1055,11 +1056,10 @@ class ClientState {
             if (cleanSession) {
                 clearState()
             }
-
             pendingMessages.clear()
             pendingFlows.clear()
             synchronized(pingOutstandingLock) {
-                // Reset pingOutstanding to allow reconnects to assume no previous ping.
+                // Reset the pingOutstanding to allow reconnects to assume no previous ping.
                 pingOutstanding = 0
             }
         } catch (e: MqttException) {
@@ -1076,17 +1076,17 @@ class ClientState {
     private func getNextMessageId(): Int64 {
         synchronized(lock) {
             var startingMessageId: Int64 = nextMsgId
-            // Allow two complete passes of the message ID range. This gives
-            // any asynchronous releases a chance to occur
-            var loopCount: Int64 = 0
+            // Allow two complete passes of the message ID range. 
+            // This gives any asynchronous releases a chance to occur
+            var loopCounts: Int64 = 0
             do {
                 nextMsgId++
                 if (nextMsgId > MAX_MSG_ID) {
                     nextMsgId = MIN_MSG_ID
                 }
                 if (nextMsgId == startingMessageId) {
-                    loopCount++
-                    if (loopCount == 2) {
+                    loopCounts++
+                    if (loopCounts == 2) {
                         throw MqttException(MqttException.REASON_CODE_NO_MESSAGE_IDS_AVAILABLE)
                     }
                 }
@@ -1113,18 +1113,23 @@ class ClientState {
 
             synchronized(quiesceLock) {
                 try {
-                    // If token count is not zero there is outbound work to process and 
-                    // if pending flows is not zero there is outstanding work to complete and
-                    // if call back is not quiseced there it needs to complete. 
+                    // If token count is not zero there is outbound work to process.
+                    // and if the pending flows is not zero there is outstanding work to complete.
+                    // and if call back is not quiseced there it needs to complete. 
                     var tokc: Int64 = tokenStore.count()
                     if (tokc > 0 || pendingFlows.size > 0 || !callback.getOrThrow().isQuiesced()) {
-                        // @TRACE 639=wait for outstanding: actualInFlight={0} pendingFlows={1} inFlightPubRels={2} tokens={3}
-                        log.trace(CLASS_NAME, methodName, "639", [
-                            actualInFlight,
-                            pendingFlows.size,
-                            inFlightPubRels,
-                            tokc
-                        ])
+                        //Log message: @TRACE 639=wait for outstanding: actualInFlight={0} pendingFlows={1} inFlightPubRels={2} tokens={3}
+                        log.trace(
+                            CLASS_NAME,
+                            methodName,
+                            "639",
+                            [
+                                actualInFlight,
+                                pendingFlows.size,
+                                inFlightPubRels,
+                                tokc
+                            ]
+                        )
 
                         // wait for outstanding in flight messages to complete and
                         // any pending flows to complete

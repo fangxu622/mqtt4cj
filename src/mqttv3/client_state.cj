@@ -41,7 +41,7 @@ class ClientState {
     private var lastInboundActivity: Duration = Duration.nanosecond * 0
     private var lastPing: Duration = Duration.nanosecond * 0
     private var pingCommand: MqttWireMessage
-    private let pingOutstandingLock: ReentrantMutex = ReentrantMutex()
+    private let pingOutstandingLock_p: ReentrantMutex = ReentrantMutex()
     private var pingOutstanding: Int64 = 0
 
     private var connected_p: Bool = false
@@ -568,7 +568,7 @@ class ClientState {
             // It is 1/10 in minimum keepalive unit.
             var delta: Duration = Duration.nanosecond * 100000
 
-            synchronized(pingOutstandingLock) {
+            synchronized(pingOutstandingLock_p) {
 
                 // Is the broker connection lost because the broker did not reply to my ping?                                                                                                                                 
                 if (pingOutstanding > 0 && (time - lastInboundActivity >= keepAliveNanos + delta)) {
@@ -754,9 +754,9 @@ class ClientState {
         }
         token.internalTok.notifySent()
         if (message is MqttPingReq) {
-            synchronized(pingOutstandingLock) {
+            synchronized(pingOutstandingLock_p) {
                 var time: Duration = highResolutionTimer.duration()
-                synchronized(pingOutstandingLock) {
+                synchronized(pingOutstandingLock_p) {
                     lastPing = time
                     pingOutstanding++
                 }
@@ -845,7 +845,7 @@ class ClientState {
         // Do not remove publish / delivery token at this stage
         // do this when the persistence is removed later 
         } else if (ack is MqttPingResp) {
-            synchronized(pingOutstandingLock) {
+            synchronized(pingOutstandingLock_p) {
                 pingOutstanding = max(0, pingOutstanding - 1)
                 notifyResult(ack, token.getOrThrow(), mex)
                 if (pingOutstanding == 0) {
@@ -1056,9 +1056,9 @@ class ClientState {
             if (cleanSession) {
                 clearState()
             }
-            pendingMessages.clear()
             pendingFlows.clear()
-            synchronized(pingOutstandingLock) {
+            pendingMessages.clear()
+            synchronized(pingOutstandingLock_p) {
                 // Reset the pingOutstanding to allow reconnects to assume no previous ping.
                 pingOutstanding = 0
             }

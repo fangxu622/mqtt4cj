@@ -38,6 +38,7 @@ main(): Int64 {
 public class Tester {
     let tcpServerURI = "tcp://11.22.33.44:8083"
     let wsServerURI = "ws://11.22.33.44:8083"
+
     let wssServerURI = "wss://11.22.33.44:8083"
 
     @TestCase

@@ -12,15 +12,15 @@ from std import socket.*
 from std import console.*
 
 main(): Int64 {
-    let tester = Messageordering()
+    let tester = MessageorError()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
 
 @Test
-public class Messageordering {
-    let className = "Messageordering"
+public class MessageorError {
+    let className = "MessageorError"
     let serverURI_tcp = "tcp://broker.emqx.io:1883"
 
     @TestCase

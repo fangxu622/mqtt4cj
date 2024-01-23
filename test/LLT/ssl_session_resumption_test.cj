@@ -21,9 +21,8 @@ main(): Int64 {
 @Test
 public class SSLSessionResumptionTest {
     let className = "SSLSessionResumptionTest"
-    //let serverURI_ws = "ws://broker.emqx.io:8083"
     let serverURI_ssl = "ssl://broker.emqx.io:8883"
-    let log = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "SendReceiveTest_ws")
+    let log = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, className)
 
     func info1(str: ToString): Unit {
         log.info("SendReceiveTest", "", str.toString())

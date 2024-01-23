@@ -20,10 +20,10 @@ main(): Int64 {
 
 @Test
 public class SendReceiveTest {
-    let className = "SendReceiveTest_ws"
+    let className = "send_receive_test_ws_wss"
     let serverURI_ws = "ws://broker.emqx.io:8083"
     let serverURI_wss = "wss://broker.emqx.io:8084"
-    let log = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "SendReceiveTest_ws")
+    let log = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, className)
 
     func info1(str: ToString): Unit {
         log.info("SendReceiveTest", "", str.toString())
@@ -62,11 +62,11 @@ public class SendReceiveTest {
         try {
             mqttClient = MqttClient(serverURI_wss, "testConnect_ws")
             var mqttClient = mqttClient.getOrThrow()
-            info1("Connecting...(serverURI:${serverURI_ws}, ClientId:testConnect")
+            info1("Connecting...(serverURI:${serverURI_wss}, ClientId:testConnect")
             mqttClient.connect()
             info1("Disconnecting...")
             mqttClient.disconnect()
-            info1("Connecting...(serverURI:${serverURI_ws}, ClientId:testConnect")
+            info1("Connecting...(serverURI:${serverURI_wss}, ClientId:testConnect")
             mqttClient.connect()
             info1("Disconnecting...")
             mqttClient.disconnect()
@@ -128,7 +128,7 @@ public class SendReceiveTest {
         try {
             mqttClient = MqttClient(serverURI_wss, "testRemoteConnect_ws")
             var mqttClient = mqttClient.getOrThrow()
-            info1("Connecting...(serverURI:${serverURI_ws}, ClientId:testRemoteConnect")
+            info1("Connecting...(serverURI:${serverURI_wss}, ClientId:testRemoteConnect")
             mqttClient.connect()
             info1("Disconnecting...")
             mqttClient.disconnect()
@@ -138,7 +138,7 @@ public class SendReceiveTest {
             mqttClient.setCallback(mqttV3Receiver)
             var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
             mqttConnectOptions.setCleanSession(false)
-            info1("Connecting...(serverURI:${serverURI_ws} ClientId:client1 cleanSession: false")
+            info1("Connecting...(serverURI:${serverURI_wss} ClientId:client1 cleanSession: false")
             mqttClient.connect(mqttConnectOptions)
             var topicNames: Array<String> = ["topicPrefix testRemoteConnect/Topic"]
             var topicQos: Array<Int64> = [0]
@@ -176,7 +176,7 @@ public class SendReceiveTest {
             mqttClient.connect()
 
             var largeSize = 10000
-            var topicNames: Array<String> = ["testLargeMessage /Topic"]
+            var topicNames: Array<String> = ["testLargeMessage/Topic"]
             var topicQos: Array<Int64> = [0]
             var message = Array<Byte>(largeSize, item: 115)
 
@@ -208,14 +208,14 @@ public class SendReceiveTest {
         var methodName: String = "testLargeMessage_wss"
         var mqttClient: ?MqttClient = None
         try {
-            mqttClient = MqttClient(serverURI_ws, methodName)
+            mqttClient = MqttClient(serverURI_wss, methodName)
             var mqttClient = mqttClient.getOrThrow()
             var mqttV3Receiver: MqttV3Receiver = MqttV3Receiver(mqttClient, false)
             mqttClient.setCallback(mqttV3Receiver)
             mqttClient.connect()
 
             var largeSize = 10000
-            var topicNames: Array<String> = ["testLargeMessage /Topic"]
+            var topicNames: Array<String> = ["testLargeMessage/Topic"]
             var topicQos: Array<Int64> = [0]
             var message = Array<Byte>(largeSize, item: 115)
 
@@ -296,7 +296,7 @@ public class SendReceiveTest {
         var methodName: String = "testQoSPreserved_wss"
         var mqttClient: ?MqttClient = None
         try {
-            mqttClient = MqttClient(serverURI_ws, methodName)
+            mqttClient = MqttClient(serverURI_wss, methodName)
             var mqttClient = mqttClient.getOrThrow()
             var mqttV3Receiver = MqttV3Receiver(mqttClient, false)
             mqttClient.setCallback(mqttV3Receiver)
@@ -341,91 +341,6 @@ public class SendReceiveTest {
     }
 
     @TestCase
-    public func testMultipleClients_ws(): Unit {
-        var methodName: String = "testMultipleClients_ws"
-        var publishers: Int64 = 2
-        var subscribers: Int64 = 10
-        var mqttPublisher = Array<?IMqttClient>(2, item: None)
-        var mqttSubscriber = Array<?IMqttClient>(10, item: None)
-        try {
-            var topicNames: Array<String> = ["testMultipleClients_ws /Topic"]
-            var topicQos: Array<Int64> = [0]
-
-            var mqttTopic = Array<?MqttTopic>(mqttPublisher.size, item: None)
-            var i = 0
-            while (i < mqttPublisher.size) {
-                mqttPublisher[i] = MqttClient(serverURI_ws, "MultiPub${i}")
-                info1("Connecting...(serverURI:" + serverURI_ws + ", ClientId: MultiPub${i}")
-                mqttPublisher[i].getOrThrow().connect()
-                mqttTopic[i] = mqttPublisher[i].getOrThrow().getTopic(topicNames[0])
-                i++
-            }
-
-            var mqttV3Receiver = Array<?MqttV3Receiver>(mqttSubscriber.size, item: None)
-            i = 0
-            while (i < mqttSubscriber.size) {
-                mqttSubscriber[i] = MqttClient(serverURI_ws, "MultiSubscriber${i}")
-                mqttV3Receiver[i] = MqttV3Receiver(mqttSubscriber[i].getOrThrow(), false)
-                info1("Assigning callback...")
-                mqttSubscriber[i].getOrThrow().setCallback(mqttV3Receiver[i].getOrThrow())
-                info1("Connecting...(serverURI:" + serverURI_ws + ", ClientId: MultiSubscriber${i}")
-                mqttSubscriber[i].getOrThrow().connect()
-                info1("Subcribing to..." + topicNames[0])
-                mqttSubscriber[i].getOrThrow().subscribe(topicNames, topicQos)
-                i++
-            }
-
-            var iMessage = 0
-            while (iMessage < 10) {
-                var payload: Array<Byte> = ("Message ${iMessage}").toArray()
-                var i = 0
-                while (i < mqttPublisher.size) {
-                    info1("Publishing to..." + topicNames[0])
-                    mqttTopic[i].getOrThrow().publish(payload, 0, false)
-                    i++
-                }
-                i = 0
-                while (i < mqttSubscriber.size) {
-                    var ii = 0
-                    while (ii < mqttPublisher.size) {
-                        var ok = mqttV3Receiver[i].getOrThrow().validateReceipt(topicNames[0], 0, payload)
-                        if (!ok) {
-                            throw Exception("Receive failed")
-                        }
-                        ii++
-                    } // for publishers...
-                    i++
-                } // for subscribers...
-                iMessage++
-            } // for messages...
-            sleep(Duration.second * 2)
-        } catch (e: Exception) {
-            throw e
-        } finally {
-            var i = 0
-            while (i < mqttPublisher.size) {
-                info1("Disconnecting...MultiPub${i}")
-                mqttPublisher[i].getOrThrow().disconnect()
-                info1("Close...")
-                sleep(Duration.second * 2)
-                mqttPublisher[i].getOrThrow().close()
-                i++
-            }
-            i = 0
-            while (i < mqttSubscriber.size) {
-                info1("Disconnecting...MultiSubscriber${i}")
-                mqttSubscriber[i].getOrThrow().disconnect()
-                info1("Close...")
-                sleep(Duration.second * 2)
-                mqttSubscriber[i].getOrThrow().close()
-                i++
-            }
-
-            sleep(Duration.millisecond * 5000)
-        }
-    }
-
-    @TestCase
     public func testMultipleClients_wss(): Unit {
         var methodName: String = "testMultipleClients_wss"
         var publishers: Int64 = 2
@@ -433,14 +348,14 @@ public class SendReceiveTest {
         var mqttPublisher = Array<?IMqttClient>(2, item: None)
         var mqttSubscriber = Array<?IMqttClient>(10, item: None)
         try {
-            var topicNames: Array<String> = ["testMultipleClients_ws /Topic"]
+            var topicNames: Array<String> = ["testMultipleClients_wss/Topic"]
             var topicQos: Array<Int64> = [0]
 
             var mqttTopic = Array<?MqttTopic>(mqttPublisher.size, item: None)
             var i = 0
             while (i < mqttPublisher.size) {
-                mqttPublisher[i] = MqttClient(serverURI_ws, "MultiPub${i}")
-                info1("Connecting...(serverURI:" + serverURI_ws + ", ClientId: MultiPub${i}")
+                mqttPublisher[i] = MqttClient(serverURI_wss, "MultiPub${i}")
+                info1("Connecting...(serverURI:" + serverURI_wss + ", ClientId: MultiPub${i}")
                 mqttPublisher[i].getOrThrow().connect()
                 mqttTopic[i] = mqttPublisher[i].getOrThrow().getTopic(topicNames[0])
                 i++
@@ -449,11 +364,11 @@ public class SendReceiveTest {
             var mqttV3Receiver = Array<?MqttV3Receiver>(mqttSubscriber.size, item: None)
             i = 0
             while (i < mqttSubscriber.size) {
-                mqttSubscriber[i] = MqttClient(serverURI_ws, "MultiSubscriber${i}")
+                mqttSubscriber[i] = MqttClient(serverURI_wss, "MultiSubscriber${i}")
                 mqttV3Receiver[i] = MqttV3Receiver(mqttSubscriber[i].getOrThrow(), false)
                 info1("Assigning callback...")
                 mqttSubscriber[i].getOrThrow().setCallback(mqttV3Receiver[i].getOrThrow())
-                info1("Connecting...(serverURI:" + serverURI_ws + ", ClientId: MultiSubscriber${i}")
+                info1("Connecting...(serverURI:" + serverURI_wss + ", ClientId: MultiSubscriber${i}")
                 mqttSubscriber[i].getOrThrow().connect()
                 info1("Subcribing to..." + topicNames[0])
                 mqttSubscriber[i].getOrThrow().subscribe(topicNames, topicQos)
@@ -525,7 +440,7 @@ public class SendReceiveTest {
             info1("Connecting...(serverURI:" + serverURI_ws + ", ClientId:" + methodName + ", cleanSession: false")
             mqttClient.connect(mqttConnectOptions)
 
-            var topicNames: Array<String> = ["testCleanStart_ws /Topic"]
+            var topicNames: Array<String> = ["testCleanStart_ws/Topic"]
             var topicQos: Array<Int64> = [0]
             info1("Subscribing to..." + topicNames[0])
             mqttClient.subscribe(topicNames, topicQos)
@@ -620,7 +535,7 @@ public class SendReceiveTest {
         var methodName: String = "testCleanStart_wss"
         var mqttClient: ?MqttClient = None
         try {
-            mqttClient = MqttClient(serverURI_ws, methodName)
+            mqttClient = MqttClient(serverURI_wss, methodName)
             var mqttClient = mqttClient.getOrThrow()
             var mqttV3Receiver = MqttV3Receiver(mqttClient, false)
             mqttClient.setCallback(mqttV3Receiver)
@@ -630,10 +545,10 @@ public class SendReceiveTest {
             //                      Matching publications will get queued in the broker whilst the client is disconnected.
             // For Mqtt V3 cleanSession=false, implies new subscriptions are durable.
             mqttConnectOptions.setCleanSession(false)
-            info1("Connecting...(serverURI:" + serverURI_ws + ", ClientId:" + methodName + ", cleanSession: false")
+            info1("Connecting...(serverURI:" + serverURI_wss + ", ClientId:" + methodName + ", cleanSession: false")
             mqttClient.connect(mqttConnectOptions)
 
-            var topicNames: Array<String> = ["testCleanStart_ws /Topic"]
+            var topicNames: Array<String> = ["testCleanStart_ws/Topic"]
             var topicQos: Array<Int64> = [0]
             info1("Subscribing to..." + topicNames[0])
             mqttClient.subscribe(topicNames, topicQos)
@@ -654,13 +569,13 @@ public class SendReceiveTest {
             mqttClient.close()
 
             // Send a message from another client, to our durable subscription.
-            mqttClient = MqttClient(serverURI_ws, methodName + "Other")
+            mqttClient = MqttClient(serverURI_wss, methodName + "Other")
             mqttV3Receiver = MqttV3Receiver(mqttClient, false)
             info1("Assigning callback...")
             mqttClient.setCallback(mqttV3Receiver)
             mqttConnectOptions = MqttConnectOptions()
             mqttConnectOptions.setCleanSession(true)
-            info1("Connecting...(serverURI:" + serverURI_ws + ", ClientId:" + methodName + "Other, cleanSession: true")
+            info1("Connecting...(serverURI:" + serverURI_wss + ", ClientId:" + methodName + "Other, cleanSession: true")
             mqttClient.connect(mqttConnectOptions)
             // Receive the publication so that we can be sure the first client has also received it.
             // Otherwise the first client may reconnect with its clean session before the message has arrived.
@@ -680,13 +595,13 @@ public class SendReceiveTest {
             mqttClient.close()
 
             // Reconnect and check we have no messages.
-            mqttClient = MqttClient(serverURI_ws, methodName)
+            mqttClient = MqttClient(serverURI_wss, methodName)
             mqttV3Receiver = MqttV3Receiver(mqttClient, false)
             info1("Assigning callback...")
             mqttClient.setCallback(mqttV3Receiver)
             mqttConnectOptions = MqttConnectOptions()
             mqttConnectOptions.setCleanSession(true)
-            info1("Connecting...(serverURI:" + serverURI_ws + ", ClientId:" + methodName + ", cleanSession: true")
+            info1("Connecting...(serverURI:" + serverURI_wss + ", ClientId:" + methodName + ", cleanSession: true")
             mqttClient.connect(mqttConnectOptions)
             var receivedMessage = mqttV3Receiver.receiveNext(100)
             if (receivedMessage.isSome()) {

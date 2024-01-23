@@ -1,0 +1,70 @@
+// 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
+// 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
+from mqtt4cj import mqttv3.*
+from std import io.*
+
+@Test
+public class Tester {
+    @TestCase
+    func t1(): Unit {
+        let msg = MqttMessage(b"asd")
+        msg.setQos(1)
+        let mqttPublish = MqttPublish("mymsg", msg)
+        mqttPublish.setMessageId(125)
+        let mqttPubRec = MqttPubRec(mqttPublish)
+        let mqttPubRel = MqttPubRel(mqttPubRec)
+
+        mqttPubRel.setMessageId(125)
+        mqttPubRel.setDuplicate(true)
+
+        let str = #"PUBREL msgId 125"#
+        @PowerAssert(mqttPubRel.toString() == str)
+        @PowerAssert(mqttPubRel.isMessageIdRequired() == true)
+        // @PowerAssert(mqttPubRel.getMessage().toString() == "asd")
+        @PowerAssert(mqttPubRel.getKey() == "125")
+        // @PowerAssert(mqttPubRel.getTopicName() == "mymsg")
+        @PowerAssert(mqttPubRel.getType() == 6)
+
+        // mqttPubRel.setToken()
+        // @PowerAssert(mqttPubRel.getToken() == )
+
+        @PowerAssert(mqttPubRel.getPayload() == [])
+        @PowerAssert(mqttPubRel.getPayloadBytes() == [])
+        @PowerAssert(mqttPubRel.getPayloadOffset() == 0)
+        @PowerAssert(mqttPubRel.getPayloadLength() == 0)
+
+        @PowerAssert(mqttPubRel.getHeader() == [106, 2, 0, 125])
+        @PowerAssert(mqttPubRel.getHeaderBytes() == [106, 2, 0, 125])
+        @PowerAssert(mqttPubRel.getHeaderOffset() == 0)
+        @PowerAssert(mqttPubRel.getHeaderLength() == 4)
+    }
+    @TestCase
+    func t2(): Unit {
+        let msg = MqttMessage(b"asd")
+        let mqttPubRel = MqttPubRel([0,33])
+
+        mqttPubRel.setMessageId(125)
+        mqttPubRel.setDuplicate(true)
+
+        let str = #"PUBREL msgId 125"#
+        @PowerAssert(mqttPubRel.toString() == str)
+        @PowerAssert(mqttPubRel.isMessageIdRequired() == true)
+        // @PowerAssert(mqttPubRel.getMessage().toString() == "asd")
+        @PowerAssert(mqttPubRel.getKey() == "125")
+        // @PowerAssert(mqttPubRel.getTopicName() == "mymsg")
+        @PowerAssert(mqttPubRel.getType() == 6)
+
+        // mqttPubRel.setToken()
+        // @PowerAssert(mqttPubRel.getToken() == )
+
+        @PowerAssert(mqttPubRel.getPayload() == [])
+        @PowerAssert(mqttPubRel.getPayloadBytes() == [])
+        @PowerAssert(mqttPubRel.getPayloadOffset() == 0)
+        @PowerAssert(mqttPubRel.getPayloadLength() == 0)
+
+        @PowerAssert(mqttPubRel.getHeader() == [106, 2, 0, 125])
+        @PowerAssert(mqttPubRel.getHeaderBytes() == [106, 2, 0, 125])
+        @PowerAssert(mqttPubRel.getHeaderOffset() == 0)
+        @PowerAssert(mqttPubRel.getHeaderLength() == 4)
+    }
+}

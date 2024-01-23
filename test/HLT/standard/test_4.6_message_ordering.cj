@@ -35,7 +35,7 @@ public class Messageordering {
 
             mqttClient.connect()
 
-            let topicNames: Array<String> = ["Messagereceipt /Topic"]
+            let topicNames: Array<String> = ["Messagereceipt_4.6 /Topic"]
             let topicQos: Array<Int64> = [0]
             mqttClient.subscribe(topicNames, topicQos)
 
@@ -43,7 +43,7 @@ public class Messageordering {
             var mqttTopic: MqttTopic = mqttClient.getTopic(topicNames[0])
 
             let fut: Future<Bool> = spawn {
-                let mqttClient2 = MqttClient(serverURI_tcp, "Messagereceipt2")
+                let mqttClient2 = MqttClient(serverURI_tcp, "Messagereceipt_4.62")
                 var mqttV3Receiver2 = MqttV3Receiver(mqttClient2, false)
                 mqttClient2.setCallback(mqttV3Receiver2)
 
@@ -59,7 +59,7 @@ public class Messageordering {
             }
 
             let fut2: Future<Bool> = spawn {
-                let mqttClient2 = MqttClient(serverURI_tcp, "Messagereceipt3")
+                let mqttClient2 = MqttClient(serverURI_tcp, "Messagereceipt_4.63")
                 var mqttV3Receiver2 = MqttV3Receiver(mqttClient2, false)
                 mqttClient2.setCallback(mqttV3Receiver2)
 
@@ -74,7 +74,7 @@ public class Messageordering {
             }
 
             let fut3: Future<Bool> = spawn {
-                let mqttClient2 = MqttClient(serverURI_tcp, "Messagereceipt4")
+                let mqttClient2 = MqttClient(serverURI_tcp, "Messagereceipt_4.64")
                 var mqttV3Receiver2 = MqttV3Receiver(mqttClient2, false)
                 mqttClient2.setCallback(mqttV3Receiver2)
 
@@ -132,7 +132,7 @@ public class Messageordering {
 public class MqttV3Receiver <: MqttCallback {
     let automaticReconnect: Bool
     let client: IMqttClient
-    static let className: String = "MqttV3Receiver"
+    static let className: String = "MqttV3Receiver_4.6"
     static let TRACE_GROUP: String = "Test"
     private let reportStream: ConsoleWriter = Console.stdOut
     private var reportConnectionLoss = true

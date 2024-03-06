@@ -14,3 +14,6 @@ temp_ci_lib
 *.gcda
 *.gcno
 .cache
+cjpm.lock
+cjpm.toml
+test_temp/

@@ -15,5 +15,4 @@ temp_ci_lib
 *.gcno
 .cache
 cjpm.lock
-cjpm.toml
 test_temp/

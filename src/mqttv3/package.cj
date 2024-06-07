@@ -43,6 +43,7 @@ func readOneByte(input: InputStream, arr: Array<Byte>): Byte {
     }
     arr[0]
 }
+
 func readUInt16(input: InputStream): Int64 {
     let shortArray: Array<UInt8> = [0u8, 0u8]
     let num: Int64 = input.read(shortArray[..2])
@@ -66,18 +67,7 @@ func byte2Int64(arr: Array<UInt8>): Array<Int64> {
 }
 
 let LOGGER = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "Global")
-
 let EMPTY_BYTE_ARRAY: Array<Byte> = []
-
-extend Thread {
-    operator func ==(that: Thread): Bool {
-        this.id == that.id
-        this.name == that.name
-    }
-    operator func !=(that: Thread): Bool {
-        !(this == that)
-    }
-}
 
 func toString(any: Any, isNone!: Bool = false, objName!: String = "Any", secure!: Bool = false): String {
     if (let Some(v) <- any as ToString) {

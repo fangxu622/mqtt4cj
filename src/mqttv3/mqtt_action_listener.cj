@@ -140,7 +140,7 @@ class ConnectActionListener <: IMqttActionListener {
             if (originalMqttVersion == MqttConnectOptions.MQTT_VERSION_DEFAULT) {
                 connOptions.setMqttVersion(MqttConnectOptions.MQTT_VERSION_DEFAULT)
             }
-            let ex: MqttException = (exception as MqttException).getOrDefault { => MqttException(exception)}
+            let ex: MqttException = (exception as MqttException).getOrDefault {=> MqttException(exception)}
             userToken.internalTok.markComplete(None, ex)
             userToken.internalTok.notifyComplete()
             userToken.internalTok.setClient(this.client)

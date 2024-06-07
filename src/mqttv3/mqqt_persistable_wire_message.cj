@@ -15,7 +15,7 @@ public abstract class MqttPersistableWireMessage <: MqttWireMessage & MqttPersis
      * Returns the header bytes in an array.
      * The bytes start at {@link #getHeaderOffset()}
      * and continue for {@link #getHeaderLength()}.
-     * @return the header bytes. 
+     * @return the header bytes.
      * @throws MqttPersistenceException if an error occurs getting the Header Bytes
      */
     public func getHeaderBytes(): Array<UInt8> {
@@ -39,7 +39,7 @@ public abstract class MqttPersistableWireMessage <: MqttWireMessage & MqttPersis
      * Returns the offset of the header within the byte array returned by {@link #getHeaderBytes()}.
      * @return the header offset.
      * @throws MqttPersistenceException if an error occurs getting the Header offset
-     * 
+     *
      */
     public func getHeaderOffset(): Int64 {
         return 0
@@ -49,7 +49,7 @@ public abstract class MqttPersistableWireMessage <: MqttWireMessage & MqttPersis
      * Returns the payload bytes in an array.
      * The bytes start at {@link #getPayloadOffset()}
      * and continue for {@link #getPayloadLength()}.
-     * @return the payload bytes.  
+     * @return the payload bytes.
      * @throws MqttPersistenceException if an error occurs getting the Payload Bytes
      */
     public func getPayloadBytes(): Array<UInt8> {
@@ -73,7 +73,7 @@ public abstract class MqttPersistableWireMessage <: MqttWireMessage & MqttPersis
      * Returns the offset of the payload within the byte array returned by {@link #getPayloadBytes()}.
      * @return the payload offset.
      * @throws MqttPersistenceException if an error occurs getting the Payload Offset
-     * 
+     *
      */
     public func getPayloadOffset(): Int64 {
         return 0
@@ -199,7 +199,7 @@ public class MqttPublish <: MqttPersistableWireMessage {
 
     /**
      * supply the payload bytes.
-     * 
+     *
      * @return The payload byte array
      * @throws MqttException
      *             if an exception occurs whilst getting the payload

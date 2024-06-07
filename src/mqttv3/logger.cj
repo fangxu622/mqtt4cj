@@ -122,7 +122,7 @@ public class MqttLogger <: Logger {
     }
 
     /**
-     * 
+     *
      * @param logMsgCatalog  The resource bundle associated with this logger
      * @param loggerID            The suffix for the loggerName (will be appeneded to org.eclipse.paho.client.mqttv3
      * @param resourceContext    A context for the logger e.g. clientID or appName...
@@ -149,7 +149,7 @@ public class MqttLogger <: Logger {
      * Check if a message of the given level would actually be logged by this
      * logger. This check is based on the Loggers effective level, which may be
      * inherited from its parent.
-     * 
+     *
      * @param level
      *            a message logging level.
      * @return true if the given message level is currently being logged.
@@ -498,7 +498,8 @@ public class MqttLogger <: Logger {
         var logRecord: String = ""
         var exception: String = getStackTrace(thrown)
         //INFO     23-11-23  16:56:56.0036     sourceClass      sourceMethod               1    resourceName : formattedWithArgs
-        logRecord = "${sourceClass}  ${sourceMethod}  ${Thread.currentThread.id}  ${resourceName}  ${formattedWithArgs}${exception}"
+        // logRecord = "${sourceClass}  ${sourceMethod}  ${Thread.currentThread.id}  ${resourceName}  ${formattedWithArgs}${exception}"
+        logRecord = "${sourceClass}  ${sourceMethod}  ${resourceName}  ${formattedWithArgs}${exception}"
         try {
             julLogger.log(julLevel, logRecord)
         } catch (_) {
@@ -549,7 +550,7 @@ public class MqttLogger <: Logger {
 
     /**
      * Format a log message without causing it to be written to the log.
-     * 
+     *
      * @param msg
      *            The key in the message localization catalog for the message or
      *            the actual message itself. During formatting, if the logger
@@ -574,7 +575,7 @@ public class MqttLogger <: Logger {
 }
 
 let LOG_LEVEL = {
-     => try {
+    => try {
         MqttLogger.mapJULLevel(Int64.parse(getEnv("LOGLEVEL") ?? "4"))
     } catch (_) {
         INFO
@@ -587,11 +588,11 @@ public class LoggerFactory {
     private static var MqttLoggerClassName: String = "MqttLogger"
 
     /**
-     * Find or create a logger for a named package/class. 
-     * If a logger has already been created with the given name 
+     * Find or create a logger for a named package/class.
+     * If a logger has already been created with the given name
      * it is returned. Otherwise a new logger is created. By default a logger
      * that uses java.util.logging will be returned.
-     * 
+     *
      * @param messageCatalogName the resource bundle containing the logging messages.
      * @param loggerID  unique name to identify this logger.
      * @return a suitable Logger.

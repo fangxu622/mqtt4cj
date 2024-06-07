@@ -28,6 +28,9 @@ class CommsReceiver {
 
     private var tokenStore: CommsTokenStore
 
+    // deadlock check
+    var safeStop = true
+
     public init(clientComms: ClientComms, clientState: ClientState, tokenStore: CommsTokenStore, input: InputStream) {
         this.input = MqttInputStream(clientState, input)
         this.clientComms = clientComms
@@ -89,7 +92,7 @@ class CommsReceiver {
         // This and the clause above will prevent a thread from waiting for itself.
         if (isRunning) {
             try {
-                if (receiverFuture().thread != Thread.currentThread) {
+                if (safeStop) {
                     receiverFuture?.cancel()
                     receiverFuture?.get(SHUTDOWN_TIMEOUT.toNanoseconds())
                 }
@@ -99,7 +102,7 @@ class CommsReceiver {
         log.trace(CLASS_NAME, methodName, "851")
     }
 
-    public func run(): Unit {
+    private func run(): Unit {
         Thread.currentThread.name = threadName
         let methodName: String = "run"
         var token: ?MqttToken = None
@@ -161,6 +164,7 @@ class CommsReceiver {
                         target_state = CommsReceiverState.STOPPED
                     }
                     // Token maybe null but that is handled in shutdown
+                    this.safeStop = false
                     clientComms.shutdownConnection(token, ex)
                 } catch (ioe: IOException | IllegalStateException | SocketException) {
                     // @TRACE 853=Stopping due to IOException
@@ -173,10 +177,9 @@ class CommsReceiver {
                         // DISCONNECT and ends the socket before we complete. As such,
                         // only shutdown the connection if we're not already shutting down.
                         if (!clientComms.isDisconnecting()) {
-                            clientComms.shutdownConnection(
-                                token,
-                                MqttException(MqttException.REASON_CODE_CONNECTION_LOST, ioe)
-                            )
+                            this.safeStop = false
+                            clientComms.shutdownConnection(token,
+                                MqttException(MqttException.REASON_CODE_CONNECTION_LOST, ioe))
                         }
                     }
                 } finally {

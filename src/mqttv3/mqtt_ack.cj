@@ -75,7 +75,7 @@ public class MqttConnack <: MqttAck {
      * Returns a key associated with the message. For most message types this will
      * be unique. For connect, disconnect and ping only one message of this type is
      * allowed so a fixed key will be returned
-     * 
+     *
      * @return key a key associated with the message
      */
     public func getKey(): String {
@@ -128,7 +128,7 @@ public class MqttPingResp <: MqttAck {
      * Returns a key associated with the message. For most message types this will
      * be unique. For connect, disconnect and ping only one message of this type is
      * allowed so a fixed key will be returned
-     * 
+     *
      * @return key a key associated with the message
      */
     public func getKey(): String {

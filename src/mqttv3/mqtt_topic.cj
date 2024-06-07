@@ -40,7 +40,7 @@ public class MqttTopic {
      * create a new {@link MqttMessage} object with a byte array payload and the
      * specified QoS, and then publish it. All other values in the message will be
      * set to the defaults.
-     * 
+     *
      * @param payload
      *            the byte array to use as the payload
      * @param qos
@@ -107,7 +107,7 @@ public class MqttTopic {
 
     /**
      * Returns a string representation of this topic.
-     * 
+     *
      * @return a string representation of this topic.
      */
     public func toString(): String {

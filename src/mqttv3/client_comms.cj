@@ -140,7 +140,7 @@ public class ClientComms {
      * @param pingSender
      * @param highResolutionTimer
      * @return ClientComms
-	 * @throws MqttException
+     * @throws MqttException
      */
     public static func build(
         client: IMqttAsyncClient,
@@ -269,7 +269,7 @@ public class ClientComms {
 
                     if (isConnecting()) {
                         throw MqttException(MqttException.REASON_CODE_CONNECT_IN_PROGRESS)
-                    } 
+                    }
                     if (isConnected()) {
                         throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_CLIENT_CONNECTED)
                     }
@@ -355,7 +355,7 @@ public class ClientComms {
      * connect complete
      * @param cack
      * @param mex
-	 * @throws MqttException
+     * @throws MqttException
      */
     public func connectComplete(cack: MqttConnack, mex: ?MqttException): Unit {
         let methodName: String = "connectComplete"
@@ -421,7 +421,10 @@ public class ClientComms {
         try {
             if (let Some(arr) <- _networkModules) {
                 let networkModule: NetworkModule = arr[networkModuleIndex]
-                networkModule.stop()
+                match (networkModule) {
+                    case v: WebSocketNetworkModule => v.stop()
+                    case _ => networkModule.stop()
+                }
             }
         } catch (ioe: Exception) {
             // Ignore as we are shutting down
@@ -444,7 +447,7 @@ public class ClientComms {
             // Ignore as we are shutting down
         }
 
-        if(_sender.isSome()){
+        if (_sender.isSome()) {
             sender.stop()
         }
 
@@ -530,7 +533,7 @@ public class ClientComms {
      * @param disconnect
      * @param quiesceTimeout
      * @param token
-	 * @throws MqttException
+     * @throws MqttException
      */
     public func disconnect(disconnect: MqttDisconnect, quiesceTimeout: Duration, token: MqttToken): Unit {
         let methodName: String = "disconnect"
@@ -547,11 +550,6 @@ public class ClientComms {
                 // @TRACE 219=failed: already disconnecting
                 log.trace(CLASS_NAME, methodName, "219")
                 throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_CLIENT_DISCONNECTING)
-            } else if (Thread.currentThread == callback.getThread()()) {
-                // @TRACE 210=failed: called on callback thread
-                log.trace(CLASS_NAME, methodName, "210")
-                // Not allowed to call disconnect() from the callback, as it will deadlock.
-                throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_CLIENT_DISCONNECT_PROHIBITED)
             }
 
             // @TRACE 218=state=DISCONNECTING
@@ -566,7 +564,7 @@ public class ClientComms {
      * close force
      * @param quiesceTimeout
      * @param disconnectTimeout
-	 * @throws MqttException
+     * @throws MqttException
      */
     public func disconnectForcibly(quiesceTimeout: Duration, disconnectTimeout: Duration): Unit {
         disconnectForcibly(quiesceTimeout, disconnectTimeout, true)
@@ -595,8 +593,7 @@ public class ClientComms {
                 // Wait util the disconnect packet sent with timeout
                 token.waitForCompletion(disconnectTimeout)
             }
-        } catch (ex: Exception) {
-            // ignore, probably means we failed to send the disconnect packet.
+        } catch (ex: Exception) { // ignore, probably means we failed to send the disconnect packet.
         } finally {
             token.internalTok.markComplete(None, None)
             shutdownConnection(token, None)
@@ -932,7 +929,7 @@ class ConnectBG {
         furture.thread.name = threadName
     }
 
-    public func run(): Unit {
+    private func run(): Unit {
         let methodName: String = "connectBG:run"
         var mqttEx: ?MqttException = None
         // @TRACE 220=>
@@ -1012,7 +1009,7 @@ class DisconnectBG {
         furture.thread.name = threadName()
     }
 
-    public func run(): Unit {
+    private func run(): Unit {
         let methodName: String = "disconnectBG:run"
         // @TRACE 221=>
         clientComms.log.trace(clientComms.CLASS_NAME, methodName, "221")

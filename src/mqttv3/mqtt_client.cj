@@ -136,7 +136,7 @@ public class MqttClient <: IMqttClient {
      * @throws IllegalArgumentException if the clientId is None or is greater than 65535 characters in size
      * @throws MqttException            if any other problem was encountered
      */
-    public init(serverURI: String, clientId: String, persistence: MqttClientPersistence) {
+    public init(serverURI: String, clientId: String, persistence: ?MqttClientPersistence) {
         aClient = MqttAsyncClient.build(serverURI, clientId, persistence: persistence)
     }
 
@@ -328,7 +328,8 @@ public class MqttClient <: IMqttClient {
      * @param messageListeners - ?Array<?IMqttMessageListener>
      * @throws MqttException
      */
-    public func subscribe(topicFilters: Array<String>, qos: Array<Int64>, messageListeners: ?Array<?IMqttMessageListener>): Unit {
+    public func subscribe(topicFilters: Array<String>, qos: Array<Int64>,
+        messageListeners: ?Array<?IMqttMessageListener>): Unit {
         let tok: IMqttToken = aClient.subscribe(topicFilters, qos, None, None, messageListeners)
         tok.waitForCompletion(getTimeToWait())
         let grantedQos: Array<Int64> = tok.getGrantedQos()

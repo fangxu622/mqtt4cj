@@ -28,6 +28,9 @@ class CommsSender {
 
     private var tokenStore: CommsTokenStore
 
+    // deadlock check
+    var safeStop = true
+
     public init(clientComms: ClientComms, clientState: ClientState, tokenStore: CommsTokenStore, output: OutputStream) {
         this.output = MqttOutputStream(clientState, output)
         this.clientComms = clientComms
@@ -47,11 +50,9 @@ class CommsSender {
             if (current_state == CommsSenderState.STOPPED && target_state == CommsSenderState.STOPPED) {
                 target_state = CommsSenderState.RUNNING
                 current_state = CommsSenderState.RUNNING
-                senderFuture = Option.Some(
-                    spawn {
-                        this.run()
-                    }
-                )
+                senderFuture = Option.Some(spawn {
+                    this.run()
+                })
             }
         }
 
@@ -92,7 +93,7 @@ class CommsSender {
         }
         // This and the clause above will prevent a thread from waiting for itself.
         if (isRunning) {
-            if (senderFuture.isSome() && senderFuture().thread != Thread.currentThread) {
+            if (safeStop) {
                 try {
                     senderFuture?.cancel()
                     senderFuture?.get(SHUTDOWN_TIMEOUT.toNanoseconds())
@@ -103,7 +104,7 @@ class CommsSender {
         log.trace(CLASS_NAME, methodName, "801")
     }
 
-    public func run(): Unit {
+    private func run(): Unit {
         Thread.currentThread.name = threadName
         let methodName: String = "run"
         var message: ?MqttWireMessage = None
@@ -187,6 +188,7 @@ class CommsSender {
         synchronized(lifecycle) {
             target_state = CommsSenderState.STOPPED
         }
+        this.safeStop = false
         clientComms.shutdownConnection(None, mex)
     }
 

@@ -227,8 +227,7 @@ public interface MqttClientPersistence <: Resource {
  *
  */
 public class MemoryPersistence <: MqttClientPersistence {
-    private var data: ?HashMap<String, MqttPersistable> = None
-
+    private var data: ?ConcurrentHashMap<String, MqttPersistable> = None
     /*
      * @see mqttv3.MqttClientPersistence#close()
      */
@@ -245,7 +244,7 @@ public class MemoryPersistence <: MqttClientPersistence {
      */
     public func keys(): Iterator<String> {
         checkIsOpen()
-        return data().keys() |> skip<String>(0)
+        return data() |> map<(String, MqttPersistable), String> {kv => kv[0]}
     }
 
     /*
@@ -260,7 +259,7 @@ public class MemoryPersistence <: MqttClientPersistence {
      * @see mqttv3.MqttClientPersistence#open(String, String)
      */
     public func open(_: String, _: String): Unit {
-        this.data = HashMap<String, MqttPersistable>()
+        this.data = ConcurrentHashMap<String, MqttPersistable>()
     }
 
     /*
@@ -300,7 +299,7 @@ public class MemoryPersistence <: MqttClientPersistence {
      * @throws MqttPersistenceException if the persistence has not been opened.
      */
     private func checkIsOpen(): Unit {
-        data.getOrThrow { => MqttPersistenceException()}
+        data.getOrThrow {=> MqttPersistenceException()}
     }
 }
 
@@ -393,7 +392,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
      * @throws MqttPersistenceException if the persistence has not been opened.
      */
     private func checkIsOpen(): Unit {
-        clientDir.getOrThrow { => MqttPersistenceException()}
+        clientDir.getOrThrow {=> MqttPersistenceException()}
     }
     public func close(): Unit {
         synchronized(lock) {

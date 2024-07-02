@@ -291,14 +291,14 @@ public open class MqttToken <: IMqttToken {
     }
 
     /**
-     * @return the granted QoS list from a suback 
+     * @return the granted QoS list from a suback
      */
     public func getGrantedQos(): Array<Int64> {
         return internalTok.getGrantedQos()
     }
 
     /**
-     * @return the session present flag from a connack 
+     * @return the session present flag from a connack
      */
     public func getSessionPresent(): Bool {
         return internalTok.getSessionPresent()
@@ -312,7 +312,7 @@ public open class MqttToken <: IMqttToken {
     }
 
     /**
-     * toString 
+     * toString
      * @return String
      */
     public func toString(): String {

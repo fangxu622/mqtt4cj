@@ -14,6 +14,9 @@ class WebSocketReceiver {
     private var receiverFuture: ?Future<Unit> = None
     var threadName: ?String = None
 
+    // deadlock check
+    var safeStop = true
+
     public init(websocket: WebSocket, pipedStream: IOStream) {
         this.websocket = websocket
         this.pipedStream = pipedStream
@@ -61,7 +64,7 @@ class WebSocketReceiver {
         if (closed && !receiver && receiverFuture.isSome()) {
             // Wait for the thread to finish
             // This must not happen in the synchronized block, otherwise we can deadlock ourselves!
-            if (receiverFuture().thread != Thread.currentThread) {
+            if (safeStop) {
                 receiverFuture?.cancel()
                 receiverFuture?.get(SHUTDOWN_TIMEOUT.toNanoseconds())
             }
@@ -72,7 +75,7 @@ class WebSocketReceiver {
         log.trace(CLASS_NAME, methodName, "851")
     }
 
-    public func run(): Unit {
+    private func run(): Unit {
         Thread.currentThread.name = "WebSocketReceiver.run"
         let methodName: String = "run"
         while (running) {
@@ -101,6 +104,7 @@ class WebSocketReceiver {
             } catch (e: IOException | IllegalStateException | SocketException) {
                 log.trace(CLASS_NAME, methodName, "${e}")
                 // Exception occurred whilst reading the stream.
+                this.safeStop = false
                 this.stop(receiver: true)
             }
         }

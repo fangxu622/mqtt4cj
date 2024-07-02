@@ -629,10 +629,10 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * @param topicFilter - String
      * @param qos - Int64
      * @param userContext - ?Any
-     * @param callback - ?IMqttActionListener  
+     * @param callback - ?IMqttActionListener
      * @return IMqttToken - IMqttToken
      * @throws MqttException
-     */  
+     */
     public func subscribe(topicFilter: String, qos: Int64, userContext: ?Any, callback: ?IMqttActionListener): IMqttToken {
         return this.subscribe([topicFilter], [qos], userContext, callback)
     }
@@ -643,7 +643,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * @param qos - Int64
      * @return IMqttToken - IMqttToken
      * @throws MqttException
-     */  
+     */
     public func subscribe(topicFilter: String, qos: Int64): IMqttToken {
         return this.subscribe([topicFilter], [qos], None, None)
     }
@@ -654,7 +654,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * @param qos - Array<Int64>
      * @return IMqttToken - IMqttToken
      * @throws MqttException
-     */  
+     */
     public func subscribe(topicFilters: Array<String>, qos: Array<Int64>): IMqttToken {
         return this.subscribe(topicFilters, qos, None, None)
     }
@@ -664,10 +664,10 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * @param topicFilter - String
      * @param qos - Array<Int64>
      * @param userContext - ?Any
-     * @param callback - ?IMqttActionListener  
+     * @param callback - ?IMqttActionListener
      * @return IMqttToken - IMqttToken
      * @throws MqttException
-     */  
+     */
     public func subscribe(
         topicFilters: Array<String>,
         qos: Array<Int64>,
@@ -711,7 +711,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
                 methodName,
                 "106",
                 [subs.toString(), toString(userContext, isNone: userContext.isNone()),
-                toString(callback, isNone: callback.isNone(), objName: "IMqttActionListener")]
+                    toString(callback, isNone: callback.isNone(), objName: "IMqttActionListener")]
             )
         }
 
@@ -738,7 +738,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * @param messageListener - ?IMqttMessageListener
      * @return IMqttToken - IMqttToken
      * @throws MqttException
-     */  
+     */
     public func subscribe(
         topicFilter: String,
         qos: Int64,
@@ -762,7 +762,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * @param messageListener - ?IMqttMessageListener
      * @return IMqttToken - IMqttToken
      * @throws MqttException
-     */  
+     */
     public func subscribe(topicFilter: String, qos: Int64, messageListener: ?IMqttMessageListener): IMqttToken {
         return this.subscribe(
             [topicFilter],
@@ -780,8 +780,9 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * @param messageListener - ?Array<?IMqttMessageListener>
      * @return IMqttToken - IMqttToken
      * @throws MqttException
-     */  
-    public func subscribe(topicFilters: Array<String>, qos: Array<Int64>, messageListeners: ?Array<?IMqttMessageListener>): IMqttToken {
+     */
+    public func subscribe(topicFilters: Array<String>, qos: Array<Int64>,
+        messageListeners: ?Array<?IMqttMessageListener>): IMqttToken {
         return this.subscribe(topicFilters, qos, None, None, messageListeners)
     }
 
@@ -794,7 +795,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * @param messageListeners - ?Array<?IMqttMessageListener>
      * @return IMqttToken - IMqttToken
      * @throws MqttException
-     */  
+     */
     public func subscribe(
         topicFilters: Array<String>,
         qos: Array<Int64>,
@@ -888,7 +889,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
                 methodName,
                 "107",
                 [subs, toString(userContext, isNone: userContext.isNone()),
-                toString(callback, isNone: callback.isNone(), objName: "IMqttActionListener")]
+                    toString(callback, isNone: callback.isNone(), objName: "IMqttActionListener")]
             )
         }
 
@@ -1055,7 +1056,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
             methodName,
             "111",
             [topic, toString(userContext, isNone: userContext.isNone()),
-            toString(callback, isNone: callback.isNone(), objName: "IMqttActionListener")]
+                toString(callback, isNone: callback.isNone(), objName: "IMqttActionListener")]
         )
 
         // Checks if a topic is valid when publishing a message.
@@ -1134,7 +1135,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         let methodName: String = "startReconnectCycle"
         // @Trace 503=Start reconnect timer for client: {0}, delay: {1}
         log.trace(CLASS_NAME, methodName, "503", [this.clientId, reconnectDelay])
-        reconnectTimer = Timer(start: reconnectDelay, task: reconnectTaskRun)
+        reconnectTimer = Timer.once(reconnectDelay, reconnectTaskRun)
     }
 
     func stopReconnectCycle(): Unit {
@@ -1298,7 +1299,7 @@ class MqttReconnectActionListener <: IMqttActionListener {
         synchronized(MqttAsyncClient.clientLock) {
             if (client.connOpts().isAutomaticReconnect()) {
                 if (client.reconnectTimer.isSome()) {
-                    client.reconnectTimer = Timer(start: delay, task: client.reconnectTaskRun)
+                    client.reconnectTimer = Timer.once(delay, client.reconnectTaskRun)
                 } else {
                     // The previous reconnect timer was cancelled
                     MqttAsyncClient.reconnectDelay = delay

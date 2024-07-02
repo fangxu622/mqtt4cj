@@ -82,7 +82,7 @@ public abstract class MqttWireMessage <: ToString {
 
     /**
      * supply the payload bytes.
-     * 
+     *
      * @return The payload byte array
      * @throws MqttException
      *             if an exception occurs whilst getting the payload
@@ -107,7 +107,7 @@ public abstract class MqttWireMessage <: ToString {
 
     /**
      * Sets the MQTT message ID.
-     * 
+     *
      * @param msgId
      *            the MQTT message ID
      */
@@ -119,7 +119,7 @@ public abstract class MqttWireMessage <: ToString {
      * Returns a key associated with the message. For most message types this will
      * be unique. For connect, disconnect and ping only one message of this type is
      * allowed so a fixed key will be returned
-     * 
+     *
      * @return key a key associated with the message
      */
     public open func getKey(): String {
@@ -128,7 +128,7 @@ public abstract class MqttWireMessage <: ToString {
 
     /**
      * getHeader
-     * 
+     *
      * @return Array<UInt8>
      */
     public func getHeader(): Array<UInt8> {
@@ -265,7 +265,7 @@ public abstract class MqttWireMessage <: ToString {
 
     /**
      * Decodes an MQTT Multi-Byte Integer from the given stream.
-     * 
+     *
      * @param in
      *            the input stream
      * @return {@link MultiByteInteger}
@@ -289,8 +289,7 @@ public abstract class MqttWireMessage <: ToString {
         if (msgLength < 0 || msgLength > VARIABLE_BYTE_INT_MAX) {
             throw SocketTimeoutException(
                 "This property must be a number between 0 and " + VARIABLE_BYTE_INT_MAX.toString() + ". Read value was: " +
-                    msgLength.toString()
-            )
+                msgLength.toString())
         }
 
         return MultiByteInteger(msgLength, count)
@@ -319,7 +318,7 @@ public abstract class MqttWireMessage <: ToString {
      * DataOutputStream. @link{DataOutputStream#writeUFT(String)} should be no
      * longer used. @link{DataOutputStream#writeUFT(String)} does not correctly
      * encode UTF-16 surrogate characters.
-     * 
+     *
      * @param dos
      *            The stream to write the encoded UTF-8 String to.
      * @param stringToEncode
@@ -346,7 +345,7 @@ public abstract class MqttWireMessage <: ToString {
      * provided. @link(DataInoutStream#readUTF()) should be no longer used,
      * because @link(DataInoutStream#readUTF()) does not decode UTF-16 surrogate
      * characters correctly.
-     * 
+     *
      * @param input
      *            The input stream from which to read the encoded string
      * @return a decoded String from the DataInputStream
@@ -675,7 +674,7 @@ public class MqttConnect <: MqttWireMessage {
 
     /**
      * supply the payload bytes.
-     * 
+     *
      * @return The payload byte array
      * @throws MqttException
      *             if an exception occurs whilst getting the payload
@@ -728,7 +727,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
 
     /**
      * Constructs an MqttUnsubscribe
-     * 
+     *
      * @param names
      *            The topics to unsubscribe from
      */
@@ -740,7 +739,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
 
     /**
      * Constructs an MqttUnsubscribe
-     * 
+     *
      * @param data
      *            Array<UInt8>
      */
@@ -802,7 +801,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
 
     /**
      * supply the payload bytes.
-     * 
+     *
      * @return The payload byte array
      * @throws MqttException
      *             if an exception occurs whilst getting the payload
@@ -857,7 +856,7 @@ public class MqttSubscribe <: MqttWireMessage {
 
     /**
      * Constructor for an on the wire MQTT subscribe message
-     * 
+     *
      * @param names
      *            - one or more topics to subscribe to
      * @param qos
@@ -924,7 +923,7 @@ public class MqttSubscribe <: MqttWireMessage {
 
     /**
      * supply the payload bytes.
-     * 
+     *
      * @return The payload byte array
      * @throws MqttException
      *             if an exception occurs whilst getting the payload

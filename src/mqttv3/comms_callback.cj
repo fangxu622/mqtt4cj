@@ -36,6 +36,9 @@ class CommsCallback {
     private var callbackFuture: ?Future<Unit> = None
     private var clientState: ?ClientState = None
 
+    // deadlock check
+    var safeStop = true
+
     init(clientComms: ClientComms) {
         this.clientComms = clientComms
         this.messageQueue = NonBlockingQueue<MqttWireMessage>()
@@ -66,7 +69,7 @@ class CommsCallback {
 
                 target_state = CallbackState.RUNNING
                 current_state = CallbackState.RUNNING
-                let future = spawn { => this.run()}
+                let future = spawn {=> this.run()}
                 callbackFuture = future
                 callbackThread = future.thread
             }
@@ -99,7 +102,7 @@ class CommsCallback {
                 target_state = CallbackState.STOPPED
             }
             // Do not allow a thread to wait for itself.
-            if (Thread.currentThread != callbackThread()) {
+            if (safeStop) {
                 synchronized(workAvailable) {
                     // @TRACE 701=notify workAvailable and wait for run
                     // to finish
@@ -107,12 +110,10 @@ class CommsCallback {
                     workAvailable.notifyAll()
                 }
                 // Wait for the thread to finish.
-                if (callbackFuture.isSome() && callbackFuture().thread != Thread.currentThread) {
-                    try {
-                        callbackFuture?.cancel()
-                        callbackFuture?.get(SHUTDOWN_TIMEOUT.toNanoseconds())
-                    } catch (_) {
-                    }
+                try {
+                    callbackFuture?.cancel()
+                    callbackFuture?.get(SHUTDOWN_TIMEOUT.toNanoseconds())
+                } catch (_) {
                 }
             }
             // @TRACE 703=stopped
@@ -132,7 +133,7 @@ class CommsCallback {
         this.manualAcks = manualAcks
     }
 
-    public func run(): Unit {
+    private func run(): Unit {
         let methodName: String = "run"
         Thread.currentThread.name = threadName
         callbackThread = Thread.currentThread
@@ -186,7 +187,7 @@ class CommsCallback {
                 // of class NoClassDefFoundError
                 // @TRACE 714=callback threw exception
                 log.trace(CLASS_NAME, methodName, "714", None, ex)
-
+                this.safeStop = false
                 clientComms.shutdownConnection(None, MqttException(ex))
             } finally {
                 synchronized(spaceAvailable) {

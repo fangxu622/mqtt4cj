@@ -68,6 +68,7 @@ public interface NetworkModule {
 }
 
 public type SocketFactory = (String) -> TcpSocket
+
 let DEFAULT_SOCKET_FACTORY: SocketFactory = {
     urlStr: String =>
     LOGGER.trace("", "DEFAULT_SOCKET_FACTORY", urlStr)
@@ -75,7 +76,7 @@ let DEFAULT_SOCKET_FACTORY: SocketFactory = {
     TcpSocket(url.hostName, UInt16.parse(url.port))
 }
 let DEFAULT_TLS_CLIENT_CONFIG: TlsClientConfig = {
-     =>
+    =>
     var cfg = TlsClientConfig()
     cfg.verifyMode = TrustAll
     cfg
@@ -268,7 +269,7 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
             }
         }
 
-        let fut: Future<WebSocket> = spawn{
+        let fut: Future<WebSocket> = spawn {
             let (futWebsocket, _) = WebSocket.upgradeFromClient(
                 client,
                 brokerUrl,
@@ -298,7 +299,6 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
     public func write(buf: Array<Byte>): Unit {
         websocket?.write(WebSocketFrameType.BinaryWebFrame, buf)
     }
-
     public func stop(): Unit {
         webSocketReceiver?.stop()
         // Creating Close Frame
@@ -347,7 +347,7 @@ public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
             }
         }
 
-        let fut: Future<WebSocket> = spawn{
+        let fut: Future<WebSocket> = spawn {
             let (futWebsocket, _) = WebSocket.upgradeFromClient(
                 client,
                 brokerUrl,

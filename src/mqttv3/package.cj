@@ -15,14 +15,12 @@ internal import std.collection.{concat, collectArray, collectHashMap, filter, fo
 internal import std.collection.concurrent.{ConcurrentHashMap, NonBlockingQueue}
 internal import std.convert.{Parsable}
 internal import std.crypto.digest.*
-internal import std.fs.{Directory, File, FileInfo, Path, OpenOption}
+internal import std.fs.{Directory, File, FileInfo, Path, OpenOption, exists, remove, rename}
 internal import std.format.{Formatter}
-internal import std.io.{ByteArrayStream, InputStream, IOException, IOStream, OutputStream, BufferedOutputStream}
+internal import std.io.{ByteBuffer, InputStream, IOException, IOStream, OutputStream, BufferedOutputStream, copy}
 internal import log.*
 internal import logger.*
-internal import std.objectpool.{ObjectPool}
-internal import std.os.{getEnv}
-internal import std.os.process.*
+internal import std.process.*
 internal import std.regex.{Regex}
 internal import std.net.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException, SocketAddress}
 internal import std.sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore}
@@ -78,7 +76,7 @@ extend Thread {
 }
 
 func toString(any: Any, isNone!: Bool = false, objName!: String = "Any", secure!: Bool = false): String {
-    if (let Some(v) <- any as ToString) {
+    if (let Some(v) <- (any as ToString)) {
         return if (secure) {
             objName
         } else {

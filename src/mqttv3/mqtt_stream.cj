@@ -33,7 +33,7 @@ class MqttInputStream <: InputStream {
     private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let clientState: ?ClientState
     private var input: InputStream
-    private var outByteArrayStream: ByteArrayStream
+    private var outByteArrayStream: ByteBuffer
     private var remLen: Int64
     private var packetLen: Int64 = 0
     private var packet: Array<UInt8> = Array<UInt8>(1024, repeat: 0)
@@ -41,7 +41,7 @@ class MqttInputStream <: InputStream {
     public init(clientState: ?ClientState, input: InputStream) {
         this.clientState = clientState
         this.input = input
-        this.outByteArrayStream = ByteArrayStream()
+        this.outByteArrayStream = ByteBuffer()
         this.remLen = -1
     }
 
@@ -220,8 +220,8 @@ class ArrayInputStream <: InputStream {
 }
 
 class PipedStream <: IOStream & Resource {
-    let fromSocket = ByteArrayStream()
-    let toClient = ByteArrayStream()
+    let fromSocket = ByteBuffer()
+    let toClient = ByteBuffer()
     let lock = Monitor()
     var closed = false
     public func read(buf: Array<Byte>): Int64 {
@@ -245,7 +245,7 @@ class PipedStream <: IOStream & Resource {
     }
     public func flush(): Unit {
         synchronized(lock) {
-            fromSocket.copyTo(toClient)
+            copy(fromSocket, to: toClient)
             fromSocket.clear()
             lock.notifyAll()
         }

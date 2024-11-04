@@ -603,7 +603,7 @@ public class MqttLogger <: IMqttLogger {
 
 let LOG_LEVEL = {
     => try {
-        MqttLogger.mapJULLevel(Int64.parse(getEnv("LOGLEVEL") ?? "4"))
+        MqttLogger.mapJULLevel(Int64.parse(Process.current.getEnv("LOGLEVEL") ?? "4"))
     } catch (_) {
         LogLevel.INFO
     }

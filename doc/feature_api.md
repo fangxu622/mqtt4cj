@@ -550,10 +550,10 @@ public class Test_FeatureApi01 {
     @TestCase
     public func testFeatureApi01(): Unit {
         let log = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "logTest")
-        let out: ByteArrayStream = ByteArrayStream()
+        let out: ByteBuffer = ByteBuffer()
         log.setOutput(out)
         log.info("classname", "methodName", "118", None, Exception("ERROR"))
-        let res: String = String.fromUtf8(out.readToEnd())
+        let res: String = String.fromUtf8(readToEnd(out))
         @Assert(res.contains("classname methodName: <200=internalSend key={0} message={1} token={2}"), true)
         @Assert(res.contains("Exception: ERROR"), true)
     }
@@ -1028,14 +1028,14 @@ public abstract class MqttWireMessage {
      * 参数 outStream - 加密后的String写入到输出流中
      * 参数 stringToEncode - 待加密的String
      */
-    public static func encodeUTF8(outStream: ByteArrayStream, stringToEncode: String)
+    public static func encodeUTF8(outStream: ByteBuffer, stringToEncode: String)
 
     /*
      * 对流中的信息进行解密
      * 参数 input - 待解密的流
      * 返回值 String - 解密后存入的String对象
      */
-    public static func decodeUTF8(input: ByteArrayStream): String
+    public static func decodeUTF8(input: ByteBuffer): String
 
     /*
      * 校验Int64是否在 0-268435455之间

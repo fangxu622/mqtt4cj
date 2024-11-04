@@ -177,7 +177,7 @@ public abstract class MqttWireMessage <: ToString {
      * @return MqttWireMessage
      */
     public static func createWireMessage(bytes: Array<UInt8>): MqttWireMessage {
-        let bais: ByteArrayStream = ByteArrayStream(bytes.size)
+        let bais: ByteBuffer = ByteBuffer(bytes.size)
         bais.write(bytes)
         return createWireMessage(bais)
     }
@@ -325,7 +325,7 @@ public abstract class MqttWireMessage <: ToString {
      *             Thrown when an error occurs with either the encoding or writing
      *             the data to the stream
      */
-    public static func encodeUTF8(outStream: ByteArrayStream, stringToEncode: String) {
+    public static func encodeUTF8(outStream: ByteBuffer, stringToEncode: String) {
         validateUTF8String(stringToEncode)
         try {
             let encodedString = stringToEncode.toArray()
@@ -351,7 +351,7 @@ public abstract class MqttWireMessage <: ToString {
      *             thrown when an error occurs with either reading from the stream
      *             or decoding the encoded string.
      */
-    public static func decodeUTF8(input: ByteArrayStream): String {
+    public static func decodeUTF8(input: ByteBuffer): String {
         let encodedLength: Int64
         try {
             encodedLength = readUInt16(input)
@@ -633,7 +633,7 @@ public class MqttConnect <: MqttWireMessage {
 
     protected func getVariableHeader(): Array<UInt8> {
         try {
-            let outStream: ByteArrayStream = ByteArrayStream()
+            let outStream: ByteBuffer = ByteBuffer()
             if (mqttVersion == 3) {
                 encodeUTF8(outStream, "MQIsdp")
             } else if (mqttVersion == 4) {
@@ -679,7 +679,7 @@ public class MqttConnect <: MqttWireMessage {
      */
     public func getPayload(): Array<UInt8> {
         try {
-            let outStream: ByteArrayStream = ByteArrayStream()
+            let outStream: ByteBuffer = ByteBuffer()
             encodeUTF8(outStream, clientId)
 
             if (willMessage.isSome()) {
@@ -743,7 +743,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
      */
     public init(data: Array<UInt8>) {
         super(MqttWireMessage.MESSAGE_TYPE_UNSUBSCRIBE)
-        let input: ByteArrayStream = ByteArrayStream()
+        let input: ByteBuffer = ByteBuffer()
         input.write(data)
         msgId = readUInt16(input)
         count = 0
@@ -788,7 +788,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
 
     protected func getVariableHeader(): Array<UInt8> {
         try {
-            let outStream: ByteArrayStream = ByteArrayStream()
+            let outStream: ByteBuffer = ByteBuffer()
             outStream.write(toU16Bytes(msgId))
             let variableHeaders = outStream.bytes()
             return variableHeaders
@@ -806,7 +806,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
      */
     public func getPayload(): Array<UInt8> {
         try {
-            let outStream: ByteArrayStream = ByteArrayStream()
+            let outStream: ByteBuffer = ByteBuffer()
             for (name in names[..count]) {
                 encodeUTF8(outStream, name)
             }
@@ -910,7 +910,7 @@ public class MqttSubscribe <: MqttWireMessage {
 
     protected func getVariableHeader(): Array<UInt8> {
         try {
-            let outStream: ByteArrayStream = ByteArrayStream()
+            let outStream: ByteBuffer = ByteBuffer()
             outStream.write(toU16Bytes(msgId))
             let variableHeaders = outStream.bytes()
             return variableHeaders
@@ -928,7 +928,7 @@ public class MqttSubscribe <: MqttWireMessage {
      */
     public func getPayload(): Array<UInt8> {
         try {
-            let outStream: ByteArrayStream = ByteArrayStream()
+            let outStream: ByteBuffer = ByteBuffer()
             for (i in 0..names.size) {
                 encodeUTF8(outStream, names[i])
                 outStream.write(UInt8(qos[i] & 0xFF))

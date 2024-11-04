@@ -231,7 +231,7 @@ public class MqttPublish <: MqttPersistableWireMessage {
 
     protected func getVariableHeader(): Array<UInt8> {
         try {
-            let outStream: ByteArrayStream = ByteArrayStream()
+            let outStream: ByteBuffer = ByteBuffer()
             encodeUTF8(outStream, topicName)
             if (message.getQos() > 0) {
                 outStream.write(toU16Bytes(msgId))

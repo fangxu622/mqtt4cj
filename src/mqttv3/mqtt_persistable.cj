@@ -418,7 +418,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
             rename(path, to: backupPath, overwrite: true)
         }
 
-        try (fos = File(path, CreateOrTruncate(false))) {
+        try (fos = File(path, OpenMode.Write)) {
             fos.write(message.getHeaderBytes()[message.getHeaderOffset()..message.getHeaderLength()])
             if (message.getPayloadBytes().size > 0) {
                 fos.write(message.getPayloadBytes()[message.getPayloadOffset()..message.getPayloadLength()])
@@ -477,7 +477,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
     }
     private func getFiles(): Array<FileInfo> {
         checkIsOpen()
-        let files: Array<FileInfo> = Directory(clientDir()).files() |> filter<FileInfo>(FILENAME_FILTER) |> collectArray
+        let files: Array<FileInfo> = Directory.readFrom(clientDir()) |> filter<FileInfo>(FILENAME_FILTER) |> collectArray
         return files
     }
     private func isSafeRune(c: Rune): Bool {
@@ -492,7 +492,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
      * @param dir The directory in which to scan and restore backups
      */
     private func restoreBackups(dir: Path): Unit {
-        Directory(dir).files() |> filter<FileInfo>(BUP_FILTER) |>
+        Directory.readFrom(dir) |> filter<FileInfo>(BUP_FILTER) |>
             forEach<FileInfo> {
             info =>
             let name = info.path.fileName

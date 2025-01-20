@@ -795,10 +795,10 @@ public class ClientComms {
      */
     public func getDebug(): HashMap<String, ToString> {
         let props: HashMap<String, ToString> = HashMap()
-        props.put("conState", conState)
-        props.put("serverURI", getClient().getServerURI())
-        props.put("callback", toString(_callback, isNone: _callback.isNone(), objName: "CommsCallback"))
-        props.put("stoppingComms", stoppingComms)
+        props.add("conState", conState)
+        props.add("serverURI", getClient().getServerURI())
+        props.add("callback", toString(_callback, isNone: _callback.isNone(), objName: "CommsCallback"))
+        props.add("stoppingComms", stoppingComms)
         return props
     }
 

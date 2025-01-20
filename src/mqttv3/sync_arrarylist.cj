@@ -37,17 +37,17 @@ public class SyncList<T> <: Collection<T> {
     }
     public func insert(index: Int64, element: T): Unit {
         synchronized(lock) {
-            return this.list.insert(index, element)
+            return this.list.add(element, at: index)
         }
     }
     public func append(element: T): Unit {
         synchronized(lock) {
-            return this.list.append(element)
+            return this.list.add(element)
         }
     }
     public func remove(index: Int64): T {
         synchronized(lock) {
-            return this.list.remove(index)
+            return this.list.remove(at: index)
         }
     }
     public func removeIf(predicate: (T) -> Bool): Unit {

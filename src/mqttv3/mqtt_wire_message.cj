@@ -136,9 +136,9 @@ public abstract class MqttWireMessage <: ToString {
             let remLen: Int64 = varHeader.size + getPayload().size
 
             var fArray: ArrayList<UInt8> = ArrayList<UInt8>()
-            fArray.append(first)
-            fArray.appendAll(encodeMBI(remLen))
-            fArray.appendAll(varHeader)
+            fArray.add(first)
+            fArray.add(all: encodeMBI(remLen))
+            fArray.add(all: varHeader)
 
             return fArray.toArray()
         } catch (ioe: IllegalArgumentException) {
@@ -254,7 +254,7 @@ public abstract class MqttWireMessage <: ToString {
             if (no > 0) {
                 digit |= 0x80
             }
-            fArray.append(digit)
+            fArray.add(digit)
             numBytes++
         } while ((no > 0) && (numBytes < 4))
 
@@ -387,15 +387,17 @@ public abstract class MqttWireMessage <: ToString {
         while (i < arr.size) {
             var isBad: Bool = false
             var c: Rune = arr[i]
+            var c32: UInt32 = UInt32(c)
             // Check for mismatched surrogates
-            if (c >= r'\u{D800}' && c < r'\u{D900}') { // c >= MIN_HIGH_SURROGATE && c < (MAX_HIGH_SURROGATE + 1);
+            if (c32 >= 0xD800 && c32 < 0xD900) { // c >= MIN_HIGH_SURROGATE && c < (MAX_HIGH_SURROGATE + 1);
                 i++
                 if (i == arr.size) {
                     isBad = true /* Trailing high surrogate */
                 } else {
                     var c2: Rune = arr[i]
-                    if (c2 >= r'\u{DC00}' && c2 < r'\u{E000}') { // c >= MIN_LOW_SURROGATE && c < (MAX_LOW_SURROGATE + 1)
-                        var ch: UInt32 = (((UInt32(c) & 0x3ff) << 10)) | (UInt32(c2) & 0x3ff)
+                    var c232: UInt32 = UInt32(c2)
+                    if (c232 >= 0xDC00 && c232 < 0xE000) { // c >= MIN_LOW_SURROGATE && c < (MAX_LOW_SURROGATE + 1)
+                        var ch: UInt32 = (((c32 & 0x3ff) << 10)) | (c232 & 0x3ff)
                         if ((ch & 0xffff) == 0xffff || (ch & 0xffff) == 0xfffe) {
                             isBad = true /* NonRuneacter in base plane */
                         }
@@ -403,8 +405,8 @@ public abstract class MqttWireMessage <: ToString {
                         isBad = true /* No low surrogate */
                     }
                 }
-            } else if (UInt32(c) <= 0x9F && (UInt32(c) >= 0x7F || (UInt32(c) >> 5 == 0)) || c >= r'\u{DC00}' && c <
-                r'\u{E000}' || UInt32(c) >= 0xfdd0 && (UInt32(c) <= 0xfddf || UInt32(c) >= 0xfffe)) {
+            } else if (c32 <= 0x9F && (c32 >= 0x7F || (c32 >> 5 == 0)) || c32 >= 0xDC00 && c <
+                r'\u{E000}' || c32 >= 0xfdd0 && (c32 <= 0xfddf || c32 >= 0xfffe)) {
                 isBad = true
             } // Control Runeacter : codePoint <= 0x9F && (codePoint >= 0x7F || (codePoint >>> 5 == 0))|| non-Runeacter in other nonbase plane 
             if (isBad) {

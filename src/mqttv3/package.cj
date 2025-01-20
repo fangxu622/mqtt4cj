@@ -13,10 +13,9 @@ internal import net.tls.{CertificateVerifyMode, TlsClientConfig, TlsSocket}
 internal import std.collection.{ArrayList, HashMap, HashSet, Map, EquatableCollection, HashMapIterator}
 internal import std.collection.{concat, collectArray, collectHashMap, filter, forEach, map, skip}
 internal import std.collection.concurrent.{ConcurrentHashMap, NonBlockingQueue}
-internal import std.convert.{Parsable}
+internal import std.convert.{Formattable, Parsable}
 internal import std.crypto.digest.*
-internal import std.fs.{Directory, File, FileInfo, Path, OpenOption, exists, remove, rename}
-internal import std.format.{Formatter}
+internal import std.fs.{Directory, File, FileInfo, Path, OpenMode, exists, remove, rename}
 internal import std.io.{ByteBuffer, InputStream, IOException, IOStream, OutputStream, BufferedOutputStream, copy}
 internal import log.*
 internal import logger.*
@@ -25,7 +24,7 @@ internal import std.regex.{Regex}
 internal import std.net.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException, SocketAddress}
 internal import std.sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore}
 internal import std.time.{DateTime}
-internal import std.unicode.{UnicodeExtension}
+internal import std.unicode.*
 
 extend<T> Option<T> {
     operator func ()(): T {

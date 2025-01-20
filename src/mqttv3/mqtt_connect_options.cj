@@ -448,23 +448,23 @@ public class MqttConnectOptions <: ToString {
     public func getDebug(): HashMap<String, ToString> {
         let strNull: String = "None"
         let p: HashMap<String, ToString> = HashMap<String, ToString>()
-        p.put("MqttVersion", getMqttVersion())
-        p.put("CleanSession", isCleanSession())
-        p.put("ConTimeout", getConnectionTimeout())
-        p.put("KeepAliveInterval", getKeepAliveInterval())
-        p.put("UserName", getUserName() ?? strNull)
-        p.put("WillDestination", getWillDestination() ?? strNull)
+        p.add("MqttVersion", getMqttVersion())
+        p.add("CleanSession", isCleanSession())
+        p.add("ConTimeout", getConnectionTimeout())
+        p.add("KeepAliveInterval", getKeepAliveInterval())
+        p.add("UserName", getUserName() ?? strNull)
+        p.add("WillDestination", getWillDestination() ?? strNull)
         if (getSocketFactory().isNone()) {
-            p.put("SocketFactory", strNull)
+            p.add("SocketFactory", strNull)
         } else {
-            p.put("SocketFactory", "SocketFactory")
+            p.add("SocketFactory", "SocketFactory")
         }
         if (getTlsClientConfig().isNone()) {
-            p.put("TlsClientConfig", strNull)
+            p.add("TlsClientConfig", strNull)
         } else {
-            p.put("TlsClientConfig", "TlsClientConfig")
+            p.add("TlsClientConfig", "TlsClientConfig")
         }
-        p.put("SkipPortDuringHandshake", isSkipPortDuringHandshake())
+        p.add("SkipPortDuringHandshake", isSkipPortDuringHandshake())
         return p
     }
 

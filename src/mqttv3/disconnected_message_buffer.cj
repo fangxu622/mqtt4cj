@@ -40,14 +40,14 @@ public class DisconnectedMessageBuffer {
         let bufferedMessage: BufferedMessage = BufferedMessage(message, token())
         synchronized(bufLock) {
             if (buffer.size < bufferOpts.getBufferSize()) {
-                buffer.append(bufferedMessage)
+                buffer.add(bufferedMessage)
             } else if (bufferOpts.isDeleteOldestMessages()) {
                 if (messageDiscardedCallBack.isSome()) {
                     let discardedMessage: BufferedMessage = buffer[0]
                     messageDiscardedCallBack?.messageDiscarded(discardedMessage.getMessage())
                 }
-                buffer.remove(0)
-                buffer.append(bufferedMessage)
+                buffer.remove(at: 0)
+                buffer.add(bufferedMessage)
             } else {
                 throw MqttException(MqttException.REASON_CODE_DISCONNECTED_BUFFER_FULL)
             }
@@ -73,7 +73,7 @@ public class DisconnectedMessageBuffer {
      */
     public func deleteMessage(messageIndex: Int64): Unit {
         synchronized(bufLock) {
-            buffer.remove(messageIndex)
+            buffer.remove(at: messageIndex)
         }
     }
 

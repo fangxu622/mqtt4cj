@@ -3,9 +3,9 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v1.0.0-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.0.2-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.59.6-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.60.5-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-90.2%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -46,6 +46,12 @@ MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议）�
 ### 编译（win/linux）
 
 ```shell
+# 两种编译方式
+
+# 1. 使用脚本编译 下载编译脚本 https://gitcode.com/Cangjie-TPC/TPC-Test-Framework.git
+ciTest build
+
+# 2. 使用cjpm编译 配置stdx依赖 https://gitcode.com/Cangjie/Cangjie-STDX
 cjpm build
 ```
 

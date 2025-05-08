@@ -105,7 +105,7 @@ public class MqttLogger <: IMqttLogger {
     private var julLogger = {
         =>
         let logger = getGlobalLogger([("", "")])
-        logger.level = LogLevel.INFO
+        // logger.level = LogLevel.INFO
         logger
     }()
     private var logMessageCatalog: HashMap<String, String> = HashMap<String, String>()
@@ -601,14 +601,6 @@ public class MqttLogger <: IMqttLogger {
     }
 }
 
-let LOG_LEVEL = {
-    => try {
-        MqttLogger.mapJULLevel(Int64.parse(Process.current.getEnv("LOGLEVEL") ?? "4"))
-    } catch (_) {
-        LogLevel.INFO
-    }
-}()
-
 public type MqttLogLevel = Int
 
 public class LoggerFactory {
@@ -633,12 +625,10 @@ public class LoggerFactory {
     private static func getLogger(
         messageCatalog: HashMap<String, String>,
         loggerID: String,
-        resourceName: String,
-        level!: LogLevel = LOG_LEVEL
+        resourceName: String
     ): IMqttLogger {
         let logger: IMqttLogger = MqttLogger()
         logger.initialise(messageCatalog, loggerID, resourceName)
-        logger.level = level
         return logger
     }
 }

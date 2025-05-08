@@ -13,9 +13,11 @@ class CommsCallback {
     private static let CLASS_NAME: String = "CommsCallback"
     private static let INBOUND_QUEUE_SIZE: Int64 = 10
     private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
-    private let lifecycle: Monitor = Monitor()
-    private let workAvailable: Monitor = Monitor()
-    private let spaceAvailable: Monitor = Monitor()
+    private let lifecycle: Mutex = Mutex()
+    private let workAvailable: Mutex = Mutex()
+    private let workAvailableCondition = workAvailable.condition()
+    private let spaceAvailable: Mutex = Mutex()
+    private let spaceAvailableCondition = spaceAvailable.condition()
 
     private var current_state: CallbackState = CallbackState.STOPPED
     private var target_state: CallbackState = CallbackState.STOPPED
@@ -25,10 +27,10 @@ class CommsCallback {
     private let clientComms: ClientComms
     private let callbacksWildcards: ConcurrentHashMap<String, IMqttMessageListener> // topicFilter with wildcards -> messageHandler
     private let callbacksDirect: ConcurrentHashMap<String, IMqttMessageListener> // topicFilter without wildcards -> messageHandler
-    private let messageQueue: NonBlockingQueue<MqttWireMessage>
-    private let completeQueue: NonBlockingQueue<MqttToken>
-    private let messageQueueLock = Monitor()
-    private let completeQueueLock = Monitor()
+    private let messageQueue: ConcurrentLinkedQueue<MqttWireMessage>
+    private let completeQueue: ConcurrentLinkedQueue<MqttToken>
+    private let messageQueueLock = Mutex()
+    private let completeQueueLock = Mutex()
 
     private var mqttCallback: ?MqttCallback = None
     private var reconnectInternalCallback: ?MqttCallbackExtended = None
@@ -38,8 +40,8 @@ class CommsCallback {
 
     init(clientComms: ClientComms) {
         this.clientComms = clientComms
-        this.messageQueue = NonBlockingQueue<MqttWireMessage>()
-        this.completeQueue = NonBlockingQueue<MqttToken>()
+        this.messageQueue = ConcurrentLinkedQueue<MqttWireMessage>()
+        this.completeQueue = ConcurrentLinkedQueue<MqttToken>()
         this.callbacksWildcards = ConcurrentHashMap<String, IMqttMessageListener>()
         this.callbacksDirect = ConcurrentHashMap<String, IMqttMessageListener>()
         log.setResourceName(clientComms.getClient().getClientId())
@@ -104,7 +106,7 @@ class CommsCallback {
                     // @TRACE 701=notify workAvailable and wait for run
                     // to finish
                     log.trace(CLASS_NAME, methodName, "701")
-                    workAvailable.notifyAll()
+                    workAvailableCondition.notifyAll()
                 }
                 // Wait for the thread to finish.
                 if (callbackFuture.isSome() && callbackFuture().thread != Thread.currentThread) {
@@ -144,7 +146,7 @@ class CommsCallback {
                     if (isRunning() && messageQueue.size == 0 && completeQueue.size == 0) {
                         // @TRACE 704=wait for workAvailable
                         log.trace(CLASS_NAME, methodName, "704")
-                        workAvailable.wait()
+                        workAvailableCondition.wait()
                     }
                 }
 
@@ -154,7 +156,7 @@ class CommsCallback {
                     synchronized(completeQueueLock) {
                         if (completeQueue.size > 0) {
                             // First call the delivery arrived callback if needed
-                            token = completeQueue.dequeue()
+                            token = completeQueue.remove()
                         }
                     }
                     if (token.isSome()) {
@@ -167,7 +169,7 @@ class CommsCallback {
                         if (messageQueue.size > 0) {
                             // Note, there is a window on connect where a publish 
                             // could arrive before we've finished the connect logic.
-                            message = match (messageQueue.dequeue()) {
+                            message = match (messageQueue.remove()) {
                                 case Some(v: MqttPublish) => v
                                 case _ => None
                             }
@@ -195,7 +197,7 @@ class CommsCallback {
 
                     // @TRACE 706=notify spaceAvailable
                     log.trace(CLASS_NAME, methodName, "706")
-                    spaceAvailable.notifyAll()
+                    spaceAvailableCondition.notifyAll()
                 }
             }
         }
@@ -308,18 +310,18 @@ class CommsCallback {
                     try {
                         // @TRACE 709=wait for spaceAvailable
                         log.trace(CLASS_NAME, methodName, "709")
-                        spaceAvailable.wait(timeout: Duration.millisecond * 200)
+                        spaceAvailableCondition.wait(timeout: Duration.millisecond * 200)
                     } catch (ex: Exception) {
                     }
                 }
             }
             if (!isQuiescing()) {
-                messageQueue.enqueue(sendMessage)
+                messageQueue.add(sendMessage)
                 // Notify the CommsCallback thread that there's work to do...
                 synchronized(workAvailable) {
                     // @TRACE 710= msg avail, notify workAvailable
                     log.trace(CLASS_NAME, methodName, "710")
-                    workAvailable.notifyAll()
+                    workAvailableCondition.notifyAll()
                 }
             }
         }
@@ -341,7 +343,7 @@ class CommsCallback {
             // @TRACE 711=quiesce notify spaceAvailable
             log.trace(CLASS_NAME, methodName, "711")
             // Unblock anything waiting for space...
-            spaceAvailable.notifyAll()
+            spaceAvailableCondition.notifyAll()
         }
     }
 
@@ -388,11 +390,11 @@ class CommsCallback {
 
         if (isRunning()) {
             // invoke callbacks on callback thread
-            completeQueue.enqueue(token)
+            completeQueue.add(token)
             synchronized(workAvailable) {
                 // @TRACE 715= workAvailable. key={0}
                 log.trace(CLASS_NAME, methodName, "715", [token.internalTok.getKey()])
-                workAvailable.notifyAll()
+                workAvailableCondition.notifyAll()
             }
         } else {
             // invoke async callback on invokers thread
@@ -421,9 +423,9 @@ class CommsCallback {
 
     public func setMessageListener(topicFilter: String, messageListener: IMqttMessageListener): Unit {
         if (topicFilter.contains("#") || topicFilter.contains("+")) {
-            this.callbacksWildcards.put(topicFilter, messageListener)
+            this.callbacksWildcards.add(topicFilter, messageListener)
         } else {
-            this.callbacksDirect.put(topicFilter, messageListener)
+            this.callbacksDirect.add(topicFilter, messageListener)
         }
     }
 

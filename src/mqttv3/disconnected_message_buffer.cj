@@ -6,7 +6,7 @@ package mqtt4cj.mqttv3
 public class DisconnectedMessageBuffer {
     private static let CLASS_NAME: String = "DisconnectedMessageBuffer"
     private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
-    private let bufLock: Monitor = Monitor() // Used to synchronise the buffer
+    private let bufLock: Mutex = Mutex() // Used to synchronise the buffer
     private let bufferOpts: DisconnectedBufferOptions
     private let buffer: ArrayList<BufferedMessage>
     private var callback: ?IDisconnectedBufferCallback = None

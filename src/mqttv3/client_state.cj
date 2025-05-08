@@ -33,15 +33,17 @@ class ClientState {
     private var actualInFlight: Int64 = 0
     private var inFlightPubRels: Int64 = 0
 
-    private let queueLock: Monitor = Monitor()
-    private let quiesceLock: Monitor = Monitor()
+    private let queueLock: Mutex = Mutex()
+    private let queueLockCondition: Condition = queueLock.condition()
+    private let quiesceLock: Mutex = Mutex()
+    private let quiesceLockCondition: Condition = quiesceLock.condition()
     private var quiescing: Bool = false
 
     private var lastOutboundActivity: Duration = Duration.nanosecond * 0
     private var lastInboundActivity: Duration = Duration.nanosecond * 0
     private var lastPing: Duration = Duration.nanosecond * 0
     private var pingCommand: MqttWireMessage
-    private let pingOutstandingLock_p: ReentrantMutex = ReentrantMutex()
+    private let pingOutstandingLock_p: Mutex = Mutex()
     private var pingOutstanding: Int64 = 0
 
     private var connected_p: Bool = false
@@ -51,7 +53,7 @@ class ClientState {
     private var outboundQoS0: ConcurrentHashMap<Int64, MqttWireMessage> //并发
     private var inboundQoS2: ConcurrentHashMap<Int64, MqttWireMessage> //并发
 
-    private let lock = ReentrantMutex()
+    private let lock = Mutex()
 
     private var pingSender: MqttPingSender
 
@@ -251,7 +253,7 @@ class ClientState {
                 log.trace(CLASS_NAME, methodName, "604", [key, message])
 
                 // The inbound messages that we have persisted will be QoS 2 
-                inboundQoS2.put(message.getMessageId(), message)
+                inboundQoS2.add(message.getMessageId(), message)
             } else if (key.startsWith(PERSISTENCE_SENT_PREFIX)) {
                 var sendMessage: MqttPublish = (message as MqttPublish).getOrThrow()
                 highestMsgId = max(sendMessage.getMessageId(), highestMsgId)
@@ -267,7 +269,7 @@ class ClientState {
                         // @TRACE 605=outbound QoS 2 pubrel key={0} message={1}
                         log.trace(CLASS_NAME, methodName, "605", [key, message])
 
-                        outboundQoS2.put(confirmMessage.getOrThrow().getMessageId(), confirmMessage.getOrThrow())
+                        outboundQoS2.add(confirmMessage.getOrThrow().getMessageId(), confirmMessage.getOrThrow())
                     } else {
                         // @TRACE 606=outbound QoS 2 completed key={0} message={1}
                         log.trace(CLASS_NAME, methodName, "606", [key, message])
@@ -280,17 +282,17 @@ class ClientState {
                         //log message: @TRACE 607=outbound QoS 2 publish key={0} message={1}
                         log.trace(CLASS_NAME, methodName, "607", [key, message])
 
-                        outboundQoS2.put(sendMessage.getMessageId(), sendMessage)
+                        outboundQoS2.add(sendMessage.getMessageId(), sendMessage)
                     } else {
                         // @TRACE 608=outbound QoS 1 publish key={0} message={1}
                         log.trace(CLASS_NAME, methodName, "608", [key, message])
 
-                        outboundQoS1.put(sendMessage.getMessageId(), sendMessage)
+                        outboundQoS1.add(sendMessage.getMessageId(), sendMessage)
                     }
                 }
                 let tok: MqttDeliveryToken = tokenStore.restoreToken(sendMessage)
                 tok.internalTok.setClient(clientComms.getClient())
-                inUseMsgIds.put(sendMessage.getMessageId(), sendMessage.getMessageId())
+                inUseMsgIds.add(sendMessage.getMessageId(), sendMessage.getMessageId())
             } else if (key.startsWith(PERSISTENCE_SENT_BUFFERED_PREFIX)) {
 
                 // Buffered outgoing messages that have not yet been sent at all
@@ -299,23 +301,23 @@ class ClientState {
                 if (sendMessage.getMessage().getQos() == 2) {
                     // @TRACE 607=outbound QoS 2 publish key={0} message={1}
                     log.trace(CLASS_NAME, methodName, "607", [key, message])
-                    outboundQoS2.put(sendMessage.getMessageId(), sendMessage)
+                    outboundQoS2.add(sendMessage.getMessageId(), sendMessage)
                 } else if (sendMessage.getMessage().getQos() == 1) {
                     // @TRACE 608=outbound QoS 1 publish key={0} message={1}
                     log.trace(CLASS_NAME, methodName, "608", [key, message])
 
-                    outboundQoS1.put(sendMessage.getMessageId(), sendMessage)
+                    outboundQoS1.add(sendMessage.getMessageId(), sendMessage)
                 } else {
                     // @TRACE 511=outbound QoS 0 publish key={0} message={1}
                     log.trace(CLASS_NAME, methodName, "511", [key, message])
-                    outboundQoS0.put(sendMessage.getMessageId(), sendMessage)
+                    outboundQoS0.add(sendMessage.getMessageId(), sendMessage)
                     // Because there is no Puback, we have to trust that this is enough to send the message
                     persistence.remove(key)
                 }
 
                 let tok: MqttDeliveryToken = tokenStore.restoreToken(sendMessage)
                 tok.internalTok.setClient(clientComms.getClient())
-                inUseMsgIds.put(sendMessage.getMessageId(), sendMessage.getMessageId())
+                inUseMsgIds.add(sendMessage.getMessageId(), sendMessage.getMessageId())
             } else if (key.startsWith(PERSISTENCE_CONFIRMED_PREFIX)) {
                 var pubRelMessage: MqttPubRel = (message as MqttPubRel).getOrThrow()
                 if (!persistence.containsKey(getSendPersistenceKey(pubRelMessage))) {
@@ -408,18 +410,18 @@ class ClientState {
 
                 match (innerMessage.getQos()) {
                     case 2 =>
-                        outboundQoS2.put(message.getMessageId(), message)
+                        outboundQoS2.add(message.getMessageId(), message)
                         persistence.put(getSendPersistenceKey(message), (message as MqttPublish).getOrThrow())
                         tokenStore.saveToken(token(), message)
                     case 1 =>
-                        outboundQoS1.put(message.getMessageId(), message)
+                        outboundQoS1.add(message.getMessageId(), message)
                         persistence.put(getSendPersistenceKey(message), (message as MqttPublish).getOrThrow())
                         tokenStore.saveToken(token(), message)
                     case 0 => tokenStore.saveToken(token(), message)
                     case _ => ()
                 }
                 pendingMessages.append(message)
-                queueLock.notifyAll()
+                queueLockCondition.notifyAll()
             }
         } else {
             // @TRACE 615=pending send key={0} message {1}
@@ -431,13 +433,13 @@ class ClientState {
                     // ahead of any of other pending actions.
                     tokenStore.saveToken(token(), message)
                     pendingFlows.insert(0, message)
-                    queueLock.notifyAll()
+                    queueLockCondition.notifyAll()
                 }
             } else {
                 if (message is MqttPingReq) {
                     this.pingCommand = message
                 } else if (message is MqttPubRel) {
-                    outboundQoS2.put(message.getMessageId(), message)
+                    outboundQoS2.add(message.getMessageId(), message)
                     persistence.put(getSendConfirmPersistenceKey(message), (message as MqttPubRel).getOrThrow())
                 } else if (message is MqttPubComp) {
                     persistence.remove(getReceivedPersistenceKey(message))
@@ -448,7 +450,7 @@ class ClientState {
                         tokenStore.saveToken(token(), message)
                     }
                     pendingFlows.append(message)
-                    queueLock.notifyAll()
+                    queueLockCondition.notifyAll()
                 }
             }
         }
@@ -670,7 +672,7 @@ class ClientState {
                         // @TRACE 644=wait for new work or for space in the inflight window 
                         log.trace(CLASS_NAME, methodName, "644")
 
-                        queueLock.wait()
+                        queueLockCondition.wait()
 
                         // @TRACE 647=new work or ping arrived 
                         log.trace(CLASS_NAME, methodName, "647")
@@ -786,7 +788,7 @@ class ClientState {
             log.trace(CLASS_NAME, methodName, "646", [actualInFlight])
 
             if (!checkQuiesceLock()) {
-                queueLock.notifyAll()
+                queueLockCondition.notifyAll()
             }
         }
     }
@@ -803,7 +805,7 @@ class ClientState {
                 [quiescing, actualInFlight, pendingFlows.size, inFlightPubRels, callback.getOrThrow().isQuiesced(), tokC]
             )
             synchronized(quiesceLock) {
-                quiesceLock.notifyAll()
+                quiesceLockCondition.notifyAll()
             }
             return true
         }
@@ -880,7 +882,7 @@ class ClientState {
 
             // Notify the sender thread that there maybe work for it to do now
             synchronized(queueLock) {
-                queueLock.notifyAll()
+                queueLockCondition.notifyAll()
             }
         } else {
             notifyResult(ack, token.getOrThrow(), mex)
@@ -913,7 +915,7 @@ class ClientState {
                             getReceivedPersistenceKey(message),
                             (message as MqttPublish).getOrThrow()
                         )
-                        inboundQoS2.put(send.getMessageId(), send)
+                        inboundQoS2.add(send.getMessageId(), send)
                         this.send(MqttPubRec(send), None)
                     case _ => () // should NOT reach here
                 }
@@ -1090,7 +1092,7 @@ class ClientState {
                 }
             } while (inUseMsgIds.contains(nextMsgId))
             var id: Int64 = nextMsgId
-            inUseMsgIds.put(id, id)
+            inUseMsgIds.add(id, id)
             return nextMsgId
         }
     }
@@ -1131,7 +1133,7 @@ class ClientState {
 
                         // wait for outstanding in flight messages to complete and
                         // any pending flows to complete
-                        quiesceLock.wait(timeout: Duration.nanosecond * timeout)
+                        quiesceLockCondition.wait(timeout: Duration.nanosecond * timeout)
                     }
                 } catch (ex: IllegalSynchronizationStateException) {
                     // Don't care, as we're shutting down anyway
@@ -1160,7 +1162,7 @@ class ClientState {
         synchronized(queueLock) {
             // @TRACE 638=notifying queueLock holders
             log.trace(CLASS_NAME, methodName, "638")
-            queueLock.notifyAll()
+            queueLockCondition.notifyAll()
         }
     }
 

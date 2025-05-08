@@ -14,7 +14,7 @@ class CommsSender {
 
     private var target_state: CommsSenderState = CommsSenderState.STOPPED
 
-    private let lifecycle = ReentrantMutex()
+    private let lifecycle = Mutex()
 
     private var threadName: String = ""
 

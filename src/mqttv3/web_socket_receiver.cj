@@ -5,7 +5,7 @@ package mqtt4cj.mqttv3
 
 class WebSocketReceiver {
     private static let CLASS_NAME: String = "WebSocketReceiver"
-    private let lifecycle = ReentrantMutex()
+    private let lifecycle = Mutex()
     private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let websocket: WebSocket
     private let pipedStream: IOStream

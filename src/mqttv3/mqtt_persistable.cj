@@ -265,7 +265,7 @@ public class MemoryPersistence <: MqttClientPersistence {
      * @see mqttv3.MqttClientPersistence#put(String, MqttPersistable)
      */
     public func put(key: String, persistable: MqttPersistable): Unit {
-        checkIsOpen().put(key, persistable)
+        checkIsOpen().add(key, persistable)
     }
 
     /*
@@ -318,7 +318,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
 
     private var clientDir: ?Path = None
     private var fileLock: ?FileLock = None
-    private let lock = ReentrantMutex()
+    private let lock = Mutex()
     private static let FILENAME_FILTER: (FileInfo) -> Bool = {
         info: FileInfo => info.path.fileName.endsWith(MESSAGE_FILE_EXTENSION)
     }

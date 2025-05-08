@@ -147,7 +147,7 @@ public interface IMqttToken <: ToString {
  * @see IMqttToken
  */
 public open class MqttToken <: IMqttToken {
-    let monitor = Monitor()
+    let monitor = Mutex()
     /**
      * A reference to the the class that provides most of the implementation of the MqttToken.
      * MQTT application programs must not use the internal class.
@@ -385,7 +385,7 @@ public open class CommsTokenStore <: ToString {
     private static let CLASS_NAME: String = "CommsTokenStore"
     // Maps message-specific data (usually message IDs) to tokens
     private var tokens: ConcurrentHashMap<String, MqttToken>
-    private let tokensLock: Monitor = Monitor()
+    private let tokensLock: Mutex = Mutex()
     private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let logContext: String
     private var closedResponse: ?MqttException = None
@@ -476,7 +476,7 @@ public open class CommsTokenStore <: ToString {
             } else {
                 token = MqttDeliveryToken(logContext)
                 token.internalTok.setKey(key)
-                this.tokens.put(key, token)
+                this.tokens.add(key, token)
                 // @TRACE 303=creating  token key={0} message={1} token={2}
                 log.trace(CLASS_NAME, methodName, "303", [key, message, token])
             }
@@ -508,7 +508,7 @@ public open class CommsTokenStore <: ToString {
             // @TRACE 307=key={0} token={1}
             log.trace(CLASS_NAME, methodName, "307", [key, token.toString()])
             token.internalTok.setKey(key)
-            this.tokens.put(key, token)
+            this.tokens.add(key, token)
         }
     }
 

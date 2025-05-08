@@ -151,7 +151,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
     private static let CLIENT_ID_PREFIX = "mqtt4cj"
     private static let QUIESCE_TIMEOUT = Duration.millisecond * 30000 // ms
     private static let DISCONNECT_TIMEOUT = Duration.millisecond * 10000 // ms
-    static let clientLock = Monitor() // Simple lock
+    static let clientLock = Mutex() // Simple lock
     static var reconnectDelay: Duration = Duration.second // Reconnect delay, starts at 1 second
 
     let clientId: String
@@ -592,7 +592,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         var result: ?MqttTopic = topics.get(topic)
         if (result.isNone()) {
             let v = MqttTopic(topic, comms)
-            topics.put(topic, v)
+            topics.add(topic, v)
             result = v
         }
         return result()

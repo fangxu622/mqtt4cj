@@ -14,7 +14,7 @@ public class ClientComms {
     private static let CLOSED: Byte = 4
     let CLASS_NAME: String = "ClientComms"
     let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
-    private let conLock: Monitor = Monitor() // Used to synchronize connection state
+    private let conLock: Mutex = Mutex() // Used to synchronize connection state
     private let client: IMqttAsyncClient
     private var stoppingComms: Bool = false
     private var conState: Byte = DISCONNECTED

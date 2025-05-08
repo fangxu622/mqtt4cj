@@ -222,7 +222,8 @@ class ArrayInputStream <: InputStream {
 class PipedStream <: IOStream & Resource {
     let fromSocket = ByteBuffer()
     let toClient = ByteBuffer()
-    let lock = Monitor()
+    let lock = Mutex()
+    let lockCondition = lock.condition()
     var closed = false
     public func read(buf: Array<Byte>): Int64 {
         synchronized(lock) {
@@ -230,7 +231,7 @@ class PipedStream <: IOStream & Resource {
                 return toClient.read(buf)
             }
             toClient.clear()
-            lock.wait()
+            lockCondition.wait()
             if (Thread.currentThread.hasPendingCancellation || closed) {
                 throw IllegalStateException(
                     "thread cancel: ${Thread.currentThread.hasPendingCancellation}, socket closed: ${closed}")
@@ -247,13 +248,13 @@ class PipedStream <: IOStream & Resource {
         synchronized(lock) {
             copy(fromSocket, to: toClient)
             fromSocket.clear()
-            lock.notifyAll()
+            lockCondition.notifyAll()
         }
     }
     public func close() {
         synchronized(lock) {
             closed = true
-            lock.notifyAll()
+            lockCondition.notifyAll()
         }
     }
     public func isClosed(): Bool {

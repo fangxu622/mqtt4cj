@@ -4,7 +4,7 @@
 package mqtt4cj.mqttv3
 
 public class SyncList<T> <: Collection<T> {
-    private let lock = ReentrantMutex()
+    private let lock = Mutex()
     private let list: ArrayList<T>
 
     public init(capacity: Int64) {

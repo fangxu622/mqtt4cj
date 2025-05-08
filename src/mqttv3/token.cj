@@ -6,8 +6,10 @@ package mqtt4cj.mqttv3
 public open class Token <: ToString {
     private static let CLASS_NAME: String = "Token"
     private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
-    private let responseLock: Monitor = Monitor()
-    private let tokenSentLock: Monitor = Monitor()
+    private let responseLock: Mutex = Mutex()
+    private let responseLockCondition = responseLock.condition()
+    private let tokenSentLock: Mutex = Mutex()
+    private let tokenSentLockCondition = tokenSentLock.condition()
     protected var message: ?MqttMessage = None
     private var completed: Bool = false // volatile
     private var pendingComplete: Bool = false
@@ -128,9 +130,9 @@ public open class Token <: ToString {
                         log.trace(CLASS_NAME, methodName, "408", [getKey(), timeout])
 
                         if (timeout.isNone()) {
-                            responseLock.wait()
+                            responseLockCondition.wait()
                         } else {
-                            responseLock.wait(timeout: timeout())
+                            responseLockCondition.wait(timeout: timeout())
                         }
                     } catch (e: Exception) {
                         exception = MqttException(e)
@@ -196,11 +198,11 @@ public open class Token <: ToString {
                 pendingComplete = false
             }
 
-            responseLock.notifyAll()
+            responseLockCondition.notifyAll()
         }
         synchronized(tokenSentLock) {
             sent = true
-            tokenSentLock.notifyAll()
+            tokenSentLockCondition.notifyAll()
         }
     }
 
@@ -219,7 +221,7 @@ public open class Token <: ToString {
                 try {
                     // @TRACE 409=wait key={0}
                     log.trace(CLASS_NAME, methodName, "409", [getKey()])
-                    tokenSentLock.wait()
+                    tokenSentLockCondition.wait()
                 } catch (e: Exception) {
                 }
             }
@@ -247,7 +249,7 @@ public open class Token <: ToString {
         }
         synchronized(tokenSentLock) {
             sent = true
-            tokenSentLock.notifyAll()
+            tokenSentLockCondition.notifyAll()
         }
     }
 

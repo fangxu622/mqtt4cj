@@ -3,13 +3,13 @@
  */
 package mqtt4cj.mqttv3
 
-internal import crypto.crypto.{SecureRandom}
-internal import crypto.digest.*
-internal import encoding.base64.{fromBase64String, toBase64String}
-internal import encoding.hex.{toHexString}
-internal import encoding.url.{URL, UrlSyntaxException}
-internal import net.http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrame, WebSocketFrameType}
-internal import net.tls.{CertificateVerifyMode, TlsClientConfig, TlsSocket}
+internal import stdx.crypto.crypto.{SecureRandom}
+internal import stdx.crypto.digest.*
+internal import stdx.encoding.base64.{fromBase64String, toBase64String}
+internal import stdx.encoding.hex.{toHexString}
+internal import stdx.encoding.url.{URL, UrlSyntaxException}
+internal import stdx.net.http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrame, WebSocketFrameType}
+internal import stdx.net.tls.{CertificateVerifyMode, TlsClientConfig, TlsSocket}
 internal import std.collection.{ArrayList, HashMap, HashSet, Map, EquatableCollection, HashMapIterator}
 internal import std.collection.{concat, collectArray, collectHashMap, filter, forEach, map, skip}
 internal import std.collection.concurrent.{ConcurrentHashMap, NonBlockingQueue}
@@ -17,8 +17,8 @@ internal import std.convert.{Formattable, Parsable}
 internal import std.crypto.digest.*
 internal import std.fs.{Directory, File, FileInfo, Path, OpenMode, exists, remove, rename}
 internal import std.io.{ByteBuffer, InputStream, IOException, IOStream, OutputStream, BufferedOutputStream, copy}
-internal import log.*
-internal import logger.*
+internal import stdx.log.*
+internal import stdx.logger.*
 internal import std.process.*
 internal import std.regex.{Regex}
 internal import std.net.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException, SocketAddress}

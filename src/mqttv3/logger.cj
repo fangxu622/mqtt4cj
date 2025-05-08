@@ -105,7 +105,7 @@ public class MqttLogger <: IMqttLogger {
     private var julLogger = {
         =>
         let logger = getGlobalLogger([("", "")])
-        logger.level = LogLevel.INFO
+        // logger.level = LogLevel.INFO
         logger
     }()
     private var logMessageCatalog: HashMap<String, String> = HashMap<String, String>()
@@ -638,7 +638,7 @@ public class LoggerFactory {
     ): IMqttLogger {
         let logger: IMqttLogger = MqttLogger()
         logger.initialise(messageCatalog, loggerID, resourceName)
-        logger.level = level
+        // logger.level = level
         return logger
     }
 }

@@ -102,6 +102,7 @@ public interface IMqttLogger {
 }
 
 public class MqttLogger <: IMqttLogger {
+    private var systemLogger = mapMqttLevel(getGlobalLogger([("", "")]).level)
     private var julLogger = {
         =>
         let logger = getGlobalLogger([("", "")])
@@ -168,7 +169,7 @@ public class MqttLogger <: IMqttLogger {
      * @return true if the given message level is currently being logged.
      */
     public func isLoggable(level: Int64): Bool {
-        return _mqttLevel >= level
+        return systemLogger > level
     }
 
     public static func mapJULLevel(level: Int64): LogLevel {

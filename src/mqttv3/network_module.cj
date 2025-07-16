@@ -91,7 +91,7 @@ public class TCPNetworkModule <: NetworkModule {
     protected var socket: ?TcpSocket = None
     private let factory: SocketFactory
     private let brokerUrl: URL
-    private let connTimeout: ?Duration
+    private let option: MqttConnectOptions
 
     /**
      * Constructs a new TCPNetworkModule using the specified host and
@@ -106,12 +106,12 @@ public class TCPNetworkModule <: NetworkModule {
         brokerUrl: URL,
         resourceContext: String,
         factory!: SocketFactory,
-        connTimeout!: ?Duration = None
+        option!: MqttConnectOptions
     ) {
         log.setResourceName(resourceContext)
         this.factory = factory
         this.brokerUrl = brokerUrl
-        this.connTimeout = connTimeout
+        this.option = option
     }
 
     /**
@@ -123,10 +123,10 @@ public class TCPNetworkModule <: NetworkModule {
         let methodName: String = "start"
         try {
             // @TRACE 252=connect to host {0} port {1} timeout {2}
-            log.trace(CLASS_NAME, methodName, "252", [brokerUrl.hostName, brokerUrl.port, connTimeout])
+            log.trace(CLASS_NAME, methodName, "252", [brokerUrl.hostName, brokerUrl.port, option.getConnectionTimeout()])
             this.socket = this.factory(this.getServerURI())
-            this.socket?.connect(timeout: connTimeout)
-            this.socket?.readTimeout = Duration.second
+            this.socket?.connect(timeout: option.getConnectionTimeout())
+            this.socket?.readTimeout = option.getKeepAliveInterval() * 2
         } catch (ex: SocketException | SocketTimeoutException | IllegalArgumentException) {
             // @TRACE 250=Failed to create TCP socket
             log.trace(CLASS_NAME, methodName, "250", None, ex)
@@ -188,7 +188,7 @@ public class TLSNetworkModule <: NetworkModule {
     private let brokerUrl: URL
     private let factory: SocketFactory
     private let cfg: TlsClientConfig
-    private let connTimeout: ?Duration
+    private let option: MqttConnectOptions
 
     private var socket: ?TcpSocket = None
     private var tlsSocket: ?TlsSocket = None
@@ -198,20 +198,20 @@ public class TLSNetworkModule <: NetworkModule {
         resourceContext: String,
         factory!: SocketFactory,
         cfg!: TlsClientConfig,
-        connTimeout!: ?Duration = None
+        option!: MqttConnectOptions
     ) {
         this.brokerUrl = brokerUrl
         this.factory = factory
         this.cfg = cfg
-        this.connTimeout = connTimeout
+        this.option = option
         log.setResourceName(resourceContext)
     }
     public func start(): Unit {
         this.socket = this.factory(this.getServerURI())
-        this.socket?.connect(timeout: connTimeout)
+        this.socket?.connect(timeout: option.getConnectionTimeout())
         this.tlsSocket = TlsSocket.client(socket(), clientConfig: cfg)
-        this.tlsSocket?.handshake(timeout: connTimeout)
-        this.tlsSocket?.readTimeout = Duration.second
+        this.tlsSocket?.handshake(timeout: option.getConnectionTimeout())
+        this.tlsSocket?.readTimeout = option.getKeepAliveInterval() * 2
     }
     public func getInputStream(): InputStream {
         this.tlsSocket()
@@ -234,7 +234,7 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
 
     let brokerUrl: URL
     let factory: ?SocketFactory
-    let connTimeout: ?Duration
+    let option: MqttConnectOptions
     let customWebsocketHeaders: ?HashMap<String, String>
 
     let pipedStream: PipedStream
@@ -245,19 +245,19 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
         brokerUrl: URL,
         resourceContext: String,
         factory!: ?SocketFactory = None,
-        connTimeout!: ?Duration = None,
+        option!: MqttConnectOptions,
         customWebsocketHeaders!: ?HashMap<String, String> = None
     ) {
         this.brokerUrl = brokerUrl
         this.factory = factory
-        this.connTimeout = connTimeout
+        this.option = option
         this.customWebsocketHeaders = customWebsocketHeaders
         this.pipedStream = PipedStream()
         log.setResourceName(resourceContext)
     }
     public open func start(): Unit {
         let clientBuilder = ClientBuilder()
-        clientBuilder.readTimeout(Duration.second)
+        clientBuilder.readTimeout(option.getKeepAliveInterval() * 2)
         let client = clientBuilder.build()
         let httpHeaders = HttpHeaders()
         if (let Some(map) <- customWebsocketHeaders) {
@@ -277,7 +277,7 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
         }
 
         let futOp = try {
-            fut.get(connTimeout())
+            fut.get(option.getConnectionTimeout())
         } catch (_: TimeoutException) {
             throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_SERVER_CONNECT_ERROR)
         }
@@ -319,7 +319,7 @@ public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
         clientId: String,
         factory!: ?SocketFactory = None,
         cfg!: TlsClientConfig = DEFAULT_TLS_CLIENT_CONFIG,
-        connTimeout!: ?Duration = None,
+        option!: MqttConnectOptions,
         customWebsocketHeaders!: ?HashMap<String, String> = None
     ) {
         super(
@@ -327,14 +327,14 @@ public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
             clientId,
             factory: factory,
             customWebsocketHeaders: customWebsocketHeaders,
-            connTimeout: connTimeout
+            option: option
         )
         this.cfg = cfg
         log.setResourceName(clientId)
     }
     public func start(): Unit {
         let clientBuilder = ClientBuilder()
-        clientBuilder.readTimeout(Duration.second)
+        clientBuilder.readTimeout(option.getKeepAliveInterval() * 2)
         let client = clientBuilder.tlsConfig(cfg).build()
         let httpHeaders = HttpHeaders()
         if (let Some(map) <- customWebsocketHeaders) {
@@ -353,7 +353,7 @@ public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
             return futWebsocket
         }
         let futOp = try {
-            fut.get(connTimeout())
+            fut.get(option.getKeepAliveInterval() * 2)
         } catch (_: TimeoutException) {
             throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_SERVER_CONNECT_ERROR)
         }

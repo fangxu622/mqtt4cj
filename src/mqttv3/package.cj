@@ -26,6 +26,9 @@ internal import std.sync.{AtomicInt64, Condition, IllegalSynchronizationStateExc
 internal import std.time.{DateTime}
 internal import std.unicode.*
 
+let LOGGER = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "Global")
+let EMPTY_BYTE_ARRAY: Array<Byte> = []
+
 extend<T> Option<T> {
     operator func ()(): T {
         this.getOrThrow()
@@ -33,9 +36,10 @@ extend<T> Option<T> {
 }
 
 func readOneByte(input: InputStream, arr: Array<Byte>): Byte {
-    let num: Int64 = input.read(arr[..1])
+    var num: Int64 = 0
+    num = input.read(arr[..1])
     if (num != 1) { // 读取到的字节数
-        throw IllegalStateException("the stream don't have 1 byte to read")
+        throw IllegalStateException("the stream don't have 1 byte to read, got: ${num}")
     }
     arr[0]
 }
@@ -61,9 +65,6 @@ func byte2Int64(arr: Array<UInt8>): Array<Int64> {
     }
     return res
 }
-
-let LOGGER = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "Global")
-let EMPTY_BYTE_ARRAY: Array<Byte> = []
 
 extend Thread {
     operator func ==(that: Thread): Bool {

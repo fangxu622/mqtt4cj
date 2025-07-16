@@ -90,7 +90,7 @@ public class TCPNetworkModuleFactory <: NetworkModuleFactory {
             url,
             clientId,
             factory: options.getSocketFactory() ?? DEFAULT_SOCKET_FACTORY,
-            connTimeout: options.getConnectionTimeout()
+            option: options
         )
 
         return networkModule
@@ -152,7 +152,7 @@ public class TLSNetworkModuleFactory <: NetworkModuleFactory {
             clientId,
             factory: options.getSocketFactory() ?? DEFAULT_SOCKET_FACTORY,
             cfg: options.getTlsClientConfig() ?? DEFAULT_TLS_CLIENT_CONFIG,
-            connTimeout: options.getConnectionTimeout()
+            option: options
         )
 
         return netModule
@@ -213,7 +213,7 @@ public class WebSocketNetworkModuleFactory <: NetworkModuleFactory {
             clientId,
             factory: options.getSocketFactory(),
             customWebsocketHeaders: options.getCustomWebSocketHeaders(),
-            connTimeout: options.getConnectionTimeout()
+            option: options
         )
         // options.isSkipPortDuringHandshake()
 
@@ -277,7 +277,7 @@ public class WebSocketSecureNetworkModuleFactory <: NetworkModuleFactory {
             factory: options.getSocketFactory(),
             cfg: options.getTlsClientConfig() ?? DEFAULT_TLS_CLIENT_CONFIG,
             customWebsocketHeaders: options.getCustomWebSocketHeaders(),
-            connTimeout: options.getConnectionTimeout()
+            option: options
         )
         // options.isSkipPortDuringHandshake()
 
